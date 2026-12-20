@@ -10,19 +10,20 @@ import {
   towersDesign,
 } from "../game/catalog";
 import { artUrl, publicUrl } from "../game/assets";
+import { setAudioEnabled } from "../game/audio";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
-import { buyHero, buyTowerMastery, persist, type SaveData } from "../meta/save";
+import { buyHero, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 
 type HomeView = "home" | "maps" | "load" | "heroes" | "armory";
 
 const SECTIONS = [
-  { id: "maps", title: "New Game", kicker: "Deploy", blurb: "Choose a map, difficulty, and commander, then start the mission." },
-  { id: "load", title: "Load Game", kicker: "Resume", blurb: "Return to a saved run with cash, lives, wave, and towers intact." },
-  { id: "heroes", title: "Heroes", kicker: "Command", blurb: "Inspect each commander’s stats, ability, and play-defining passive." },
-  { id: "armory", title: "Towers & Upgrades", kicker: "Armory", blurb: "Browse tower roles and spend Command Stars on mastery upgrades." },
+  { id: "maps", title: "New Game", dock: "NEW GAME", cta: "NEW GAME / PLAY CAMPAIGN", kicker: "Deploy", blurb: "Choose a map, difficulty, and commander, then start the mission." },
+  { id: "load", title: "Load Game", dock: "LOAD GAME", cta: "RESUME OPERATION", kicker: "Resume", blurb: "Return to a saved run with cash, lives, wave, and towers intact." },
+  { id: "heroes", title: "Heroes", dock: "HEROES", cta: "HERO ROSTER", kicker: "Command", blurb: "Inspect each commander’s stats, ability, and play-defining passive." },
+  { id: "armory", title: "Towers & Upgrades", dock: "ARMORY", cta: "OPEN ARMORY", kicker: "Armory", blurb: "Browse tower roles and spend Command Stars on mastery upgrades." },
 ] as const;
 
 const PLAYABLE_MAP = "boot_camp_proving_grounds";
@@ -68,6 +69,17 @@ export function HomeScreen({
     node?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
 
+  const openSection = (id: (typeof SECTIONS)[number]["id"]) => {
+    setRun(loadActiveRun());
+    setView(id);
+  };
+
+  const toggleAudio = () => {
+    const next = { ...save, settings: { ...save.settings, sound: !save.settings.sound } };
+    setAudioEnabled(next.settings.sound);
+    commit(next);
+  };
+
   useEffect(() => {
     root.current?.scrollTo({ top: 0 });
   }, [view]);
@@ -98,30 +110,49 @@ export function HomeScreen({
   const selectedHero = heroById[heroId] ?? equipped;
   const selectedTower = designTowerById[towerId] ?? towersDesign[0];
   const playable = mapId === PLAYABLE_MAP;
+  const xp = xpProgress(save);
+  const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className="home-screen" data-testid="home-screen" ref={root}>
-      <header className="home-header">
-        <div className="home-brand">
-          <img className="home-emblem" src={artUrl("app-icon.png")} alt="" />
-          <div>
-            <p className="eyebrow">COMMAND NET</p>
-            <h1>Iron Front TD</h1>
+    <div className={`home-screen hq-home ${view === "home" ? "hq-fit" : ""}`} data-testid="home-screen" ref={root}>
+      <header className="hq-topbar">
+        <div className="hq-rank">
+          <div className="hq-shield" aria-hidden="true">
+            <span>★</span>
+            <b>{save.rank}</b>
+          </div>
+          <div className="hq-rank-copy">
+            <p className="home-brand">
+              <span className="eyebrow">COMMAND RANK {save.rank}</span>
+              <h1>Iron Front TD</h1>
+            </p>
+            <small>
+              {xp.cur.toLocaleString()} / {xp.next.toLocaleString()} XP
+            </small>
+            <i className="hq-xp">
+              <em style={{ width: `${Math.min(100, (xp.cur / Math.max(1, xp.next)) * 100)}%` }} />
+            </i>
           </div>
         </div>
-        <div className="home-hero-badge" data-testid="active-hero-badge">
-          <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
-          <span>
-            <small>Active Hero</small>
-            <b>{equipped?.name ?? "Unassigned"}</b>
-          </span>
-        </div>
-        <div className="home-stars" data-testid="command-stars">
-          <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
-          <span>
-            <small>Command Stars</small>
+        <div className="hq-currencies">
+          <div className="hq-pill stars" data-testid="command-stars">
+            <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
             <b>{save.commandStars.toLocaleString()}</b>
-          </span>
+          </div>
+          <div className="hq-pill credits">
+            <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
+            <b>{save.warCredits.toLocaleString()}</b>
+          </div>
+        </div>
+        <div className="hq-top-actions">
+          <button className="hq-icon-btn" data-testid="active-hero-badge" onClick={() => openSection("heroes")}>
+            <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
+            <span>HERO</span>
+          </button>
+          <button className="hq-icon-btn" data-testid="audio-toggle" onClick={toggleAudio}>
+            <span className="hq-audio-glyph">{save.settings.sound ? "♪" : "✕"}</span>
+            <span>{save.settings.sound ? "AUDIO" : "MUTED"}</span>
+          </button>
         </div>
       </header>
 
@@ -132,52 +163,102 @@ export function HomeScreen({
       )}
 
       {view === "home" && (
-        <section className="home-carousel-wrap">
-          <div className="carousel-toolbar">
-            <button className="cycle-btn" data-testid="carousel-prev" aria-label="Previous menu" onClick={() => go(index - 1)}>
-              ‹
-            </button>
-            <div className="carousel-pills" data-testid="carousel-pills">
-              {SECTIONS.map((section, i) => (
-                <button
-                  key={section.id}
-                  className={i === index ? "on" : ""}
-                  aria-label={section.title}
-                  onClick={() => go(i)}
-                >
-                  {section.title}
-                </button>
-              ))}
+        <section className="hq-stage">
+          <div className="hq-main">
+            <div className="island-viewport">
+              <img
+                className="island-art"
+                data-testid="island-art"
+                src={artUrl("command-hq-island.jpg")}
+                alt="Command HQ tactical island"
+              />
+              <button
+                className="gold-cta"
+                data-testid={`open-${activeSection.id}`}
+                onClick={() => openSection(activeSection.id)}
+              >
+                <span className="gold-cta-icon">★</span>
+                {activeSection.cta}
+              </button>
             </div>
-            <button className="cycle-btn" data-testid="carousel-next" aria-label="Next menu" onClick={() => go(index + 1)}>
-              ›
-            </button>
-          </div>
-          <div className="menu-scroller" data-testid="menu-scroller" ref={scroller}>
-            {SECTIONS.map((section, i) => (
-              <article key={section.id} className={`menu-card ${i === index ? "on" : ""}`} data-testid={`menu-card-${section.id}`}>
-                <p className="eyebrow">{section.kicker}</p>
-                <h2>{section.title}</h2>
-                <p>{section.blurb}</p>
-                {section.id === "maps" && <img src={mapPreview(PLAYABLE_MAP)} alt="" />}
-                {section.id === "load" && (
-                  <div className="card-meta">{run ? `${run.mapId.replaceAll("_", " ")} · Wave ${run.wave}` : "No saved run"}</div>
-                )}
-                {section.id === "heroes" && <img className="card-portrait" src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />}
-                {section.id === "armory" && <img className="card-portrait" src={artUrl("Towers.atlas/rifle_squad_base_t0.png")} alt="" />}
-                <button
-                  className="cta"
-                  data-testid={`open-${section.id}`}
-                  onClick={() => {
-                    setRun(loadActiveRun());
-                    setView(section.id);
-                  }}
-                >
-                  Open {section.title}
+            <div className="home-carousel-wrap">
+              <div className="carousel-toolbar">
+                <button className="cycle-btn" data-testid="carousel-prev" aria-label="Previous menu" onClick={() => go(index - 1)}>
+                  ‹
                 </button>
-              </article>
-            ))}
+                <div className="carousel-pills" data-testid="carousel-pills">
+                  {SECTIONS.map((section, i) => (
+                    <button
+                      key={section.id}
+                      className={i === index ? "on" : ""}
+                      aria-label={section.title}
+                      onClick={() => go(i)}
+                    >
+                      {section.title}
+                    </button>
+                  ))}
+                </div>
+                <button className="cycle-btn" data-testid="carousel-next" aria-label="Next menu" onClick={() => go(index + 1)}>
+                  ›
+                </button>
+              </div>
+              <div className="menu-scroller" data-testid="menu-scroller" ref={scroller}>
+                {SECTIONS.map((section, i) => (
+                  <article
+                    key={section.id}
+                    className={`menu-card ${i === index ? "on" : ""}`}
+                    data-testid={`menu-card-${section.id}`}
+                    onClick={() => go(i)}
+                  >
+                    <p className="eyebrow">{section.kicker}</p>
+                    <h2>{section.title}</h2>
+                    <p>{section.blurb}</p>
+                    {section.id === "load" && (
+                      <div className="card-meta">{run ? `${run.mapId.replaceAll("_", " ")} · Wave ${run.wave}` : "No saved run"}</div>
+                    )}
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
+          <aside className="ops-card" data-testid="ops-card">
+            <p className="eyebrow">★ ACTIVE COMMAND</p>
+            <div className="ops-hero" data-testid="ops-hero">
+              <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
+              <div>
+                <b>{equipped?.name ?? "Unassigned"}</b>
+                <small>{equipped?.role}</small>
+              </div>
+            </div>
+            <p className="ops-status">
+              {run
+                ? `Saved run · Wave ${run.wave}/${run.endWave} · ${difficultyById[run.difficulty]?.label ?? run.difficulty}`
+                : "No saved operation. Boot Camp is cleared for live fire."}
+            </p>
+            <button
+              className="ops-action"
+              data-testid="ops-action"
+              onClick={() => openSection(run ? "load" : "maps")}
+            >
+              {run ? "RESUME OPERATION" : "VIEW MISSION"}
+            </button>
+          </aside>
+          <nav className="hq-dock" data-testid="hq-dock">
+            {SECTIONS.map((section, i) => (
+              <button
+                key={section.id}
+                className={i === index ? "on" : ""}
+                data-testid={`dock-${section.id}`}
+                onClick={() => {
+                  go(i);
+                  openSection(section.id);
+                }}
+              >
+                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                {section.dock}
+              </button>
+            ))}
+          </nav>
         </section>
       )}
 
