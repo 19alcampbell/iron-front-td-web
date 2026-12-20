@@ -1,0 +1,1651 @@
+{
+  "schema_version": "1.1.0",
+  "game": "Iron Front TD",
+  "damage_type_multiplier_matrix": {
+    "notes": "Multiplier applied to tower base damage against enemy traits. Multi-trait enemies stack multipliers multiplicatively. 0.0 means immune unless stripped/shredded.",
+    "traits": [
+      "infantry",
+      "light_armor",
+      "heavy_armor",
+      "era_armor",
+      "air",
+      "stealth_unrevealed",
+      "field_repair",
+      "energy_shield"
+    ],
+    "matrix": {
+      "ballistic": {
+        "infantry": 1,
+        "light_armor": 0.5,
+        "heavy_armor": 0,
+        "era_armor": 1,
+        "air": 1,
+        "stealth_unrevealed": 0,
+        "field_repair": 1,
+        "energy_shield": 0.75,
+        "notes": "High-volume Ballistic counters Infantry and ERA Armor; immune vs Heavy Armor."
+      },
+      "explosive": {
+        "infantry": 1,
+        "light_armor": 1.15,
+        "heavy_armor": 1.25,
+        "era_armor": 0.4,
+        "air": 1,
+        "stealth_unrevealed": 1,
+        "field_repair": 1,
+        "energy_shield": 0.8,
+        "notes": "Primary Heavy Armor counter; resisted by ERA (0.4x); Mortar zone blasts & road mines hit Stealth directly."
+      },
+      "ap_thermal": {
+        "infantry": 1,
+        "light_armor": 1.15,
+        "heavy_armor": 1.15,
+        "era_armor": 1.25,
+        "air": 1,
+        "stealth_unrevealed": 0,
+        "field_repair": 1.1,
+        "energy_shield": 1,
+        "notes": "Universal armor-piercing tier (Rifle A3/A4, Sniper A2+, Apache A3+, Warthog A3+, Railgun); pierces Heavy & ERA."
+      },
+      "thermal": {
+        "infantry": 1.25,
+        "light_armor": 0.85,
+        "heavy_armor": 0.25,
+        "era_armor": 0.9,
+        "air": 0,
+        "stealth_unrevealed": 1,
+        "field_repair": 1.5,
+        "energy_shield": 0.8,
+        "notes": "Flamethrower cone hits Stealth directly in flame zone and suppresses Field-Repair (+50% dmg & halts regen while burning)."
+      },
+      "anti_air": {
+        "infantry": 0.5,
+        "light_armor": 0.65,
+        "heavy_armor": 0.85,
+        "era_armor": 0.85,
+        "air": 1.5,
+        "stealth_unrevealed": 0,
+        "field_repair": 1,
+        "energy_shield": 0.9,
+        "notes": "Flak Cannon & SAMs: +50% damage vs Air (including Air Bosses M1-Titan, Valkyrie, Phantom); 0.5x vs ground."
+      },
+      "emp_cryo": {
+        "infantry": 0.75,
+        "light_armor": 1,
+        "heavy_armor": 1,
+        "era_armor": 1,
+        "air": 1,
+        "stealth_unrevealed": 1,
+        "field_repair": 1.25,
+        "energy_shield": 2.5,
+        "notes": "AoE pulses hit Stealth, disable Energy Shields (2.5x shield dmg + 3s lockout), halt Field-Repair, and slow/shred Armor."
+      }
+    }
+  },
+  "counter_coverage_audit": {
+    "stealth": {
+      "debut_wave": 12,
+      "cum_cash_before_debut_wave": 2829,
+      "counters": [
+        {
+          "tower_id": "rifle_squad",
+          "path": "0/1 (Optics)",
+          "min_total_cost": 480,
+          "type": "direct_detect",
+          "mvp": true
+        },
+        {
+          "tower_id": "combat_engineer",
+          "path": "0/0 (Road Mines)",
+          "min_total_cost": 550,
+          "type": "indirect_hit",
+          "mvp": false
+        },
+        {
+          "tower_id": "flamethrower_bunker",
+          "path": "0/0 (Flame Cone)",
+          "min_total_cost": 600,
+          "type": "indirect_hit",
+          "mvp": false
+        },
+        {
+          "tower_id": "mortar_battery",
+          "path": "0/0 (Zone Blast)",
+          "min_total_cost": 650,
+          "type": "indirect_hit",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "0/1 (Spotter Scope)",
+          "min_total_cost": 700,
+          "type": "shared_detect",
+          "mvp": true
+        },
+        {
+          "tower_id": "radar_command_post",
+          "path": "2/0 (Tactical Uplink)",
+          "min_total_cost": 2700,
+          "type": "aura_detect",
+          "mvp": true
+        },
+        {
+          "tower_id": "mortar_battery",
+          "path": "3/0 (Signal Flare)",
+          "min_total_cost": 4580,
+          "type": "stealth_strip",
+          "mvp": true
+        }
+      ]
+    },
+    "air": {
+      "debut_wave": 22,
+      "cum_cash_before_debut_wave": 7668,
+      "counters": [
+        {
+          "tower_id": "rifle_squad",
+          "path": "0/0",
+          "min_total_cost": 200,
+          "type": "ballistic_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "0/0",
+          "min_total_cost": 400,
+          "type": "infinite_range_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "flak_cannon",
+          "path": "0/0",
+          "min_total_cost": 680,
+          "type": "specialist_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "attack_helicopter",
+          "path": "0/0",
+          "min_total_cost": 900,
+          "type": "mobile_aa",
+          "mvp": false
+        },
+        {
+          "tower_id": "airstrike_hangar",
+          "path": "0/0",
+          "min_total_cost": 1150,
+          "type": "orbital_aa",
+          "mvp": false
+        },
+        {
+          "tower_id": "bazooka_team",
+          "path": "2/0 (Heavy Javelin)",
+          "min_total_cost": 2155,
+          "type": "guided_aa_armor",
+          "mvp": true
+        }
+      ]
+    },
+    "heavy_armor": {
+      "debut_wave": 24,
+      "cum_cash_before_debut_wave": 9103,
+      "counters": [
+        {
+          "tower_id": "bazooka_team",
+          "path": "0/0",
+          "min_total_cost": 525,
+          "type": "explosive",
+          "mvp": true
+        },
+        {
+          "tower_id": "mortar_battery",
+          "path": "0/0",
+          "min_total_cost": 650,
+          "type": "explosive",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "2/0 (Anti-Materiel .50 Cal)",
+          "min_total_cost": 2200,
+          "type": "ap_thermal",
+          "mvp": true
+        },
+        {
+          "tower_id": "rifle_squad",
+          "path": "3/0 (DU Rounds)",
+          "min_total_cost": 2720,
+          "type": "ap_thermal",
+          "mvp": true
+        },
+        {
+          "tower_id": "naval_gunboat",
+          "path": "2/0 (Destroyer)",
+          "min_total_cost": 3180,
+          "type": "explosive",
+          "mvp": false
+        }
+      ]
+    },
+    "field_repair": {
+      "debut_wave": 26,
+      "cum_cash_before_debut_wave": 10882,
+      "counters": [
+        {
+          "tower_id": "flamethrower_bunker",
+          "path": "0/0 (Burn Suppress)",
+          "min_total_cost": 600,
+          "type": "thermal_suppress",
+          "mvp": false
+        },
+        {
+          "tower_id": "cryo_emp_tower",
+          "path": "0/0 (Chill Suppress)",
+          "min_total_cost": 720,
+          "type": "cryo_suppress",
+          "mvp": false
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "1/0 (Burst 6 dmg)",
+          "min_total_cost": 750,
+          "type": "burst",
+          "mvp": true
+        },
+        {
+          "tower_id": "bazooka_team",
+          "path": "1/0 (Splash Burst)",
+          "min_total_cost": 905,
+          "type": "burst_splash",
+          "mvp": true
+        },
+        {
+          "tower_id": "rifle_squad",
+          "path": "2/0 (HMG Sustained)",
+          "min_total_cost": 970,
+          "type": "sustained_burst",
+          "mvp": true
+        }
+      ]
+    },
+    "stealth_air": {
+      "debut_wave": 28,
+      "cum_cash_before_debut_wave": 12788,
+      "counters": [
+        {
+          "tower_id": "rifle_squad",
+          "path": "0/1 (Optics)",
+          "min_total_cost": 480,
+          "type": "detect_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "0/1 (Spotter Scope)",
+          "min_total_cost": 700,
+          "type": "detect_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "flak_cannon",
+          "path": "0/1 (Air-Search Radar)",
+          "min_total_cost": 1100,
+          "type": "specialist_detect_aa",
+          "mvp": true
+        },
+        {
+          "tower_id": "radar_command_post",
+          "path": "2/0 + Flak",
+          "min_total_cost": 3380,
+          "type": "aura_detect_aa",
+          "mvp": true
+        }
+      ]
+    },
+    "era_armor": {
+      "debut_wave": 33,
+      "cum_cash_before_debut_wave": 18755,
+      "counters": [
+        {
+          "tower_id": "rifle_squad",
+          "path": "2/0 (HMG Volume)",
+          "min_total_cost": 970,
+          "type": "high_vol_ballistic",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "2/0 (.50 Cal AP)",
+          "min_total_cost": 2200,
+          "type": "ap_thermal",
+          "mvp": true
+        },
+        {
+          "tower_id": "rifle_squad",
+          "path": "3/0 (DU Rounds)",
+          "min_total_cost": 2720,
+          "type": "ap_thermal",
+          "mvp": true
+        },
+        {
+          "tower_id": "railgun_emplacement",
+          "path": "0/0",
+          "min_total_cost": 4800,
+          "type": "ap_thermal",
+          "mvp": false
+        }
+      ]
+    },
+    "energy_shield": {
+      "debut_wave": 36,
+      "cum_cash_before_debut_wave": 23308,
+      "counters": [
+        {
+          "tower_id": "cryo_emp_tower",
+          "path": "0/2 (Wide-Area EMP)",
+          "min_total_cost": 2610,
+          "type": "emp_disable",
+          "mvp": false
+        },
+        {
+          "tower_id": "radar_command_post",
+          "path": "0/2 (EMP Jammer)",
+          "min_total_cost": 2850,
+          "type": "emp_disable",
+          "mvp": true
+        },
+        {
+          "tower_id": "bazooka_team",
+          "path": "3/0 (Tandem HEAT)",
+          "min_total_cost": 5055,
+          "type": "shield_bonus",
+          "mvp": true
+        },
+        {
+          "tower_id": "rifle_squad",
+          "path": "3/0 (Sustained AP)",
+          "min_total_cost": 2720,
+          "type": "sustained_dps",
+          "mvp": true
+        }
+      ]
+    },
+    "boss_m1_titan": {
+      "debut_wave": 40,
+      "cum_cash_before_debut_wave": 32103,
+      "counters": [
+        {
+          "tower_id": "flak_cannon",
+          "path": "0/3 (Dual SAM Pods)",
+          "min_total_cost": 6350,
+          "type": "anti_air_boss",
+          "mvp": true
+        },
+        {
+          "tower_id": "sniper_nest",
+          "path": "3/0 (Sabot Rounds)",
+          "min_total_cost": 5400,
+          "type": "ap_boss",
+          "mvp": true
+        },
+        {
+          "tower_id": "bazooka_team",
+          "path": "3/0 (Tandem HEAT Javelin)",
+          "min_total_cost": 5055,
+          "type": "guided_armor_boss",
+          "mvp": true
+        },
+        {
+          "tower_id": "rifle_squad",
+          "path": "4/0 (Minigun)",
+          "min_total_cost": 9120,
+          "type": "ap_sustained",
+          "mvp": true
+        }
+      ]
+    }
+  },
+  "difficulty_modes": [
+    {
+      "id": "easy",
+      "label": "Easy",
+      "subtitle": "Recruit",
+      "price_multiplier": 0.85,
+      "starting_cash": 650,
+      "starting_lives": 200,
+      "end_wave": 50,
+      "enemy_speed_multiplier": 1,
+      "sellback_ratio": 0.7,
+      "boss_waves": [
+        40,
+        50
+      ],
+      "cost_rounding_step": 5
+    },
+    {
+      "id": "medium",
+      "label": "Medium",
+      "subtitle": "Standard",
+      "price_multiplier": 1,
+      "starting_cash": 650,
+      "starting_lives": 150,
+      "end_wave": 65,
+      "enemy_speed_multiplier": 1,
+      "sellback_ratio": 0.7,
+      "boss_waves": [
+        40,
+        60,
+        65
+      ],
+      "cost_rounding_step": 5
+    },
+    {
+      "id": "hard",
+      "label": "Hard",
+      "subtitle": "Veteran",
+      "price_multiplier": 1.08,
+      "starting_cash": 650,
+      "starting_lives": 100,
+      "end_wave": 85,
+      "enemy_speed_multiplier": 1,
+      "sellback_ratio": 0.7,
+      "boss_waves": [
+        40,
+        60,
+        70,
+        80,
+        85
+      ],
+      "cost_rounding_step": 5
+    },
+    {
+      "id": "black_ops",
+      "label": "Black Ops",
+      "subtitle": "1-Life Elite",
+      "price_multiplier": 1.2,
+      "starting_cash": 650,
+      "starting_lives": 1,
+      "end_wave": 100,
+      "enemy_speed_multiplier": 1.1,
+      "sellback_ratio": 0.7,
+      "boss_waves": [
+        40,
+        60,
+        70,
+        80,
+        85,
+        100
+      ],
+      "no_life_gain": true,
+      "cost_rounding_step": 5
+    }
+  ],
+  "special_modes": [
+    {
+      "id": "reverse",
+      "label": "Reverse",
+      "base_difficulty": "any",
+      "rules": "Entries and exits swap; paths and air corridors reverse; dynamic features stay in place."
+    },
+    {
+      "id": "endless_blitz",
+      "label": "Endless Blitz (Apocalypse)",
+      "base_difficulty": "medium",
+      "sellback_ratio": 0,
+      "rules": "Continuous overlapping waves, no breaks, selling disabled."
+    },
+    {
+      "id": "deflation",
+      "label": "Fixed Budget (Deflation)",
+      "base_difficulty": "medium",
+      "starting_cash": 20000,
+      "start_wave": 31,
+      "end_wave": 60,
+      "pre_wave_sellback_ratio": 1,
+      "in_wave_sellback_ratio": 0.7,
+      "disabled_income_sources": [
+        "supply_depot",
+        "sniper_b4_supply_drop_cash",
+        "chinook_b3_b4_crate_cash",
+        "naval_gunboat_harbor_trade",
+        "map_supply_drop_crate"
+      ],
+      "rules": "Fixed $20,000 budget, zero pop/EOR/ability income, 100% refund until W31 starts."
+    },
+    {
+      "id": "stealth_armor_ops",
+      "label": "Stealth & Armor Ops",
+      "base_difficulty": "hard",
+      "starting_cash": 850,
+      "end_wave": 60,
+      "rules": "Every enemy spawns with Stealth, Armored, or both; +$200 starting cash to guarantee W1 counter openers."
+    },
+    {
+      "id": "daily_tactical_challenges",
+      "label": "Daily Tactical Challenges",
+      "base_difficulty": "varies",
+      "rules": "Shared daily seed with rotating modifiers, leaderboard, and Command XP / War Credits bonuses."
+    },
+    {
+      "id": "freeplay",
+      "label": "Freeplay",
+      "base_difficulty": "any",
+      "start_wave": 86,
+      "rules": "Endless mode past end_wave with exponential HP and capped speed scaling."
+    }
+  ],
+  "economy_rules": {
+    "base_sellback_ratio": 0.7,
+    "war_bonds_sellback_ratio": 0.8,
+    "early_wave_send_bonus_formula": "min(60, 10 + wave)",
+    "map_supply_drop_crate": {
+      "every_n_waves": 10,
+      "cash_bonus": 300,
+      "tap_window_sec": 8,
+      "disabled_in": [
+        "deflation"
+      ]
+    },
+    "high_ground_range_bonus": {
+      "default_pct": 15,
+      "upgraded_pct": 20,
+      "applies_to": [
+        "sniper_nest",
+        "rifle_squad",
+        "flak_cannon"
+      ]
+    },
+    "airfield_pad_bonus": {
+      "airstrike_hangar_rearm_reduction_pct": 10
+    },
+    "removable_obstacle_costs_medium": {
+      "light": 150,
+      "medium": 300,
+      "heavy": 600,
+      "reinforced": 1000
+    },
+    "cost_rounding": {
+      "costRoundingStep": 5,
+      "rule": "finalCost = round_half_up(baseMediumCost * difficultyPriceMultiplier / 5) * 5",
+      "appliesTo": [
+        "tower placement",
+        "tower upgrades",
+        "hero deployment",
+        "removable obstacle clearing",
+        "dynamic feature interactions (drawbridge toggle, relay reactivation)"
+      ],
+      "difficultyPriceMultipliers": {
+        "easy": 0.85,
+        "medium": 1.0,
+        "hard": 1.08,
+        "black_ops": 1.2
+      },
+      "note": "Locked by Balance: nearest-$5 rounding on every difficulty-scaled price (replaces the nearest-$1 suggestion in bootcamp-map-coords.json). Boot Camp $150 light sandbags -> Easy $130 / Medium $150 / Hard $160 / Black Ops $180."
+    },
+    "removable_obstacle_costs_by_difficulty": {
+      "light": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "black_ops": 180
+      },
+      "medium": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "black_ops": 360
+      },
+      "heavy": {
+        "easy": 510,
+        "medium": 600,
+        "hard": 650,
+        "black_ops": 720
+      },
+      "reinforced": {
+        "easy": 850,
+        "medium": 1000,
+        "hard": 1080,
+        "black_ops": 1200
+      }
+    }
+  },
+  "meta_progression_and_monetization": {
+    "canonicalSource": "balance/meta-economy.json (Pillar 5: design/heroes-and-meta.json + design/05-heroes-and-metagame.md)",
+    "note": "Pointer/summary only. If any value here disagrees with meta-economy.json, meta-economy.json wins. The earlier Pillar 3 placeholder meta model is retired and superseded by Pillar 5.",
+    "philosophy": "Strictly non-pay-to-win. Gold Stars buy cosmetics only and can never become War Credits; all gameplay content is earned by playing.",
+    "commandRank": {
+      "range": [
+        1,
+        100
+      ],
+      "xpSource": "Command XP",
+      "xpToNextFormula": "round(100 * n^1.35)  (n = current rank)",
+      "totalXpToRank100": 2107701,
+      "titles": [
+        "Recruit (1-9)",
+        "Private (10-19)",
+        "Corporal (20-29)",
+        "Sergeant (30-39)",
+        "Lieutenant (40-49)",
+        "Captain (50-59)",
+        "Major (60-69)",
+        "Colonel (70-79)",
+        "General (80-89)",
+        "Field Marshal (90-100)"
+      ],
+      "perkPoints": "+1 per rank gained (99 total)"
+    },
+    "currencies": {
+      "war_credits": {
+        "name": "War Credits",
+        "type": "earned_soft",
+        "purchasable": false,
+        "role": "Only currency that unlocks gameplay content (heroes, consumables, paid respecs); earned only by playing."
+      },
+      "gold_stars": {
+        "name": "Gold Stars",
+        "type": "optional_premium",
+        "purchasable": true,
+        "buys": "cosmetics only",
+        "convertibleToWarCredits": false
+      },
+      "match_cash": {
+        "name": "Match Cash",
+        "scope": "in_match"
+      }
+    },
+    "heroes": {
+      "count": 5,
+      "heroesPerMatch": 1,
+      "list": [
+        {
+          "id": "sgt_vance_ironclad",
+          "name": "Sgt. Vance \"Ironclad\"",
+          "warCredits": 0,
+          "commandRank": 1
+        },
+        {
+          "id": "maj_elena_valkyrie_rostova",
+          "name": "Maj. Elena \"Kestrel\" Rostova",
+          "warCredits": 2500,
+          "commandRank": 12
+        },
+        {
+          "id": "capt_marcus_voltaic_cole",
+          "name": "Capt. Marcus \"Voltaic\" Cole",
+          "warCredits": 4000,
+          "commandRank": 22
+        },
+        {
+          "id": "col_ghost_mercer",
+          "name": "Col. \"Ghost\" Mercer",
+          "warCredits": 6000,
+          "commandRank": 32
+        },
+        {
+          "id": "gen_quartermaster_brooks",
+          "name": "Gen. \"Quartermaster\" Brooks",
+          "warCredits": 5000,
+          "commandRank": 27
+        }
+      ]
+    },
+    "commandPerks": {
+      "branches": 4,
+      "nodes": 32,
+      "pointsToBuyAll": 62
+    },
+    "consumables": {
+      "count": 6,
+      "slotsPerMatch": 3,
+      "list": [
+        {
+          "id": "anti_tank_minefield",
+          "name": "Anti-Tank Minefield",
+          "warCredits": 150
+        },
+        {
+          "id": "emergency_supply_crate",
+          "name": "Emergency Supply Crate",
+          "warCredits": 200
+        },
+        {
+          "id": "precision_airstrike_flare",
+          "name": "Precision Airstrike Flare",
+          "warCredits": 250
+        },
+        {
+          "id": "base_repair_kit",
+          "name": "Base Repair Kit",
+          "warCredits": 200
+        },
+        {
+          "id": "overclock_stim",
+          "name": "Overclock Stim",
+          "warCredits": 250
+        },
+        {
+          "id": "sapper_agent",
+          "name": "Sapper (Special Agent)",
+          "warCredits": 350
+        }
+      ]
+    },
+    "matchRewards": "See meta-economy.json matchRewards; per-map win multipliers live in mapBalance.",
+    "iapGuardrails": [
+      "Gold Stars buy cosmetics only; Gold Stars can never be converted into War Credits.",
+      "No hero, consumable, perk, tower, upgrade, map, mode, Command XP, Tower XP or Perk Point can be bought with Gold Stars or real money.",
+      "No Double Cash / pay-for-power boosters, no energy or lives timers, no loot boxes, no paid random rewards.",
+      "Every hero is earnable with War Credits or by Command Rank; no paywall exists.",
+      "Consumables are optional everywhere; Daily Tactical Challenges and leaderboard runs disable them.",
+      "Black Ops (1 life) allows consumables only as an optional crutch, but Base Repair Kit has no effect there; leaderboard-eligible Black Ops runs follow the leaderboard rule (consumables disabled).",
+      "No forced ads are planned, so there is no 'Remove Ads' SKU; nothing in the game interrupts play with advertising."
+    ]
+  },
+  "mapBalance": {
+    "schemaNote": "Per-launch-map pacing and economy tuning. Map IDs and tiers mirror design/maps-and-modes.json 1:1.",
+    "speedFormula": "effectiveSpeed = enemy.speed_tiles_per_sec * mapSpeedMultiplier * mapEnemySpeedModifier * difficulty.enemy_speed_multiplier",
+    "transitFormula": "m1TitanTransitSec = referenceTrackLengthTiles / (1.05 * mapSpeedMultiplier * mapEnemySpeedModifier)  (Medium; divide by 1.10 on Black Ops)",
+    "referenceBossSpeedTilesPerSec": 1.05,
+    "targetTransitBandsSec": {
+      "beginner": [
+        40,
+        45
+      ],
+      "intermediate": [
+        32,
+        38
+      ],
+      "advanced": [
+        25,
+        31
+      ],
+      "expert": [
+        18,
+        24
+      ]
+    },
+    "trackLengthNote": "Only Boot Camp has measured coordinates (80.5305 tiles). Other lengths are design estimates from 03-maps-and-game-modes.md and must be re-measured when Milestone 2 coordinate JSONs land; re-solve mapSpeedMultiplier to keep transit inside the tier band.",
+    "obstacleCostRoundingStep": 5,
+    "rewardMultiplierNote": "Applied to the meta-economy.json matchRewards win payout (War Credits) and Command XP for that map; tier-scaled so harder maps pay more. Does not change in-match cash.",
+    "maps": [
+      {
+        "mapId": "boot_camp_proving_grounds",
+        "name": "Boot Camp Proving Grounds",
+        "tier": "beginner",
+        "laneCount": 1,
+        "referenceTrackLengthTiles": 80.5305,
+        "trackLengthSource": "measured (bootcamp-map-coords.json pathLengthTiles)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.75,
+        "m1TitanTransitSecMedium": 43.83,
+        "m1TitanTransitSecBlackOps": 39.84,
+        "targetTransitBandSec": [
+          40,
+          45
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 43.83,
+          "valkyrie": 61.36,
+          "phantom": 13.94,
+          "leviathan": 61.36
+        },
+        "obstacleRemoval": {
+          "count": 2,
+          "tiers": [
+            "light",
+            "light"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 2,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 260,
+            "medium": 300,
+            "hard": 320,
+            "black_ops": 360
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.0,
+          "commandXp": 1.0
+        },
+        "locked": true,
+        "lockNote": "Locked 1.75x by Balance/Dev: 80.53-tile S-curve at 1.05 tiles/s would otherwise give the M1-Titan ~76.7s on track."
+      },
+      {
+        "mapId": "coastal_airbase",
+        "name": "Coastal Airbase",
+        "tier": "beginner",
+        "laneCount": 1,
+        "referenceTrackLengthTiles": 52,
+        "trackLengthSource": "design estimate (~52 tiles, 03-maps-and-game-modes.md)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.18,
+        "m1TitanTransitSecMedium": 41.97,
+        "m1TitanTransitSecBlackOps": 38.15,
+        "targetTransitBandSec": [
+          40,
+          45
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 41.97,
+          "valkyrie": 58.76,
+          "phantom": 13.35,
+          "leviathan": 58.76
+        },
+        "obstacleRemoval": {
+          "count": 3,
+          "tiers": [
+            "light",
+            "light",
+            "light"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 2,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 3,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 390,
+            "medium": 450,
+            "hard": 480,
+            "black_ops": 540
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.0,
+          "commandXp": 1.0
+        }
+      },
+      {
+        "mapId": "desert_highway",
+        "name": "Desert Highway",
+        "tier": "beginner",
+        "laneCount": 1,
+        "referenceTrackLengthTiles": 50,
+        "trackLengthSource": "design estimate (~50 tiles)",
+        "mapEnemySpeedModifier": 1.1,
+        "mapSpeedMultiplier": 1.06,
+        "m1TitanTransitSecMedium": 40.84,
+        "m1TitanTransitSecBlackOps": 37.13,
+        "targetTransitBandSec": [
+          40,
+          45
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 40.84,
+          "valkyrie": 57.18,
+          "phantom": 12.99,
+          "leviathan": 57.18
+        },
+        "obstacleRemoval": {
+          "count": 3,
+          "tiers": [
+            "light",
+            "light",
+            "medium"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 2,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 515,
+            "medium": 600,
+            "hard": 645,
+            "black_ops": 720
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.0,
+          "commandXp": 1.0
+        },
+        "speedNote": "Design +10% enemy speed on Desert Highway stacks with mapSpeedMultiplier."
+      },
+      {
+        "mapId": "river_crossing",
+        "name": "River Crossing",
+        "tier": "intermediate",
+        "laneCount": 2,
+        "referenceTrackLengthTiles": 40,
+        "trackLengthSource": "design estimate (~40 tiles per lane; ~54 via ford detour)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.06,
+        "m1TitanTransitSecMedium": 35.94,
+        "m1TitanTransitSecBlackOps": 32.67,
+        "targetTransitBandSec": [
+          32,
+          38
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 35.94,
+          "valkyrie": 50.31,
+          "phantom": 11.44,
+          "leviathan": 50.31
+        },
+        "obstacleRemoval": {
+          "count": 3,
+          "tiers": [
+            "medium",
+            "medium",
+            "medium"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 2,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 765,
+            "medium": 900,
+            "hard": 975,
+            "black_ops": 1080
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.1,
+          "commandXp": 1.1
+        }
+      },
+      {
+        "mapId": "alpine_pass",
+        "name": "Alpine Pass",
+        "tier": "intermediate",
+        "laneCount": 1,
+        "referenceTrackLengthTiles": 60,
+        "trackLengthSource": "design estimate (~60 tiles)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.54,
+        "m1TitanTransitSecMedium": 37.11,
+        "m1TitanTransitSecBlackOps": 33.73,
+        "targetTransitBandSec": [
+          32,
+          38
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 37.11,
+          "valkyrie": 51.95,
+          "phantom": 11.81,
+          "leviathan": 51.95
+        },
+        "obstacleRemoval": {
+          "count": 4,
+          "tiers": [
+            "light",
+            "light",
+            "medium",
+            "medium"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 2,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 4,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 770,
+            "medium": 900,
+            "hard": 970,
+            "black_ops": 1080
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.1,
+          "commandXp": 1.1
+        }
+      },
+      {
+        "mapId": "refinery_complex",
+        "name": "Refinery Complex",
+        "tier": "intermediate",
+        "laneCount": 2,
+        "referenceTrackLengthTiles": 44,
+        "trackLengthSource": "design estimate (~44 tiles per lane)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.23,
+        "m1TitanTransitSecMedium": 34.07,
+        "m1TitanTransitSecBlackOps": 30.97,
+        "targetTransitBandSec": [
+          32,
+          38
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 34.07,
+          "valkyrie": 47.7,
+          "phantom": 10.84,
+          "leviathan": 47.7
+        },
+        "obstacleRemoval": {
+          "count": 8,
+          "tiers": [
+            "light",
+            "light",
+            "light",
+            "medium",
+            "medium",
+            "medium",
+            "heavy",
+            "heavy"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 2,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 3,
+              "tier": "light",
+              "costByDifficulty": {
+                "easy": 130,
+                "medium": 150,
+                "hard": 160,
+                "black_ops": 180
+              }
+            },
+            {
+              "index": 4,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 5,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 6,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 7,
+              "tier": "heavy",
+              "costByDifficulty": {
+                "easy": 510,
+                "medium": 600,
+                "hard": 650,
+                "black_ops": 720
+              }
+            },
+            {
+              "index": 8,
+              "tier": "heavy",
+              "costByDifficulty": {
+                "easy": 510,
+                "medium": 600,
+                "hard": 650,
+                "black_ops": 720
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 2175,
+            "medium": 2550,
+            "hard": 2755,
+            "black_ops": 3060
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.1,
+          "commandXp": 1.1
+        }
+      },
+      {
+        "mapId": "urban_gridlock",
+        "name": "Urban Gridlock",
+        "tier": "advanced",
+        "laneCount": 3,
+        "referenceTrackLengthTiles": 39,
+        "trackLengthSource": "design estimate (midpoint of ~36-42 tiles per route)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.28,
+        "m1TitanTransitSecMedium": 29.02,
+        "m1TitanTransitSecBlackOps": 26.38,
+        "targetTransitBandSec": [
+          25,
+          31
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 29.02,
+          "valkyrie": 40.62,
+          "phantom": 9.23,
+          "leviathan": 40.62
+        },
+        "obstacleRemoval": {
+          "count": 6,
+          "tiers": [
+            "medium",
+            "medium",
+            "medium",
+            "medium",
+            "medium",
+            "heavy"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 2,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 4,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 5,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 6,
+              "tier": "heavy",
+              "costByDifficulty": {
+                "easy": 510,
+                "medium": 600,
+                "hard": 650,
+                "black_ops": 720
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 1785,
+            "medium": 2100,
+            "hard": 2275,
+            "black_ops": 2520
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.2,
+          "commandXp": 1.15
+        }
+      },
+      {
+        "mapId": "carrier_strike_group",
+        "name": "Carrier Strike Group",
+        "tier": "advanced",
+        "laneCount": 2,
+        "referenceTrackLengthTiles": 48,
+        "trackLengthSource": "design estimate (~48 tiles deck lane; sea lane ~40)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.63,
+        "m1TitanTransitSecMedium": 28.05,
+        "m1TitanTransitSecBlackOps": 25.5,
+        "targetTransitBandSec": [
+          25,
+          31
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 28.05,
+          "valkyrie": 39.26,
+          "phantom": 8.92,
+          "leviathan": 39.26
+        },
+        "obstacleRemoval": {
+          "count": 4,
+          "tiers": [
+            "medium",
+            "medium",
+            "medium",
+            "reinforced"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 2,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 4,
+              "tier": "reinforced",
+              "costByDifficulty": {
+                "easy": 850,
+                "medium": 1000,
+                "hard": 1080,
+                "black_ops": 1200
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 1615,
+            "medium": 1900,
+            "hard": 2055,
+            "black_ops": 2280
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.2,
+          "commandXp": 1.15
+        }
+      },
+      {
+        "mapId": "forward_operating_base",
+        "name": "Forward Operating Base",
+        "tier": "expert",
+        "laneCount": 4,
+        "referenceTrackLengthTiles": 22,
+        "trackLengthSource": "design estimate (midpoint of ~20-24 tiles per short lane)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.05,
+        "m1TitanTransitSecMedium": 19.95,
+        "m1TitanTransitSecBlackOps": 18.14,
+        "targetTransitBandSec": [
+          18,
+          24
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 19.95,
+          "valkyrie": 27.94,
+          "phantom": 6.35,
+          "leviathan": 27.94
+        },
+        "obstacleRemoval": {
+          "count": 5,
+          "tiers": [
+            "medium",
+            "medium",
+            "medium",
+            "medium",
+            "heavy"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 2,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 4,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 5,
+              "tier": "heavy",
+              "costByDifficulty": {
+                "easy": 510,
+                "medium": 600,
+                "hard": 650,
+                "black_ops": 720
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 1530,
+            "medium": 1800,
+            "hard": 1950,
+            "black_ops": 2160
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.35,
+          "commandXp": 1.25
+        }
+      },
+      {
+        "mapId": "frozen_missile_silo",
+        "name": "Frozen Missile Silo",
+        "tier": "expert",
+        "laneCount": 2,
+        "referenceTrackLengthTiles": 38,
+        "trackLengthSource": "design estimate (~38 tiles per lane)",
+        "mapEnemySpeedModifier": 1.0,
+        "mapSpeedMultiplier": 1.72,
+        "m1TitanTransitSecMedium": 21.04,
+        "m1TitanTransitSecBlackOps": 19.13,
+        "targetTransitBandSec": [
+          18,
+          24
+        ],
+        "bossTransitSecMedium": {
+          "m1_titan": 21.04,
+          "valkyrie": 29.46,
+          "phantom": 6.69,
+          "leviathan": 29.46
+        },
+        "obstacleRemoval": {
+          "count": 6,
+          "tiers": [
+            "medium",
+            "medium",
+            "medium",
+            "medium",
+            "reinforced",
+            "reinforced"
+          ],
+          "obstacles": [
+            {
+              "index": 1,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 2,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 3,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 4,
+              "tier": "medium",
+              "costByDifficulty": {
+                "easy": 255,
+                "medium": 300,
+                "hard": 325,
+                "black_ops": 360
+              }
+            },
+            {
+              "index": 5,
+              "tier": "reinforced",
+              "costByDifficulty": {
+                "easy": 850,
+                "medium": 1000,
+                "hard": 1080,
+                "black_ops": 1200
+              }
+            },
+            {
+              "index": 6,
+              "tier": "reinforced",
+              "costByDifficulty": {
+                "easy": 850,
+                "medium": 1000,
+                "hard": 1080,
+                "black_ops": 1200
+              }
+            }
+          ],
+          "totalClearCostByDifficulty": {
+            "easy": 2720,
+            "medium": 3200,
+            "hard": 3460,
+            "black_ops": 3840
+          }
+        },
+        "winRewardMultipliers": {
+          "warCredits": 1.35,
+          "commandXp": 1.25
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,470 @@
+import { bossSprite, getArt, heroSkinSprite, towerTierKey } from "./assets";
+import { heroById, MAP_H, MAP_W, TILE } from "./catalog";
+import { BOOT_PATH, HIGH_GROUND, onHighGround, tilesToPx } from "./map";
+import type { MatchSim } from "./sim";
+import type { Enemy, PlacedTower, TraitId } from "./types";
+
+const BRASS = "#F2B705";
+const CRIMSON = "#D9383A";
+
+const BADGE: Record<TraitId, string> = {
+  stealth: "UI.atlas/badge_stealth.png",
+  air: "UI.atlas/badge_air.png",
+  heavy_armor: "UI.atlas/badge_heavy_armor.png",
+  light_armor: "UI.atlas/badge_light_armor.png",
+  era_armor: "UI.atlas/badge_era_armor.png",
+  field_repair: "UI.atlas/badge_field_repair.png",
+  energy_shield: "UI.atlas/badge_energy_shield.png",
+};
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export interface ViewXform {
+  scale: number;
+  ox: number;
+  oy: number;
+  rotated: boolean;
+}
+
+export function viewXform(cssW: number, cssH: number): ViewXform {
+  const rotated = cssH > cssW * 1.05;
+  if (!rotated) {
+    const scale = Math.min(cssW / MAP_W, cssH / MAP_H);
+    return { scale, ox: (cssW - MAP_W * scale) / 2, oy: (cssH - MAP_H * scale) / 2, rotated: false };
+  }
+  const scale = Math.min(cssW / MAP_H, cssH / MAP_W);
+  return { scale, ox: (cssW - MAP_H * scale) / 2, oy: (cssH - MAP_W * scale) / 2, rotated: true };
+}
+
+function drawImageCentered(
+  ctx: CanvasRenderingContext2D,
+  path: string,
+  x: number,
+  y: number,
+  size: number,
+  angle = 0,
+  alpha = 1,
+): boolean {
+  const img = getArt(path);
+  if (!img) return false;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, -size / 2, -size / 2, size, size);
+  ctx.restore();
+  return true;
+}
+
+export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: number, cssH: number): void {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#1a2418";
+  ctx.fillRect(0, 0, cssW, cssH);
+  const view = viewXform(cssW, cssH);
+  ctx.save();
+  if (view.rotated) {
+    ctx.translate(view.ox, view.oy + MAP_W * view.scale);
+    ctx.rotate(-Math.PI / 2);
+    ctx.scale(view.scale, view.scale);
+  } else {
+    ctx.translate(view.ox, view.oy);
+    ctx.scale(view.scale, view.scale);
+  }
+  drawTerrain(ctx);
+  drawHighGround(ctx, sim, view.rotated);
+  drawObstacles(ctx, sim, view.rotated);
+  if (sim.crate) drawCrate(ctx, sim);
+  for (const m of sim.mines) if (m.armed) drawMine(ctx, m.x, m.y);
+  for (const f of sim.fireteams) drawFireteam(ctx, f.x, f.y);
+  const selected = sim.selected();
+  if (selected) drawRange(ctx, sim, selected);
+  for (const t of sim.towers) drawTower(ctx, t, sim);
+  for (const e of sim.enemies) drawEnemy(ctx, e, sim);
+  for (const p of sim.projectiles) drawProjectile(ctx, p);
+  drawFx(ctx, sim);
+  if (sim.ghost && sim.placingType) drawGhost(ctx, sim);
+  if (sim.targetingAbility) {
+    ctx.fillStyle = "rgba(242,183,5,0.12)";
+    ctx.fillRect(0, 0, MAP_W, MAP_H);
+  }
+  ctx.restore();
+}
+
+function drawTerrain(ctx: CanvasRenderingContext2D) {
+  const bg = getArt("Maps.atlas/boot_camp_proving_grounds_bg.png");
+  if (bg) {
+    ctx.drawImage(bg, 0, 0, MAP_W, MAP_H);
+    return;
+  }
+  ctx.fillStyle = "#3f5c38";
+  ctx.fillRect(0, 0, MAP_W, MAP_H);
+  ctx.strokeStyle = "#c2a36b";
+  ctx.lineWidth = 28;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(BOOT_PATH.points[0].x, BOOT_PATH.points[0].y);
+  for (const p of BOOT_PATH.points) ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+}
+
+function uprightLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, rotated: boolean) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rotated) ctx.rotate(Math.PI / 2);
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}
+
+function drawHighGround(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolean) {
+  const show = Boolean(sim.placingType) || Boolean(sim.selected()?.onHighGround);
+  if (!show) return;
+  ctx.save();
+  ctx.beginPath();
+  HIGH_GROUND.polygon.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.closePath();
+  ctx.strokeStyle = "rgba(242,183,5,0.7)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "rgba(20,26,33,0.45)";
+  ctx.font = "700 11px Barlow Condensed, sans-serif";
+  ctx.textAlign = "center";
+  uprightLabel(ctx, "HIGH GROUND", HIGH_GROUND.cx, HIGH_GROUND.cy + 4, rotated);
+  ctx.restore();
+}
+
+function drawObstacles(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolean) {
+  for (const o of sim.obstacles) {
+    const clearing = !o.cleared && o.clearingUntil > sim.time;
+    const path = o.cleared ? "VFX.atlas/prop_sandbag_light_cleared.png" : "VFX.atlas/prop_sandbag_light_intact.png";
+    const drawn = drawImageCentered(ctx, path, o.x, o.y, Math.max(o.w, o.h) * 1.45, 0, o.cleared ? 0.55 : clearing ? 0.7 : 1);
+    if (!drawn && !o.cleared) {
+      ctx.fillStyle = "#8a7a55";
+      roundRect(ctx, o.x - o.w / 2, o.y - o.h / 2, o.w, o.h, 6);
+      ctx.fill();
+    }
+    if (!o.cleared) {
+      ctx.fillStyle = BRASS;
+      ctx.font = "700 12px Barlow, sans-serif";
+      ctx.textAlign = "center";
+      uprightLabel(ctx, clearing ? "CLEARING" : `$${o.cost}`, o.x, o.y + o.h / 2 + 14, rotated);
+    }
+  }
+}
+
+function drawCrate(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  if (!sim.crate) return;
+  ctx.fillStyle = BRASS;
+  roundRect(ctx, sim.crate.x - 14, sim.crate.y - 12, 28, 22, 3);
+  ctx.fill();
+  ctx.fillStyle = "#141A21";
+  ctx.font = "700 10px Barlow, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SUPPLY", sim.crate.x, sim.crate.y + 3);
+}
+
+function drawMine(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  ctx.fillStyle = "#3B424D";
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFireteam(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  if (!drawImageCentered(ctx, "Enemies.atlas/rifleman.png", x - 10, y, 28) ) {
+    ctx.fillStyle = "#4A6B3E";
+    ctx.beginPath();
+    ctx.arc(x - 8, y, 6, 0, Math.PI * 2);
+    ctx.arc(x + 8, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    drawImageCentered(ctx, "Enemies.atlas/rifleman.png", x + 10, y, 28);
+  }
+}
+
+function rangeRadius(sim: MatchSim, t: PlacedTower): number {
+  const stats = sim.towerStats(t);
+  const aura = sim.auraBonus(t);
+  if (stats.range >= 90) return 0;
+  return tilesToPx(stats.range) * (1 + aura.range / 100);
+}
+
+function drawRange(ctx: CanvasRenderingContext2D, sim: MatchSim, t: PlacedTower) {
+  const stats = sim.towerStats(t);
+  const r = rangeRadius(sim, t);
+  if (t.typeId === "mortar_battery" && t.targetZone) {
+    ctx.strokeStyle = "rgba(242,183,5,0.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(t.targetZone.x, t.targetZone.y, tilesToPx(stats.splash + 1.1), 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (r > 0) {
+    ctx.fillStyle = "rgba(45,108,223,0.12)";
+    ctx.strokeStyle = "rgba(45,108,223,0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (t.typeId === "sniper_nest" || t.isHero) {
+    ctx.strokeStyle = "rgba(242,183,5,0.35)";
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(8, 8, MAP_W - 16, MAP_H - 16);
+    ctx.setLineDash([]);
+  }
+}
+
+function drawGhost(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  if (!sim.ghost) return;
+  const { x, y, valid } = sim.ghost;
+  const ring = valid ? "UI.atlas/ui_range_valid.png" : "UI.atlas/ui_range_invalid.png";
+  drawImageCentered(ctx, ring, x, y, 72, 0, 0.9);
+  const fake: PlacedTower = {
+    id: -1,
+    typeId: sim.placingType === "hero" ? "hero" : sim.placingType!,
+    x,
+    y,
+    pathA: 0,
+    pathB: 0,
+    targeting: "first",
+    cooldown: 0,
+    spent: 0,
+    angle: -Math.PI / 2,
+    shotCount: 0,
+    abilityCd: 0,
+    abilityMax: 1,
+    targetZone: null,
+    onHighGround: onHighGround(x, y),
+    isHero: sim.placingType === "hero",
+    heroId: sim.config.heroId ?? undefined,
+    fireteamUntil: 0,
+    jammed: false,
+  };
+  ctx.globalAlpha = 0.82;
+  drawTower(ctx, fake, sim);
+  ctx.globalAlpha = 1;
+  const r = rangeRadius(sim, fake);
+  if (r > 0) {
+    ctx.strokeStyle = valid ? "rgba(74,107,62,0.95)" : "rgba(217,56,58,0.95)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+function heroSpritePath(sim: MatchSim, heroId?: string): string {
+  const id = heroId ?? sim.config.heroId ?? "sgt_vance_ironclad";
+  const hero = heroById[id];
+  return heroSkinSprite(id, sim.config.heroSkin, hero?.skins ?? [], hero?.skinIds ?? []);
+}
+
+function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.beginPath();
+  ctx.ellipse(t.x, t.y + 16, 18, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (t.isHero) {
+    const path = heroSpritePath(sim, t.heroId);
+    if (!drawImageCentered(ctx, path, t.x, t.y, 68, t.angle)) {
+      ctx.fillStyle = "#4A6B3E";
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 14, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#141A21";
+    ctx.font = "700 11px Barlow Condensed, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`L${sim.heroLevel}`, t.x, t.y + 30);
+  } else {
+    const tier = towerTierKey(t.pathA, t.pathB);
+    const base = `Towers.atlas/${t.typeId}_base_${tier}.png`;
+    const turret = `Towers.atlas/${t.typeId}_turret_${tier}.png`;
+    const radarSpin = t.typeId === "radar_command_post" ? sim.time * 1.3 : t.angle;
+    if (!drawImageCentered(ctx, base, t.x, t.y, 92)) {
+      ctx.fillStyle = "#4A6B3E";
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawImageCentered(ctx, turret, t.x, t.y, 84, radarSpin);
+  }
+  if (sim.selectedTowerId === t.id) {
+    ctx.strokeStyle = BRASS;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, 30, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function enemySize(e: Enemy): number {
+  if (e.isBoss) return 132;
+  if (e.domain === "air") return 68;
+  if (e.radius >= 16) return 70;
+  if (e.radius >= 13) return 60;
+  return 48;
+}
+
+function enemySprite(e: Enemy): string {
+  if (e.isBoss) return bossSprite(e.typeId, e.hp + e.shield, e.maxHp + e.maxShield);
+  return `Enemies.atlas/${e.typeId}.png`;
+}
+
+function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim) {
+  const stealth = e.traits.includes("stealth") && e.revealedUntil <= sim.time;
+  const size = enemySize(e);
+  ctx.save();
+  if (e.domain === "air") {
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + 18, size * 0.28, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const drawn = drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.38 : 1);
+  if (!drawn) {
+    ctx.globalAlpha = stealth ? 0.38 : 1;
+    ctx.fillStyle = CRIMSON;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (e.revealedUntil > sim.time && e.traits.includes("stealth")) {
+    const left = Math.max(0, e.revealedUntil - sim.time);
+    ctx.strokeStyle = "rgba(242,183,5,0.9)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, size * 0.42, -Math.PI / 2, -Math.PI / 2 + (left / 6) * Math.PI * 2);
+    ctx.stroke();
+  }
+  let bx = e.x - 16;
+  const by = e.y - size * 0.48;
+  for (const trait of e.traits) {
+    const badge = BADGE[trait];
+    if (!badge) continue;
+    if (!drawImageCentered(ctx, badge, bx, by, 16)) {
+      ctx.fillStyle = "#314050";
+      ctx.beginPath();
+      ctx.arc(bx, by, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    bx += 14;
+  }
+  const w = Math.max(18, size * 0.55);
+  ctx.fillStyle = "#141A21";
+  ctx.fillRect(e.x - w / 2, e.y + size * 0.38, w, 4);
+  ctx.fillStyle = e.shield > 0 ? "#6ecbff" : CRIMSON;
+  const ratio = e.shield > 0 ? e.shield / e.maxShield : e.hp / e.maxHp;
+  ctx.fillRect(e.x - w / 2, e.y + size * 0.38, w * Math.max(0, ratio), 4);
+  ctx.restore();
+}
+
+function projectileSprite(kind: string): string {
+  if (kind === "sniper") return "VFX.atlas/proj_sniper_ap.png";
+  if (kind === "rocket" || kind === "missile") return "VFX.atlas/proj_rocket.png";
+  if (kind === "shell") return "VFX.atlas/proj_mortar_shell.png";
+  if (kind === "flak") return "VFX.atlas/proj_flak_shell.png";
+  return "VFX.atlas/proj_bullet_tracer.png";
+}
+
+function drawProjectile(
+  ctx: CanvasRenderingContext2D,
+  p: { x: number; y: number; tx: number; ty: number; color: string; kind: string },
+) {
+  const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
+  const size = p.kind === "sniper" ? 28 : p.kind === "shell" || p.kind === "rocket" || p.kind === "missile" ? 22 : 18;
+  if (drawImageCentered(ctx, projectileSprite(p.kind), p.x, p.y, size, ang)) return;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(ang);
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-12, 0);
+  ctx.lineTo(2, 0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function framePath(sprite: string, frames: number, life: number, maxLife: number): string {
+  if (frames <= 1) return sprite;
+  const t = 1 - Math.max(0, life) / Math.max(0.001, maxLife);
+  const idx = Math.min(frames - 1, Math.floor(t * frames));
+  return sprite.replace(/_0\.png$/, `_${idx}.png`);
+}
+
+function drawFx(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  for (const p of sim.particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    if (p.kind === "sprite" && p.sprite) {
+      const path = framePath(p.sprite, p.frames ?? 1, p.life, p.maxLife);
+      drawImageCentered(ctx, path, p.x, p.y, p.size, 0, Math.max(0, p.life / p.maxLife));
+    } else if (p.kind === "ring") {
+      ctx.strokeStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (1 - p.life / p.maxLife + 0.2), 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.font = "700 12px Barlow, sans-serif";
+  ctx.textAlign = "center";
+  for (const f of sim.floaters) {
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function canvasToWorld(
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  const view = viewXform(rect.width, rect.height);
+  const lx = clientX - rect.left;
+  const ly = clientY - rect.top;
+  if (!view.rotated) {
+    return { x: (lx - view.ox) / view.scale, y: (ly - view.oy) / view.scale };
+  }
+  const rx = lx - view.ox;
+  const ry = ly - (view.oy + MAP_W * view.scale);
+  return { x: -ry / view.scale, y: rx / view.scale };
+}
+
+export function worldToClient(
+  canvas: HTMLCanvasElement,
+  x: number,
+  y: number,
+): { x: number; y: number } {
+  const rect = canvas.getBoundingClientRect();
+  const view = viewXform(rect.width, rect.height);
+  if (!view.rotated) {
+    return { x: rect.left + view.ox + x * view.scale, y: rect.top + view.oy + y * view.scale };
+  }
+  return {
+    x: rect.left + view.ox + y * view.scale,
+    y: rect.top + view.oy + (MAP_W - x) * view.scale,
+  };
+}
+
+void TILE;

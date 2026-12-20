@@ -1,0 +1,1575 @@
+[
+  {
+    "id": "rifle_squad",
+    "name": "Rifle Squad",
+    "category": "Infantry",
+    "role": "Starter tower: cheap, versatile front-line ballistic damage.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Small",
+      "notes": "Infantry squad; can be placed on any buildable land."
+    },
+    "baseCostPlaceholder": 200,
+    "costTier": "Starter",
+    "damageTypes": [
+      "ballistic"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Extended Magazines",
+        "costPlaceholder": 250,
+        "effects": [
+          "+25% fire rate"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Heavy Machine Gunner",
+        "costPlaceholder": 600,
+        "effects": [
+          "Swaps to an HMG: +1 ballistic damage per hit",
+          "+20% range"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Depleted Uranium Rounds",
+        "costPlaceholder": 1800,
+        "effects": [
+          "Rounds become AP/Thermal: damage Light and Heavy armor",
+          "+1 pierce (hits 2 targets in a line)"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Minigun",
+        "costPlaceholder": 6500,
+        "effects": [
+          "Sustained minigun fire: ~3x fire rate",
+          "AP/Thermal damage",
+          "+1 damage",
+          "Can pop Light and Heavy armor including armored air"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Optics",
+        "costPlaceholder": 300,
+        "effects": [
+          "+25% range",
+          "Gains stealth detection"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Spec-Ops Training",
+        "costPlaceholder": 700,
+        "effects": [
+          "Fires 2-round bursts",
+          "Targeting adds 'Strong' priority lock-on for elites (default targeting unchanged)",
+          "+15% fire rate"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Grenadier",
+        "costPlaceholder": 2000,
+        "effects": [
+          "Every 5th shot throws a frag grenade: small Explosive splash",
+          "Grenades damage Light armor"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Special Forces Rapid Deployment",
+        "costPlaceholder": 7500,
+        "effects": [
+          "Squad becomes Special Forces: burst fire, stealth detection, +2 ballistic damage",
+          "Unlocks active ability: Rapid Deployment"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Rapid Deployment",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 40,
+      "targeting": "Tap a land location",
+      "behavior": "A transport helicopter drops a temporary Spec-Ops fireteam at the tapped spot. The fireteam fights for 15 s with Spec-Ops stats (stealth detection, burst fire), then extracts. Only one deployed fireteam per Rifle Squad at a time.",
+      "balanceNotes": "Duration and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "sniper_nest",
+    "name": "Sniper Nest",
+    "category": "Precision",
+    "role": "Infinite-range, high single-target damage.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Small",
+      "notes": "Infinite range; placement matters only for line-of-sight on maps with blockers (if used)."
+    },
+    "baseCostPlaceholder": 400,
+    "costTier": "Early",
+    "damageTypes": [
+      "ballistic"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Match-Grade Ammo",
+        "costPlaceholder": 350,
+        "effects": [
+          "+2 damage"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Anti-Materiel .50 Cal",
+        "costPlaceholder": 1500,
+        "effects": [
+          "Shots become AP/Thermal: damage Light and Heavy armor",
+          "+4 damage",
+          "Pierce 2 (round passes through one target)"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Sabot Rounds",
+        "costPlaceholder": 3200,
+        "effects": [
+          "Pierce 4",
+          "+6 damage vs Heavy armor",
+          "Bonus damage vs bosses"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Rail Sniper",
+        "costPlaceholder": 14000,
+        "effects": [
+          "Electromagnetic rail shot: AP/Thermal, pierce 8",
+          "Very high single-target damage",
+          "Bonus damage vs bosses and MOAB-style boss vehicles"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Spotter Scope",
+        "costPlaceholder": 300,
+        "effects": [
+          "Gains stealth detection",
+          "Shares stealth detection with towers in a small radius"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Semi-Auto Marksman",
+        "costPlaceholder": 1200,
+        "effects": [
+          "Semi-auto rifle: ~2x fire rate",
+          "-1 damage per shot vs base (net DPS up)"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Night-Ops Marksman",
+        "costPlaceholder": 2800,
+        "effects": [
+          "+50% fire rate",
+          "Stealth targets take +50% damage from this nest"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Supply Drop Coordinator",
+        "costPlaceholder": 9000,
+        "effects": [
+          "+1 damage, +25% fire rate",
+          "Unlocks active ability: Supply Drop"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Supply Drop",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 60,
+      "targeting": "Instant (crate lands near the nest)",
+      "behavior": "Calls in a supply crate granting an instant cash payout, plus a 10 s +20% fire-rate buff to all towers within a medium radius of the crate. Cash payout scales with round number.",
+      "balanceNotes": "Payout, buff strength and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "bazooka_team",
+    "name": "Bazooka Team",
+    "category": "Explosive",
+    "role": "Splash explosive damage and primary anti-armor answer.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Small",
+      "notes": "Two-soldier team."
+    },
+    "baseCostPlaceholder": 525,
+    "costTier": "Early",
+    "damageTypes": [
+      "explosive"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Bigger Warheads",
+        "costPlaceholder": 400,
+        "effects": [
+          "+25% blast radius"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Heavy Javelin",
+        "costPlaceholder": 1300,
+        "effects": [
+          "Guided missile: can hit air",
+          "+2 damage vs armor"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Tandem HEAT",
+        "costPlaceholder": 3000,
+        "effects": [
+          "Bonus damage vs Heavy armor and shielded units",
+          "+1 damage"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Bunker Buster",
+        "costPlaceholder": 12000,
+        "effects": [
+          "Large, heavy-hitting missile",
+          "Massive bonus damage vs Heavy armor and boss vehicles",
+          "Blast damages all layers of targets in radius"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Faster Reload",
+        "costPlaceholder": 300,
+        "effects": [
+          "+20% fire rate"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Cluster Rockets",
+        "costPlaceholder": 1100,
+        "effects": [
+          "Rocket splits into 3 bomblets on impact",
+          "Wider effective splash"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "MIRV Launcher",
+        "costPlaceholder": 2600,
+        "effects": [
+          "Fires 2 rockets per volley",
+          "Bomblets gain +1 damage"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Rocket Artillery",
+        "costPlaceholder": 10000,
+        "effects": [
+          "Fires a 3-rocket salvo of cluster rockets",
+          "Unlocks active ability: Rocket Barrage"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Rocket Barrage",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 45,
+      "targeting": "Tap a location on the map",
+      "behavior": "Fires a saturation salvo of ~12 cluster rockets into the target area over 2 s. Each rocket explodes with the team's current blast stats. Ground targets only unless the team has Path A Tier 2+ (Javelin).",
+      "balanceNotes": "Rocket count and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "flak_cannon",
+    "name": "Flak Cannon",
+    "category": "Anti-Air",
+    "role": "Anti-air specialist with rapid flak bursts; weak vs ground.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Emplaced gun."
+    },
+    "baseCostPlaceholder": 700,
+    "costTier": "Early-Mid",
+    "damageTypes": [
+      "anti_air",
+      "explosive"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Twin Mount",
+        "costPlaceholder": 500,
+        "effects": [
+          "2 barrels: fires a 2-shell burst"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Quad-Barrel Sky Sweeper",
+        "costPlaceholder": 1600,
+        "effects": [
+          "4-shell burst",
+          "+15% range",
+          "Flak bursts deal splash to nearby air units"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Proximity Fuses",
+        "costPlaceholder": 3400,
+        "effects": [
+          "+50% splash radius",
+          "+1 damage vs air",
+          "Flak can now damage light ground targets in splash (reduced damage)"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Sky Sweeper Array",
+        "costPlaceholder": 13000,
+        "effects": [
+          "Continuous sweeping fire: 8-shell bursts at high rate",
+          "Large air splash",
+          "Bonus damage vs air bosses"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Air-Search Radar",
+        "costPlaceholder": 450,
+        "effects": [
+          "Gains stealth detection for air targets",
+          "+10% range"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "SAM Battery",
+        "costPlaceholder": 1800,
+        "effects": [
+          "Adds guided surface-to-air missiles: high single-target AA damage",
+          "Missiles prioritize Strong air targets"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Dual SAM Pods",
+        "costPlaceholder": 3600,
+        "effects": [
+          "Fires 2 missiles per launch",
+          "Missiles gain stealth detection"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Integrated Air Defense",
+        "costPlaceholder": 12500,
+        "effects": [
+          "Long-range SAM volleys (3 missiles) plus flak",
+          "Unlocks active ability: Airspace Lockdown"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Airspace Lockdown",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 60,
+      "targeting": "Instant (whole map)",
+      "behavior": "For 8 s, every air unit on the map is slowed 50% and takes +50% damage from all AA sources. The Flak Cannon fires missiles at triple rate during the lockdown.",
+      "balanceNotes": "Duration, slow and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "flamethrower_bunker",
+    "name": "Flamethrower Bunker",
+    "category": "Incendiary",
+    "role": "Short-range AoE damage over time; melts infantry and light armor; strips stealth.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Concrete bunker with a flame port facing the track."
+    },
+    "baseCostPlaceholder": 600,
+    "costTier": "Early-Mid",
+    "damageTypes": [
+      "thermal"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": true,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Pressurized Fuel",
+        "costPlaceholder": 350,
+        "effects": [
+          "+20% range (flame reach)"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Napalm",
+        "costPlaceholder": 1400,
+        "effects": [
+          "Burn DoT lasts twice as long and ticks for +1",
+          "Burning ground patches persist 2 s"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Napalm Incinerator",
+        "costPlaceholder": 3200,
+        "effects": [
+          "Wider flame cone",
+          "Burn strips stealth from affected units",
+          "Bonus damage vs infantry swarms"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Inferno Projector",
+        "costPlaceholder": 11000,
+        "effects": [
+          "Continuous napalm stream over a long cone",
+          "Heavy burn DoT that damages Light and Heavy armor",
+          "Leaves persistent burning ground"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Fuel Additive",
+        "costPlaceholder": 300,
+        "effects": [
+          "Burn DoT +1 per tick",
+          "Burn slightly slows infantry"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Thermobaric Charges",
+        "costPlaceholder": 1500,
+        "effects": [
+          "Every 4 s launches a thermobaric canister: Explosive/Thermal blast in the flame zone"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Thermobaric Blast",
+        "costPlaceholder": 3300,
+        "effects": [
+          "Canisters launch every 2.5 s",
+          "Larger blast radius",
+          "Blast damages Light armor"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Fuel-Air Devastator",
+        "costPlaceholder": 11500,
+        "effects": [
+          "Large thermobaric blasts every 2 s",
+          "Unlocks active ability: Scorched Earth"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Scorched Earth",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 50,
+      "targeting": "Tap a point on the track",
+      "behavior": "Ignites a long stretch of track around the tapped point for 10 s. Enemies crossing it take heavy Thermal DoT, and stealth units on the burning stretch are revealed (stealth-stripped) for 5 s after leaving.",
+      "balanceNotes": "Stretch length, duration and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "mortar_battery",
+    "name": "Mortar Battery",
+    "category": "Artillery",
+    "role": "Indirect fire at a manually chosen target zone anywhere on the map; ignores obstacles.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Can be placed away from the track since it has map-wide reach."
+    },
+    "baseCostPlaceholder": 650,
+    "costTier": "Early-Mid",
+    "damageTypes": [
+      "explosive"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": true,
+    "targetingModes": [
+      "target_zone",
+      "first",
+      "last",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Heavier Shells",
+        "costPlaceholder": 400,
+        "effects": [
+          "+1 damage"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Heavy Artillery",
+        "costPlaceholder": 1500,
+        "effects": [
+          "Larger blast radius",
+          "+2 damage",
+          "Damages Light armor"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Signal Flare",
+        "costPlaceholder": 2200,
+        "effects": [
+          "Every 4th shell is a flare: reveals (stealth-strips) all stealth units in the blast for 6 s",
+          "Flare deals no damage"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Siege Howitzer",
+        "costPlaceholder": 12000,
+        "effects": [
+          "Massive shells: large blast, high damage",
+          "Every 3rd shell is a flare",
+          "Bonus damage vs Heavy armor and boss vehicles"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Quick Loader",
+        "costPlaceholder": 350,
+        "effects": [
+          "+20% fire rate"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Rapid Howitzer",
+        "costPlaceholder": 1400,
+        "effects": [
+          "~1.8x fire rate",
+          "Shell flight time reduced"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Twin-Tube Battery",
+        "costPlaceholder": 3000,
+        "effects": [
+          "Fires 2 shells per volley at slightly offset points in the target zone"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Fire-for-Effect Battery",
+        "costPlaceholder": 10500,
+        "effects": [
+          "3-shell volleys at high rate",
+          "Unlocks active ability: Artillery Strike"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Artillery Strike",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 55,
+      "targeting": "Tap a location on the map",
+      "behavior": "After a 1.5 s warning marker, off-map artillery saturates the target area with ~10 heavy shells over 3 s. Shells use Explosive damage and hit ground units; stealth units hit are revealed for 4 s.",
+      "balanceNotes": "Shell count and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "radar_command_post",
+    "name": "Radar & Command Post",
+    "category": "Support",
+    "role": "Support aura: grants range, stealth detection and fire rate to nearby towers. Does not attack by default.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Large",
+      "notes": "Command tent with radar dish."
+    },
+    "baseCostPlaceholder": 800,
+    "costTier": "Mid",
+    "damageTypes": [],
+    "canHitAir": false,
+    "baseStealthDetect": true,
+    "targetingModes": [],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Advanced Optics Network",
+        "costPlaceholder": 500,
+        "effects": [
+          "Aura: +10% range to towers in radius"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Tactical Uplink",
+        "costPlaceholder": 1600,
+        "effects": [
+          "Aura grants stealth detection to all towers in radius",
+          "Aura radius +15%"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Fire-Control Coordination",
+        "costPlaceholder": 3000,
+        "effects": [
+          "Aura: +12% fire rate to towers in radius"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Combined Arms Command",
+        "costPlaceholder": 12000,
+        "effects": [
+          "Combined Arms buff: towers in radius gain +20% range, +20% fire rate, +1 damage, and stealth detection",
+          "Towers of 3+ different categories in radius gain an extra +10% fire rate"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Signal Boost",
+        "costPlaceholder": 400,
+        "effects": [
+          "Aura radius +20%"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "EMP Jammer",
+        "costPlaceholder": 1800,
+        "effects": [
+          "Every 8 s emits a pulse that disables electronic shields and slows vehicles 30% for 2 s in radius",
+          "Counts as EMP/Cryo crowd control"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Wide-Band Jammer",
+        "costPlaceholder": 3400,
+        "effects": [
+          "Pulse every 5 s",
+          "Vehicle slow 45% for 3 s",
+          "Pulse reveals stealth units for 3 s"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Electronic Warfare Hub",
+        "costPlaceholder": 11000,
+        "effects": [
+          "Continuous jamming field: vehicles in radius slowed 25%, shields suppressed",
+          "Unlocks active ability: Orbital Scan"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Orbital Scan",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 45,
+      "targeting": "Instant (whole map)",
+      "behavior": "Satellite sweep reveals every stealth unit on the map for 12 s (all towers can target them) and marks boss vehicles so they take +15% damage from all sources for the duration.",
+      "balanceNotes": "Duration, mark bonus and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "supply_depot",
+    "name": "Supply Depot",
+    "category": "Economy",
+    "role": "Income generator: produces cash at the end of each round. Does not attack.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Large",
+      "notes": "Best placed away from the track."
+    },
+    "baseCostPlaceholder": 1000,
+    "costTier": "Mid",
+    "damageTypes": [],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Supply Crates",
+        "costPlaceholder": 600,
+        "effects": [
+          "+50% end-of-round income"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Logistics Convoy",
+        "costPlaceholder": 1800,
+        "effects": [
+          "Doubles end-of-round income",
+          "Nearby Supply Depots gain +5% income"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Forward Operating Base",
+        "costPlaceholder": 3800,
+        "effects": [
+          "+60% income",
+          "Generates a small cash trickle during the round"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Automated Factory",
+        "costPlaceholder": 14000,
+        "effects": [
+          "Very high end-of-round income",
+          "Produces one free Combat Engineer auto-turret per round on the nearest track (max 3 active)"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Procurement Office",
+        "costPlaceholder": 500,
+        "effects": [
+          "Towers and upgrades bought within a medium radius cost 5% less"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "War Bonds Bank",
+        "costPlaceholder": 2000,
+        "effects": [
+          "Stores up to a cap of bonus cash that earns 10% interest per round",
+          "Sell refund for towers in radius rises from 70% to 80%"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Defense Contracts",
+        "costPlaceholder": 3500,
+        "effects": [
+          "Interest rises to 15%",
+          "Nearby purchase discount rises to 10%"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Strategic Reserve",
+        "costPlaceholder": 12000,
+        "effects": [
+          "Large interest cap, 20% interest",
+          "Unlocks active ability: Emergency Airlift"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Emergency Airlift",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 90,
+      "targeting": "Instant",
+      "behavior": "A cargo plane drops supplies for an instant cash lump sum (scales with round number). Also pays out any interest stored in the War Bonds Bank immediately.",
+      "balanceNotes": "Lump sum and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "combat_engineer",
+    "name": "Combat Engineer",
+    "category": "Engineering",
+    "role": "Deploys auto-turrets on land near the track and lays road mines on the track.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Small",
+      "notes": "Engineer tent; deployed turrets and mines occupy their own small spaces."
+    },
+    "baseCostPlaceholder": 550,
+    "costTier": "Early-Mid",
+    "damageTypes": [
+      "ballistic",
+      "explosive"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Reinforced Turret",
+        "costPlaceholder": 350,
+        "effects": [
+          "Auto-turrets +1 damage",
+          "Mines +1 damage"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Sentry Gun",
+        "costPlaceholder": 1200,
+        "effects": [
+          "Deploys up to 3 auto-turrets (base 2)",
+          "Turrets gain +20% fire rate"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Sentry Network",
+        "costPlaceholder": 2800,
+        "effects": [
+          "Up to 4 auto-turrets",
+          "Turrets share targeting data: all gain stealth detection if any has it",
+          "Turrets gain stealth detection"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Autonomous Sentry Grid",
+        "costPlaceholder": 11000,
+        "effects": [
+          "Up to 6 auto-turrets with AP rounds and rapid fire",
+          "Destroyed turrets are rebuilt twice as fast"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Extra Mines",
+        "costPlaceholder": 300,
+        "effects": [
+          "Lays mines 30% faster"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Claymore Mines",
+        "costPlaceholder": 1100,
+        "effects": [
+          "Directional Claymores: wider blast that hits several enemies",
+          "Mines damage Light armor"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "EMP Traps",
+        "costPlaceholder": 2600,
+        "effects": [
+          "Every 3rd mine is an EMP trap: stuns vehicles 1.5 s and disables shields in blast",
+          "EMP traps reveal stealth units in blast for 3 s"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Demolition Specialist",
+        "costPlaceholder": 10000,
+        "effects": [
+          "Alternates Claymore and EMP mines, laid rapidly",
+          "Unlocks active ability: Overclock"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Overclock",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 50,
+      "targeting": "Instant",
+      "behavior": "For 10 s, this Engineer's turrets fire at double rate, and all of its mines/traps on the track are instantly re-armed. Nearby Engineers' turrets gain +50% fire rate for the duration.",
+      "balanceNotes": "Duration and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "attack_helicopter",
+    "name": "Attack Helicopter",
+    "category": "Air Support",
+    "role": "Mobile air unit operating from a helipad; repositions with Follow/Patrol/Pursuit modes.",
+    "placement": "pad",
+    "footprint": {
+      "type": "Pad",
+      "size": "Medium",
+      "notes": "Helipad can be placed on land or water; the helicopter itself flies over everything."
+    },
+    "baseCostPlaceholder": 900,
+    "costTier": "Mid",
+    "damageTypes": [
+      "ballistic",
+      "explosive"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "follow_touch",
+      "patrol",
+      "pursuit",
+      "lock_in_place",
+      "first",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Quad Guns",
+        "costPlaceholder": 500,
+        "effects": [
+          "+30% fire rate on chin guns"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Rocket Pods",
+        "costPlaceholder": 1500,
+        "effects": [
+          "Adds unguided rockets: small Explosive splash",
+          "Rockets damage Light armor"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Apache Gunship",
+        "costPlaceholder": 3500,
+        "effects": [
+          "Upgrades to Apache: guided anti-armor missiles (AP/Explosive)",
+          "Gains stealth detection",
+          "Missiles hit air"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Apache Longbow",
+        "costPlaceholder": 15000,
+        "effects": [
+          "Radar-guided Longbow missiles fired in salvos of 4",
+          "Heavy bonus damage vs armor and boss vehicles",
+          "High gun fire rate"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Door Gunner",
+        "costPlaceholder": 450,
+        "effects": [
+          "Adds a side gunner firing at a second target"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Chinook Support",
+        "costPlaceholder": 1700,
+        "effects": [
+          "Swaps to Chinook: two door gunners",
+          "Aura: +10% fire rate to towers the Chinook flies near"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Heavy Lift Chinook",
+        "costPlaceholder": 3200,
+        "effects": [
+          "Drops a supply crate every 20 s: small cash bonus",
+          "Support aura +15% fire rate"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Special Operations Chinook",
+        "costPlaceholder": 13000,
+        "effects": [
+          "Three gunners, stealth detection",
+          "Unlocks active ability: Extraction & Crate Drop"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Extraction & Crate Drop",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 60,
+      "targeting": "Tap an enemy (extract) or a location (crate); defaults to strongest non-boss enemy",
+      "behavior": "The Chinook hoists one non-boss enemy off the track and removes it (boss vehicles cannot be extracted; MOAB-style bosses instead take heavy damage). It then drops a supply crate that grants cash and a 10 s +15% fire-rate buff to towers near the crate.",
+      "balanceNotes": "Cash, buff and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "airstrike_hangar",
+    "name": "Airstrike Hangar",
+    "category": "Air Support",
+    "role": "Launches a fighter/bomber that orbits the map and strikes along its flight path.",
+    "placement": "land_or_pad",
+    "footprint": {
+      "type": "Land or Pad",
+      "size": "Large",
+      "notes": "Hangar plus runway strip; can be placed on Land or on an Airfield/Pad (proposed Pad bonus: -10% rearm time). Aircraft fly over the whole map."
+    },
+    "baseCostPlaceholder": 1200,
+    "costTier": "Mid-Late",
+    "damageTypes": [
+      "ballistic",
+      "explosive"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "figure_eight",
+      "circle",
+      "first",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Wing Guns",
+        "costPlaceholder": 600,
+        "effects": [
+          "Strafing runs fire faster"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Rocket Strafing",
+        "costPlaceholder": 1800,
+        "effects": [
+          "Adds rockets with small Explosive splash during strafing runs"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Warthog Close Air Support",
+        "costPlaceholder": 4200,
+        "effects": [
+          "A-10 Warthog: 30mm cannon strafe (AP/Thermal) that damages Light and Heavy armor",
+          "Gains stealth detection"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Warthog Tank Killer",
+        "costPlaceholder": 18000,
+        "effects": [
+          "Adds Maverick missiles against Strong/armored targets",
+          "Very high anti-armor strafing damage",
+          "Bonus damage vs boss vehicles"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Bomb Racks",
+        "costPlaceholder": 700,
+        "effects": [
+          "Drops a bomb every pass: Explosive splash on ground"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Stealth Bomber",
+        "costPlaceholder": 2500,
+        "effects": [
+          "Swaps to stealth bomber: drops a line of 3 bombs per pass",
+          "Bomber reveals stealth units it flies over for 3 s"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Precision Guided Munitions",
+        "costPlaceholder": 5000,
+        "effects": [
+          "Bombs home onto targets in the flight path",
+          "+2 bomb damage"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Strategic Bomber",
+        "costPlaceholder": 22000,
+        "effects": [
+          "Carpet-bombs a long line every pass",
+          "Unlocks active ability: Tactical Nuke"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Tactical Nuke",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 90,
+      "targeting": "Tap a location on the map",
+      "behavior": "After a 2 s warning, a bomber drops a tactical nuke on the target area. Massive Explosive damage across a very large radius, strips a layer from boss vehicles, and stuns survivors for 2 s. Does not damage the player's towers.",
+      "balanceNotes": "Damage, radius and cooldown are placeholders for TD Balance & Economy. Stylized game effect only."
+    }
+  },
+  {
+    "id": "naval_gunboat",
+    "name": "Naval Gunboat",
+    "category": "Naval",
+    "role": "Water-only tower with strong deck guns; covers shoreline tracks.",
+    "placement": "water",
+    "footprint": {
+      "type": "Water",
+      "size": "Medium",
+      "notes": "Only on water tiles; upgraded hulls need more water space."
+    },
+    "baseCostPlaceholder": 850,
+    "costTier": "Mid",
+    "damageTypes": [
+      "ballistic"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Twin Deck Guns",
+        "costPlaceholder": 500,
+        "effects": [
+          "Fires 2 shells per volley"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Destroyer",
+        "costPlaceholder": 2000,
+        "effects": [
+          "Upgrades to Destroyer: Explosive shells with splash",
+          "+25% range",
+          "Larger footprint"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Guided Missiles",
+        "costPlaceholder": 4000,
+        "effects": [
+          "Adds guided missiles: can hit air, home on Strong targets",
+          "Missiles damage armor"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Missile Destroyer",
+        "costPlaceholder": 18000,
+        "effects": [
+          "Salvos of 4 guided missiles plus rapid main guns",
+          "Missiles gain stealth detection",
+          "Bonus damage vs boss vehicles"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Smuggler's Hold",
+        "costPlaceholder": 600,
+        "effects": [
+          "Small end-of-round income"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Aircraft Carrier",
+        "costPlaceholder": 2600,
+        "effects": [
+          "Upgrades to Carrier: launches a fighter that orbits the carrier and strafes",
+          "Larger footprint"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Harbor Trade",
+        "costPlaceholder": 4500,
+        "effects": [
+          "Moderate end-of-round income",
+          "Carrier launches 2 fighters"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Supercarrier",
+        "costPlaceholder": 20000,
+        "effects": [
+          "3 fighters plus bombers that drop Explosive bombs",
+          "High end-of-round income (Harbor Trade)",
+          "Unlocks active ability: Carrier Air Wing Strike"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Carrier Air Wing Strike",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 60,
+      "targeting": "Tap a location on the map",
+      "behavior": "Scrambles the full air wing to bomb the target area for 5 s, dealing repeated Explosive hits, then returns to orbit. Also grants a small instant Harbor Trade cash bonus.",
+      "balanceNotes": "Not named in the shared canon; proposed name. Damage, cash and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "cryo_emp_tower",
+    "name": "Cryo / EMP Tower",
+    "category": "Crowd Control",
+    "role": "Slows and disables enemies; disables vehicles and shields so other towers can finish them.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Emitter array."
+    },
+    "baseCostPlaceholder": 750,
+    "costTier": "Mid",
+    "damageTypes": [
+      "emp_cryo"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Deep Freeze",
+        "costPlaceholder": 400,
+        "effects": [
+          "Slow increased from 30% to 45%"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Stasis Shock",
+        "costPlaceholder": 1500,
+        "effects": [
+          "Slowed enemies are briefly stunned (0.5 s) on the first hit",
+          "Hits deal 1 EMP/Cryo damage"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Armor Shred",
+        "costPlaceholder": 3200,
+        "effects": [
+          "Affected armored units take +1 damage from all sources while slowed",
+          "Can affect air units"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Absolute Zero",
+        "costPlaceholder": 12000,
+        "effects": [
+          "Freezes infantry solid and fully stops Light armor for 1.5 s",
+          "Armor Shred bonus +2",
+          "Heavy armor and bosses slowed 50%"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Wider Emitter",
+        "costPlaceholder": 350,
+        "effects": [
+          "+25% pulse radius"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Wide-Area EMP",
+        "costPlaceholder": 1600,
+        "effects": [
+          "Pulse hits all enemies in radius at once",
+          "Disables electronic shields for 3 s"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Shield Breaker",
+        "costPlaceholder": 3000,
+        "effects": [
+          "EMP disables stealth cloaking: reveals stealth units in radius for 4 s",
+          "Vehicles disabled 1 s per pulse"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "EMP Overload Array",
+        "costPlaceholder": 11500,
+        "effects": [
+          "Large-radius EMP pulses that disable vehicles, shields and cloaking",
+          "Unlocks active ability: System Shutdown"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "System Shutdown",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 60,
+      "targeting": "Instant (whole map)",
+      "behavior": "Map-wide EMP: all vehicles (Light armor, Heavy armor, boss vehicles) are disabled for 3 s, all shields are knocked out for 6 s, and all stealth units are revealed for 6 s. Infantry are slowed 50% for 3 s. Boss vehicles are disabled for only 1.5 s.",
+      "balanceNotes": "Durations and cooldown are placeholders for TD Balance & Economy."
+    }
+  },
+  {
+    "id": "railgun_emplacement",
+    "name": "Railgun Emplacement",
+    "category": "Super",
+    "role": "Late-game super-tower: extremely high damage, long range, line pierce.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Large",
+      "notes": "Heavy emplacement; limited to a small number per map (placeholder: 2)."
+    },
+    "baseCostPlaceholder": 5000,
+    "costTier": "Late",
+    "damageTypes": [
+      "ap_thermal"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Capacitor Bank",
+        "costPlaceholder": 2500,
+        "effects": [
+          "+20% fire rate"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Hypervelocity Rounds",
+        "costPlaceholder": 6000,
+        "effects": [
+          "Pierce +4 (shots pass through more targets in a line)",
+          "+5 damage"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Hypervelocity Lance",
+        "costPlaceholder": 14000,
+        "effects": [
+          "Beam-like shot that pierces everything in a line across its range",
+          "Bonus damage vs Heavy armor"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Lance of the Front",
+        "costPlaceholder": 40000,
+        "effects": [
+          "Charged lance: massive line damage",
+          "Strips a layer from boss vehicles on hit",
+          "Very high bonus damage vs bosses"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Targeting Array",
+        "costPlaceholder": 2000,
+        "effects": [
+          "Gains stealth detection",
+          "+10% range"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Orbital Uplink",
+        "costPlaceholder": 7000,
+        "effects": [
+          "Every 10 s calls an orbital strike on the Strongest target in range",
+          "Range becomes map-wide"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Orbital Defense Matrix",
+        "costPlaceholder": 16000,
+        "effects": [
+          "Orbital strikes every 6 s",
+          "Strikes hit a small area and damage air"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Orbital Defense Matrix Prime",
+        "costPlaceholder": 45000,
+        "effects": [
+          "Orbital strikes every 4 s on up to 3 targets",
+          "Unlocks active ability: Ion Cannon"
+        ],
+        "unlocksActiveAbility": true
+      }
+    ],
+    "activeAbility": {
+      "name": "Ion Cannon",
+      "unlockedBy": {
+        "path": "B",
+        "tier": 4
+      },
+      "cooldownSecondsPlaceholder": 75,
+      "targeting": "Tap a location on the map",
+      "behavior": "Orbital ion beam locks onto the target area for 4 s, dealing continuous heavy AP/Thermal damage to everything inside, disabling vehicles and shields, and revealing stealth units in the beam.",
+      "balanceNotes": "Damage, duration and cooldown are placeholders for TD Balance & Economy."
+    }
+  }
+]

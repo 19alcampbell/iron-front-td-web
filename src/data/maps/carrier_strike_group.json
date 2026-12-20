@@ -1,0 +1,1515 @@
+{
+  "schemaVersion": 1,
+  "game": "Iron Front TD",
+  "mapId": "carrier_strike_group",
+  "name": "Carrier Strike Group",
+  "tier": "advanced",
+  "source": {
+    "design": "design/03-maps-and-game-modes.md §4 (ASCII sketch + description)",
+    "mapData": "design/maps-and-modes.json maps[carrier_strike_group]",
+    "schemaReference": "design/bootcamp-map-coords.json"
+  },
+  "theme": "Supercarrier and escorts at sea",
+  "signatureChallenge": "Mostly water with tight deck land: Gunboats and 3 deck pads carry the defence while fast boats run the sea lane.",
+  "coordinateSystem": {
+    "tiles": "x grows right from 0 to 32, y grows DOWN from 0 to 18 (screen convention). Waypoints are road centreline points; integer values fall on tile boundaries, x.5 on tile centres.",
+    "normalized": "nx = x / 32, ny = y / 18, both in 0.0–1.0 inside the playfield. Spawn/exit sit just outside the edge (n < 0 or n > 1) so units walk in/out.",
+    "units": "1 tile = playfield width / 32 = playfield height / 18.",
+    "rectConvention": "x,y = top-left corner; w,h = size in tiles",
+    "arcLength": "s = cumulative distance from spawn along the centreline, in tiles",
+    "spriteKit": "Use flipY: y_sprite = 18 - y_tile (TrackLaneLUT.fromMapCoords(..., flipY: true))."
+  },
+  "grid": {
+    "cols": 32,
+    "rows": 18,
+    "aspect": "16:9",
+    "safePlayAreaCols": [
+      2,
+      30
+    ],
+    "safePlayAreaNote": "Columns 0–2 and 30–32 are HUD side strips on notched 19.5:9 phones. Spawning/exiting units may cross them, but no tower placement, obstacle tap target or road choke should rely on them."
+  },
+  "laneWidthTiles": 1.5,
+  "roadHalfWidthTiles": 0.75,
+  "laneWidthNote": "Pillar 3 §1: standard lanes 1.5 tiles wide; Expert lanes 1 tile wide.",
+  "cornerRadiusTiles": 1.5,
+  "pathLengthTiles": 45.7958,
+  "pathLengthNote": "Longest primary ground lane (detour lanes excluded). Pillar 3 sketch estimates are rough; these are measured centrelines.",
+  "groundPath": [
+    {
+      "x": -0.5,
+      "y": 8.0,
+      "nx": -0.0156,
+      "ny": 0.4444,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 3.0,
+      "y": 8.0,
+      "nx": 0.0938,
+      "ny": 0.4444,
+      "s": 3.5,
+      "kind": "path"
+    },
+    {
+      "x": 3.3882,
+      "y": 7.9489,
+      "nx": 0.1059,
+      "ny": 0.4416,
+      "s": 3.8916,
+      "kind": "path"
+    },
+    {
+      "x": 3.75,
+      "y": 7.799,
+      "nx": 0.1172,
+      "ny": 0.4333,
+      "s": 4.2832,
+      "kind": "path"
+    },
+    {
+      "x": 4.0607,
+      "y": 7.5607,
+      "nx": 0.1269,
+      "ny": 0.42,
+      "s": 4.6747,
+      "kind": "path"
+    },
+    {
+      "x": 4.299,
+      "y": 7.25,
+      "nx": 0.1343,
+      "ny": 0.4028,
+      "s": 5.0663,
+      "kind": "path"
+    },
+    {
+      "x": 4.4489,
+      "y": 6.8882,
+      "nx": 0.139,
+      "ny": 0.3827,
+      "s": 5.4579,
+      "kind": "path"
+    },
+    {
+      "x": 4.5,
+      "y": 6.5,
+      "nx": 0.1406,
+      "ny": 0.3611,
+      "s": 5.8495,
+      "kind": "path"
+    },
+    {
+      "x": 4.5511,
+      "y": 6.1118,
+      "nx": 0.1422,
+      "ny": 0.3395,
+      "s": 6.2411,
+      "kind": "path"
+    },
+    {
+      "x": 4.701,
+      "y": 5.75,
+      "nx": 0.1469,
+      "ny": 0.3194,
+      "s": 6.6326,
+      "kind": "path"
+    },
+    {
+      "x": 4.9393,
+      "y": 5.4393,
+      "nx": 0.1544,
+      "ny": 0.3022,
+      "s": 7.0242,
+      "kind": "path"
+    },
+    {
+      "x": 5.25,
+      "y": 5.201,
+      "nx": 0.1641,
+      "ny": 0.2889,
+      "s": 7.4158,
+      "kind": "path"
+    },
+    {
+      "x": 5.6118,
+      "y": 5.0511,
+      "nx": 0.1754,
+      "ny": 0.2806,
+      "s": 7.8074,
+      "kind": "path"
+    },
+    {
+      "x": 6.0,
+      "y": 5.0,
+      "nx": 0.1875,
+      "ny": 0.2778,
+      "s": 8.1989,
+      "kind": "path"
+    },
+    {
+      "x": 11.0,
+      "y": 5.0,
+      "nx": 0.3438,
+      "ny": 0.2778,
+      "s": 13.1989,
+      "kind": "path"
+    },
+    {
+      "x": 11.3882,
+      "y": 5.0511,
+      "nx": 0.3559,
+      "ny": 0.2806,
+      "s": 13.5905,
+      "kind": "path"
+    },
+    {
+      "x": 11.75,
+      "y": 5.201,
+      "nx": 0.3672,
+      "ny": 0.2889,
+      "s": 13.9821,
+      "kind": "path"
+    },
+    {
+      "x": 12.0607,
+      "y": 5.4393,
+      "nx": 0.3769,
+      "ny": 0.3022,
+      "s": 14.3737,
+      "kind": "path"
+    },
+    {
+      "x": 12.299,
+      "y": 5.75,
+      "nx": 0.3843,
+      "ny": 0.3194,
+      "s": 14.7653,
+      "kind": "path"
+    },
+    {
+      "x": 12.4489,
+      "y": 6.1118,
+      "nx": 0.389,
+      "ny": 0.3395,
+      "s": 15.1568,
+      "kind": "path"
+    },
+    {
+      "x": 12.5,
+      "y": 6.5,
+      "nx": 0.3906,
+      "ny": 0.3611,
+      "s": 15.5484,
+      "kind": "path"
+    },
+    {
+      "x": 12.5,
+      "y": 9.5,
+      "nx": 0.3906,
+      "ny": 0.5278,
+      "s": 18.5484,
+      "kind": "path"
+    },
+    {
+      "x": 12.5511,
+      "y": 9.8882,
+      "nx": 0.3922,
+      "ny": 0.5493,
+      "s": 18.94,
+      "kind": "path"
+    },
+    {
+      "x": 12.701,
+      "y": 10.25,
+      "nx": 0.3969,
+      "ny": 0.5694,
+      "s": 19.3316,
+      "kind": "path"
+    },
+    {
+      "x": 12.9393,
+      "y": 10.5607,
+      "nx": 0.4044,
+      "ny": 0.5867,
+      "s": 19.7232,
+      "kind": "path"
+    },
+    {
+      "x": 13.25,
+      "y": 10.799,
+      "nx": 0.4141,
+      "ny": 0.5999,
+      "s": 20.1147,
+      "kind": "path"
+    },
+    {
+      "x": 13.6118,
+      "y": 10.9489,
+      "nx": 0.4254,
+      "ny": 0.6083,
+      "s": 20.5063,
+      "kind": "path"
+    },
+    {
+      "x": 14.0,
+      "y": 11.0,
+      "nx": 0.4375,
+      "ny": 0.6111,
+      "s": 20.8979,
+      "kind": "path"
+    },
+    {
+      "x": 18.0,
+      "y": 11.0,
+      "nx": 0.5625,
+      "ny": 0.6111,
+      "s": 24.8979,
+      "kind": "path"
+    },
+    {
+      "x": 18.3882,
+      "y": 10.9489,
+      "nx": 0.5746,
+      "ny": 0.6083,
+      "s": 25.2895,
+      "kind": "path"
+    },
+    {
+      "x": 18.75,
+      "y": 10.799,
+      "nx": 0.5859,
+      "ny": 0.5999,
+      "s": 25.681,
+      "kind": "path"
+    },
+    {
+      "x": 19.0607,
+      "y": 10.5607,
+      "nx": 0.5956,
+      "ny": 0.5867,
+      "s": 26.0726,
+      "kind": "path"
+    },
+    {
+      "x": 19.299,
+      "y": 10.25,
+      "nx": 0.6031,
+      "ny": 0.5694,
+      "s": 26.4642,
+      "kind": "path"
+    },
+    {
+      "x": 19.4489,
+      "y": 9.8882,
+      "nx": 0.6078,
+      "ny": 0.5493,
+      "s": 26.8558,
+      "kind": "path"
+    },
+    {
+      "x": 19.5,
+      "y": 9.5,
+      "nx": 0.6094,
+      "ny": 0.5278,
+      "s": 27.2474,
+      "kind": "path"
+    },
+    {
+      "x": 19.5,
+      "y": 6.5,
+      "nx": 0.6094,
+      "ny": 0.3611,
+      "s": 30.2474,
+      "kind": "path"
+    },
+    {
+      "x": 19.5511,
+      "y": 6.1118,
+      "nx": 0.611,
+      "ny": 0.3395,
+      "s": 30.6389,
+      "kind": "path"
+    },
+    {
+      "x": 19.701,
+      "y": 5.75,
+      "nx": 0.6157,
+      "ny": 0.3194,
+      "s": 31.0305,
+      "kind": "path"
+    },
+    {
+      "x": 19.9393,
+      "y": 5.4393,
+      "nx": 0.6231,
+      "ny": 0.3022,
+      "s": 31.4221,
+      "kind": "path"
+    },
+    {
+      "x": 20.25,
+      "y": 5.201,
+      "nx": 0.6328,
+      "ny": 0.2889,
+      "s": 31.8137,
+      "kind": "path"
+    },
+    {
+      "x": 20.6118,
+      "y": 5.0511,
+      "nx": 0.6441,
+      "ny": 0.2806,
+      "s": 32.2053,
+      "kind": "path"
+    },
+    {
+      "x": 21.0,
+      "y": 5.0,
+      "nx": 0.6562,
+      "ny": 0.2778,
+      "s": 32.5968,
+      "kind": "path"
+    },
+    {
+      "x": 23.0,
+      "y": 5.0,
+      "nx": 0.7188,
+      "ny": 0.2778,
+      "s": 34.5968,
+      "kind": "path"
+    },
+    {
+      "x": 23.3882,
+      "y": 5.0511,
+      "nx": 0.7309,
+      "ny": 0.2806,
+      "s": 34.9884,
+      "kind": "path"
+    },
+    {
+      "x": 23.75,
+      "y": 5.201,
+      "nx": 0.7422,
+      "ny": 0.2889,
+      "s": 35.38,
+      "kind": "path"
+    },
+    {
+      "x": 24.0607,
+      "y": 5.4393,
+      "nx": 0.7519,
+      "ny": 0.3022,
+      "s": 35.7716,
+      "kind": "path"
+    },
+    {
+      "x": 24.299,
+      "y": 5.75,
+      "nx": 0.7593,
+      "ny": 0.3194,
+      "s": 36.1631,
+      "kind": "path"
+    },
+    {
+      "x": 24.4489,
+      "y": 6.1118,
+      "nx": 0.764,
+      "ny": 0.3395,
+      "s": 36.5547,
+      "kind": "path"
+    },
+    {
+      "x": 24.5,
+      "y": 6.5,
+      "nx": 0.7656,
+      "ny": 0.3611,
+      "s": 36.9463,
+      "kind": "path"
+    },
+    {
+      "x": 24.5511,
+      "y": 6.8882,
+      "nx": 0.7672,
+      "ny": 0.3827,
+      "s": 37.3379,
+      "kind": "path"
+    },
+    {
+      "x": 24.701,
+      "y": 7.25,
+      "nx": 0.7719,
+      "ny": 0.4028,
+      "s": 37.7295,
+      "kind": "path"
+    },
+    {
+      "x": 24.9393,
+      "y": 7.5607,
+      "nx": 0.7794,
+      "ny": 0.42,
+      "s": 38.121,
+      "kind": "path"
+    },
+    {
+      "x": 25.25,
+      "y": 7.799,
+      "nx": 0.7891,
+      "ny": 0.4333,
+      "s": 38.5126,
+      "kind": "path"
+    },
+    {
+      "x": 25.6118,
+      "y": 7.9489,
+      "nx": 0.8004,
+      "ny": 0.4416,
+      "s": 38.9042,
+      "kind": "path"
+    },
+    {
+      "x": 26.0,
+      "y": 8.0,
+      "nx": 0.8125,
+      "ny": 0.4444,
+      "s": 39.2958,
+      "kind": "path"
+    },
+    {
+      "x": 32.5,
+      "y": 8.0,
+      "nx": 1.0156,
+      "ny": 0.4444,
+      "s": 45.7958,
+      "kind": "exit"
+    }
+  ],
+  "groundPaths": [
+    {
+      "id": "deck_lane",
+      "label": "Lane 1 (deck): stern entry, zig-zag across the flight deck to the bow exit",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 8.0,
+        "nx": -0.0156,
+        "ny": 0.4444
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 8.0,
+        "nx": 1.0156,
+        "ny": 0.4444
+      },
+      "roadHalfWidthTiles": 0.75,
+      "laneWidthTiles": 1.5,
+      "totalLengthTiles": 45.7958,
+      "note": "Sketch row 10 joins rows 8-9 ambiguously; routed as a lower deck loop so the lane zig-zags (Pillar 3 text: 'zig-zags across the flight deck').",
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 8.0,
+          "nx": -0.0156,
+          "ny": 0.4444
+        },
+        {
+          "x": 4.5,
+          "y": 8.0,
+          "nx": 0.1406,
+          "ny": 0.4444
+        },
+        {
+          "x": 4.5,
+          "y": 5.0,
+          "nx": 0.1406,
+          "ny": 0.2778
+        },
+        {
+          "x": 12.5,
+          "y": 5.0,
+          "nx": 0.3906,
+          "ny": 0.2778
+        },
+        {
+          "x": 12.5,
+          "y": 11.0,
+          "nx": 0.3906,
+          "ny": 0.6111
+        },
+        {
+          "x": 19.5,
+          "y": 11.0,
+          "nx": 0.6094,
+          "ny": 0.6111
+        },
+        {
+          "x": 19.5,
+          "y": 5.0,
+          "nx": 0.6094,
+          "ny": 0.2778
+        },
+        {
+          "x": 24.5,
+          "y": 5.0,
+          "nx": 0.7656,
+          "ny": 0.2778
+        },
+        {
+          "x": 24.5,
+          "y": 8.0,
+          "nx": 0.7656,
+          "ny": 0.4444
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 8.0,
+          "nx": -0.0156,
+          "ny": 0.4444,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 3.0,
+          "y": 8.0,
+          "nx": 0.0938,
+          "ny": 0.4444,
+          "s": 3.5,
+          "kind": "path"
+        },
+        {
+          "x": 3.3882,
+          "y": 7.9489,
+          "nx": 0.1059,
+          "ny": 0.4416,
+          "s": 3.8916,
+          "kind": "path"
+        },
+        {
+          "x": 3.75,
+          "y": 7.799,
+          "nx": 0.1172,
+          "ny": 0.4333,
+          "s": 4.2832,
+          "kind": "path"
+        },
+        {
+          "x": 4.0607,
+          "y": 7.5607,
+          "nx": 0.1269,
+          "ny": 0.42,
+          "s": 4.6747,
+          "kind": "path"
+        },
+        {
+          "x": 4.299,
+          "y": 7.25,
+          "nx": 0.1343,
+          "ny": 0.4028,
+          "s": 5.0663,
+          "kind": "path"
+        },
+        {
+          "x": 4.4489,
+          "y": 6.8882,
+          "nx": 0.139,
+          "ny": 0.3827,
+          "s": 5.4579,
+          "kind": "path"
+        },
+        {
+          "x": 4.5,
+          "y": 6.5,
+          "nx": 0.1406,
+          "ny": 0.3611,
+          "s": 5.8495,
+          "kind": "path"
+        },
+        {
+          "x": 4.5511,
+          "y": 6.1118,
+          "nx": 0.1422,
+          "ny": 0.3395,
+          "s": 6.2411,
+          "kind": "path"
+        },
+        {
+          "x": 4.701,
+          "y": 5.75,
+          "nx": 0.1469,
+          "ny": 0.3194,
+          "s": 6.6326,
+          "kind": "path"
+        },
+        {
+          "x": 4.9393,
+          "y": 5.4393,
+          "nx": 0.1544,
+          "ny": 0.3022,
+          "s": 7.0242,
+          "kind": "path"
+        },
+        {
+          "x": 5.25,
+          "y": 5.201,
+          "nx": 0.1641,
+          "ny": 0.2889,
+          "s": 7.4158,
+          "kind": "path"
+        },
+        {
+          "x": 5.6118,
+          "y": 5.0511,
+          "nx": 0.1754,
+          "ny": 0.2806,
+          "s": 7.8074,
+          "kind": "path"
+        },
+        {
+          "x": 6.0,
+          "y": 5.0,
+          "nx": 0.1875,
+          "ny": 0.2778,
+          "s": 8.1989,
+          "kind": "path"
+        },
+        {
+          "x": 11.0,
+          "y": 5.0,
+          "nx": 0.3438,
+          "ny": 0.2778,
+          "s": 13.1989,
+          "kind": "path"
+        },
+        {
+          "x": 11.3882,
+          "y": 5.0511,
+          "nx": 0.3559,
+          "ny": 0.2806,
+          "s": 13.5905,
+          "kind": "path"
+        },
+        {
+          "x": 11.75,
+          "y": 5.201,
+          "nx": 0.3672,
+          "ny": 0.2889,
+          "s": 13.9821,
+          "kind": "path"
+        },
+        {
+          "x": 12.0607,
+          "y": 5.4393,
+          "nx": 0.3769,
+          "ny": 0.3022,
+          "s": 14.3737,
+          "kind": "path"
+        },
+        {
+          "x": 12.299,
+          "y": 5.75,
+          "nx": 0.3843,
+          "ny": 0.3194,
+          "s": 14.7653,
+          "kind": "path"
+        },
+        {
+          "x": 12.4489,
+          "y": 6.1118,
+          "nx": 0.389,
+          "ny": 0.3395,
+          "s": 15.1568,
+          "kind": "path"
+        },
+        {
+          "x": 12.5,
+          "y": 6.5,
+          "nx": 0.3906,
+          "ny": 0.3611,
+          "s": 15.5484,
+          "kind": "path"
+        },
+        {
+          "x": 12.5,
+          "y": 9.5,
+          "nx": 0.3906,
+          "ny": 0.5278,
+          "s": 18.5484,
+          "kind": "path"
+        },
+        {
+          "x": 12.5511,
+          "y": 9.8882,
+          "nx": 0.3922,
+          "ny": 0.5493,
+          "s": 18.94,
+          "kind": "path"
+        },
+        {
+          "x": 12.701,
+          "y": 10.25,
+          "nx": 0.3969,
+          "ny": 0.5694,
+          "s": 19.3316,
+          "kind": "path"
+        },
+        {
+          "x": 12.9393,
+          "y": 10.5607,
+          "nx": 0.4044,
+          "ny": 0.5867,
+          "s": 19.7232,
+          "kind": "path"
+        },
+        {
+          "x": 13.25,
+          "y": 10.799,
+          "nx": 0.4141,
+          "ny": 0.5999,
+          "s": 20.1147,
+          "kind": "path"
+        },
+        {
+          "x": 13.6118,
+          "y": 10.9489,
+          "nx": 0.4254,
+          "ny": 0.6083,
+          "s": 20.5063,
+          "kind": "path"
+        },
+        {
+          "x": 14.0,
+          "y": 11.0,
+          "nx": 0.4375,
+          "ny": 0.6111,
+          "s": 20.8979,
+          "kind": "path"
+        },
+        {
+          "x": 18.0,
+          "y": 11.0,
+          "nx": 0.5625,
+          "ny": 0.6111,
+          "s": 24.8979,
+          "kind": "path"
+        },
+        {
+          "x": 18.3882,
+          "y": 10.9489,
+          "nx": 0.5746,
+          "ny": 0.6083,
+          "s": 25.2895,
+          "kind": "path"
+        },
+        {
+          "x": 18.75,
+          "y": 10.799,
+          "nx": 0.5859,
+          "ny": 0.5999,
+          "s": 25.681,
+          "kind": "path"
+        },
+        {
+          "x": 19.0607,
+          "y": 10.5607,
+          "nx": 0.5956,
+          "ny": 0.5867,
+          "s": 26.0726,
+          "kind": "path"
+        },
+        {
+          "x": 19.299,
+          "y": 10.25,
+          "nx": 0.6031,
+          "ny": 0.5694,
+          "s": 26.4642,
+          "kind": "path"
+        },
+        {
+          "x": 19.4489,
+          "y": 9.8882,
+          "nx": 0.6078,
+          "ny": 0.5493,
+          "s": 26.8558,
+          "kind": "path"
+        },
+        {
+          "x": 19.5,
+          "y": 9.5,
+          "nx": 0.6094,
+          "ny": 0.5278,
+          "s": 27.2474,
+          "kind": "path"
+        },
+        {
+          "x": 19.5,
+          "y": 6.5,
+          "nx": 0.6094,
+          "ny": 0.3611,
+          "s": 30.2474,
+          "kind": "path"
+        },
+        {
+          "x": 19.5511,
+          "y": 6.1118,
+          "nx": 0.611,
+          "ny": 0.3395,
+          "s": 30.6389,
+          "kind": "path"
+        },
+        {
+          "x": 19.701,
+          "y": 5.75,
+          "nx": 0.6157,
+          "ny": 0.3194,
+          "s": 31.0305,
+          "kind": "path"
+        },
+        {
+          "x": 19.9393,
+          "y": 5.4393,
+          "nx": 0.6231,
+          "ny": 0.3022,
+          "s": 31.4221,
+          "kind": "path"
+        },
+        {
+          "x": 20.25,
+          "y": 5.201,
+          "nx": 0.6328,
+          "ny": 0.2889,
+          "s": 31.8137,
+          "kind": "path"
+        },
+        {
+          "x": 20.6118,
+          "y": 5.0511,
+          "nx": 0.6441,
+          "ny": 0.2806,
+          "s": 32.2053,
+          "kind": "path"
+        },
+        {
+          "x": 21.0,
+          "y": 5.0,
+          "nx": 0.6562,
+          "ny": 0.2778,
+          "s": 32.5968,
+          "kind": "path"
+        },
+        {
+          "x": 23.0,
+          "y": 5.0,
+          "nx": 0.7188,
+          "ny": 0.2778,
+          "s": 34.5968,
+          "kind": "path"
+        },
+        {
+          "x": 23.3882,
+          "y": 5.0511,
+          "nx": 0.7309,
+          "ny": 0.2806,
+          "s": 34.9884,
+          "kind": "path"
+        },
+        {
+          "x": 23.75,
+          "y": 5.201,
+          "nx": 0.7422,
+          "ny": 0.2889,
+          "s": 35.38,
+          "kind": "path"
+        },
+        {
+          "x": 24.0607,
+          "y": 5.4393,
+          "nx": 0.7519,
+          "ny": 0.3022,
+          "s": 35.7716,
+          "kind": "path"
+        },
+        {
+          "x": 24.299,
+          "y": 5.75,
+          "nx": 0.7593,
+          "ny": 0.3194,
+          "s": 36.1631,
+          "kind": "path"
+        },
+        {
+          "x": 24.4489,
+          "y": 6.1118,
+          "nx": 0.764,
+          "ny": 0.3395,
+          "s": 36.5547,
+          "kind": "path"
+        },
+        {
+          "x": 24.5,
+          "y": 6.5,
+          "nx": 0.7656,
+          "ny": 0.3611,
+          "s": 36.9463,
+          "kind": "path"
+        },
+        {
+          "x": 24.5511,
+          "y": 6.8882,
+          "nx": 0.7672,
+          "ny": 0.3827,
+          "s": 37.3379,
+          "kind": "path"
+        },
+        {
+          "x": 24.701,
+          "y": 7.25,
+          "nx": 0.7719,
+          "ny": 0.4028,
+          "s": 37.7295,
+          "kind": "path"
+        },
+        {
+          "x": 24.9393,
+          "y": 7.5607,
+          "nx": 0.7794,
+          "ny": 0.42,
+          "s": 38.121,
+          "kind": "path"
+        },
+        {
+          "x": 25.25,
+          "y": 7.799,
+          "nx": 0.7891,
+          "ny": 0.4333,
+          "s": 38.5126,
+          "kind": "path"
+        },
+        {
+          "x": 25.6118,
+          "y": 7.9489,
+          "nx": 0.8004,
+          "ny": 0.4416,
+          "s": 38.9042,
+          "kind": "path"
+        },
+        {
+          "x": 26.0,
+          "y": 8.0,
+          "nx": 0.8125,
+          "ny": 0.4444,
+          "s": 39.2958,
+          "kind": "path"
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444,
+          "s": 45.7958,
+          "kind": "exit"
+        }
+      ]
+    },
+    {
+      "id": "sea_lane",
+      "label": "Lane 2 (amphibious): landing craft run the sea lane south of the hull to the side exit",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 17.0,
+        "nx": -0.0156,
+        "ny": 0.9444
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 17.0,
+        "nx": 1.0156,
+        "ny": 0.9444
+      },
+      "roadHalfWidthTiles": 0.75,
+      "laneWidthTiles": 1.5,
+      "totalLengthTiles": 33.0,
+      "surface": "water",
+      "note": "Sea lane is road-over-water art; water does not slow enemies.",
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 17.0,
+          "nx": -0.0156,
+          "ny": 0.9444
+        },
+        {
+          "x": 32.5,
+          "y": 17.0,
+          "nx": 1.0156,
+          "ny": 0.9444
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 17.0,
+          "nx": -0.0156,
+          "ny": 0.9444,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 32.5,
+          "y": 17.0,
+          "nx": 1.0156,
+          "ny": 0.9444,
+          "s": 33.0,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airPath": [
+    {
+      "x": -0.5,
+      "y": 3.5,
+      "nx": -0.0156,
+      "ny": 0.1944,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 32.5,
+      "y": 3.5,
+      "nx": 1.0156,
+      "ny": 0.1944,
+      "s": 33.0,
+      "kind": "exit"
+    }
+  ],
+  "airPaths": [
+    {
+      "id": "air_corridor_main",
+      "label": "Air Corridor A -> a, lengthwise over the flight deck",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 3.5,
+        "nx": -0.0156,
+        "ny": 0.1944
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 3.5,
+        "nx": 1.0156,
+        "ny": 0.1944
+      },
+      "corridorHalfWidthTiles": 0.75,
+      "totalLengthTiles": 33.0,
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 3.5,
+          "nx": -0.0156,
+          "ny": 0.1944
+        },
+        {
+          "x": 32.5,
+          "y": 3.5,
+          "nx": 1.0156,
+          "ny": 0.1944
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 3.5,
+          "nx": -0.0156,
+          "ny": 0.1944,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 32.5,
+          "y": 3.5,
+          "nx": 1.0156,
+          "ny": 0.1944,
+          "s": 33.0,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airMovement": "corridor",
+  "airPathNote": "Intermediate+ rule (Pillar 3 §2.5): dedicated Air Corridor(s); some air waves from W20, mixed ground/air split from W45. Air bosses destroyed over a corridor drop ground children on the nearest GROUND road point.",
+  "spawnPoints": [
+    {
+      "x": -0.5,
+      "y": 8.0,
+      "nx": -0.0156,
+      "ny": 0.4444,
+      "laneId": "deck_lane",
+      "edge": "left"
+    },
+    {
+      "x": -0.5,
+      "y": 17.0,
+      "nx": -0.0156,
+      "ny": 0.9444,
+      "laneId": "sea_lane",
+      "edge": "left"
+    }
+  ],
+  "exitPoints": [
+    {
+      "x": 32.5,
+      "y": 8.0,
+      "nx": 1.0156,
+      "ny": 0.4444,
+      "laneId": "deck_lane",
+      "edge": "right"
+    },
+    {
+      "x": 32.5,
+      "y": 17.0,
+      "nx": 1.0156,
+      "ny": 0.9444,
+      "laneId": "sea_lane",
+      "edge": "right"
+    }
+  ],
+  "spawnPoint": {
+    "x": -0.5,
+    "y": 8.0,
+    "nx": -0.0156,
+    "ny": 0.4444,
+    "laneId": "deck_lane",
+    "edge": "left"
+  },
+  "exitPoint": {
+    "x": 32.5,
+    "y": 8.0,
+    "nx": 1.0156,
+    "ny": 0.4444,
+    "laneId": "deck_lane",
+    "edge": "right"
+  },
+  "speed": {
+    "recommendedSpeedScale": 1.363,
+    "referenceGroundLaneTiles": 45.7958,
+    "tierTargetCrossingSec": 32.0,
+    "enemySpeedModifier": 1.0,
+    "formula": "recommendedSpeedScale = referenceGroundLaneTiles / (1.05 * enemySpeedModifier * tierTargetCrossingSec)",
+    "resultingGroundCrossingSec": 32.0,
+    "bossPathReference": "longest_air_corridor",
+    "bossPathLengthTiles": 33.0,
+    "bossCrossingSecAtRecommendedScale": 23.0589,
+    "speedScaleForBossBenchmark": 0.9821,
+    "note": "M1-Titan base speed 1.05 tiles/s. Benchmarks: Beginner ~44 s (Boot Camp 80.53 tiles x1.75), Intermediate ~38 s, Advanced ~32 s, Expert ~26 s. recommendedSpeedScale paces the GROUND lane to the tier benchmark; speedScaleForBossBenchmark paces the M1-Titan's own path (air corridor on Intermediate+). Balance picks one knob.",
+    "groundLaneCrossingsSec": {
+      "deck_lane": 32.0,
+      "sea_lane": 23.0589
+    },
+    "airPathCrossingsSec": {
+      "air_corridor_main": 23.0589
+    }
+  },
+  "recommendedSpeedScale": 1.363,
+  "chokePoints": [
+    {
+      "id": "choke_deck_mid",
+      "label": "Mid-deck crossing near the island debris",
+      "centerTiles": {
+        "x": 15.5,
+        "y": 9.5,
+        "nx": 0.4844,
+        "ny": 0.5278
+      }
+    },
+    {
+      "id": "choke_sea_lane",
+      "label": "Sea lane: fast boats, Gunboat coverage",
+      "centerTiles": {
+        "x": 16.5,
+        "y": 17.0,
+        "nx": 0.5156,
+        "ny": 0.9444
+      }
+    }
+  ],
+  "removableObstacles": [
+    {
+      "id": "carrier_deck_debris_mid",
+      "label": "Deck Debris",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 6.5,
+      "y": 9.4,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.2031,
+      "ny": 0.5222,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "carrier_crashed_aircraft",
+      "label": "Crashed Aircraft",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 13.5,
+      "y": 12.7,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.4219,
+      "ny": 0.7056,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "carrier_deck_debris_bow",
+      "label": "Deck Debris",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 22.5,
+      "y": 12.3,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.7031,
+      "ny": 0.6833,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "carrier_island_debris",
+      "label": "Island Superstructure Debris",
+      "tier": "reinforced",
+      "cost": 1000,
+      "costByDifficulty": {
+        "easy": 850,
+        "medium": 1000,
+        "hard": 1080,
+        "impoppable": 1200
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 20.0,
+      "y": 13.6,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.625,
+      "ny": 0.7556,
+      "nw": 0.0625,
+      "nh": 0.1111
+    }
+  ],
+  "highGroundZones": [],
+  "waterZones": [
+    {
+      "id": "carrier_ocean",
+      "label": "Open ocean (majority of map)",
+      "placement": "naval_gunboat_only",
+      "x": 0.0,
+      "y": 0.0,
+      "w": 32.0,
+      "h": 18.0,
+      "nx": 0.0,
+      "ny": 0.0,
+      "nw": 1.0,
+      "nh": 1.0,
+      "note": "Whole playfield is ocean; the carrier deck polygon is Land on top of it.",
+      "deckPolygonTiles": [
+        {
+          "x": 3.0,
+          "y": 3.5
+        },
+        {
+          "x": 27.0,
+          "y": 3.5
+        },
+        {
+          "x": 27.0,
+          "y": 13.5
+        },
+        {
+          "x": 3.0,
+          "y": 13.5
+        }
+      ],
+      "gunboatCapacity": "6-8"
+    }
+  ],
+  "airfieldPads": [
+    {
+      "id": "carrier_pad_port",
+      "label": "Deck Pad (port)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 6.0,
+      "y": 6.3,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.1875,
+      "ny": 0.35,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "carrier_pad_lift",
+      "label": "Deck Pad (central, over hangar lift)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 15.0,
+      "y": 6.3,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.4688,
+      "ny": 0.35,
+      "nw": 0.0625,
+      "nh": 0.1111,
+      "deckLift": true
+    },
+    {
+      "id": "carrier_pad_starboard",
+      "label": "Deck Pad (starboard aft)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 8.5,
+      "y": 12.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.2656,
+      "ny": 0.6944,
+      "nw": 0.0625,
+      "nh": 0.1111
+    }
+  ],
+  "pads": [
+    {
+      "id": "carrier_pad_port",
+      "label": "Deck Pad (port)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 6.0,
+      "y": 6.3,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.1875,
+      "ny": 0.35,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "carrier_pad_lift",
+      "label": "Deck Pad (central, over hangar lift)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 15.0,
+      "y": 6.3,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.4688,
+      "ny": 0.35,
+      "nw": 0.0625,
+      "nh": 0.1111,
+      "deckLift": true
+    },
+    {
+      "id": "carrier_pad_starboard",
+      "label": "Deck Pad (starboard aft)",
+      "helipadDiscount": 150,
+      "hangarRearmBonus": -0.1,
+      "x": 8.5,
+      "y": 12.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.2656,
+      "ny": 0.6944,
+      "nw": 0.0625,
+      "nh": 0.1111
+    }
+  ],
+  "dynamicFeatures": [
+    {
+      "id": "carrier_deck_lift",
+      "type": "hangar_deck_lift",
+      "label": "Hangar Deck Lift",
+      "position": {
+        "x": 16.0,
+        "y": 7.3,
+        "nx": 0.5,
+        "ny": 0.4056
+      },
+      "affectedPadId": "carrier_pad_lift",
+      "schedule": {
+        "everyNthWave": 5,
+        "blockedDurationSec": 5,
+        "telegraphSec": 3
+      },
+      "states": [
+        "deck_level",
+        "descending",
+        "hangar_level",
+        "ascending"
+      ],
+      "initialState": "deck_level",
+      "effect": "Visual event; while not deck_level the central pad slot cannot receive a new placement. Towers already on the pad keep firing.",
+      "playerInteraction": null
+    },
+    {
+      "id": "supply_drop",
+      "type": "supply_drop",
+      "label": "Supply Drop Crate",
+      "schedule": "every 10 waves",
+      "claimWindowSec": 8,
+      "reward": 300,
+      "disabledInModes": [
+        "deflation"
+      ],
+      "blocksPlacementUntilClaimedOrExpired": true,
+      "spawnTiles": "seeded from valid Land tiles not on road/obstacles (engine picks)",
+      "minWaveForMediumPlus": 10
+    }
+  ],
+  "startingCash": 650,
+  "startingLives": {
+    "easy": 200,
+    "medium": 150,
+    "hard": 100,
+    "impoppable": 1
+  },
+  "laneCount": 2,
+  "entries": 2,
+  "exits": 2,
+  "pathType": "deck_loop_plus_sea_lane"
+}

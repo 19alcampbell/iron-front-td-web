@@ -1,0 +1,844 @@
+{
+  "schemaVersion": 1,
+  "game": "Iron Front TD",
+  "pillar": "02-enemies-and-bosses",
+  "valuesStatus": "PLACEHOLDER - tune by TD Balance & Economy",
+  "legend": {
+    "counterRatings": {
+      "strong": "strong counter",
+      "effective": "effective",
+      "partial": "partial or situational",
+      "ineffective": "ineffective or cannot target",
+      "support": "support, no direct damage"
+    },
+    "speedTiers": [
+      "very_slow",
+      "slow",
+      "medium",
+      "fast",
+      "very_fast",
+      "extreme"
+    ]
+  },
+  "traits": {
+    "heavy_armor": {
+      "name": "Heavy Armor",
+      "effect": "Immune to standard Ballistic.",
+      "counteredBy": [
+        "explosive",
+        "ap_thermal",
+        "armor_shred",
+        "emp"
+      ]
+    },
+    "light_armor": {
+      "name": "Light Armor",
+      "effect": "Takes reduced (placeholder -50%) standard Ballistic; not immune.",
+      "counteredBy": [
+        "explosive",
+        "ap_thermal",
+        "ballistic"
+      ]
+    },
+    "era_armor": {
+      "name": "Reactive / ERA Armor",
+      "effect": "Resists Explosive.",
+      "counteredBy": [
+        "ballistic_high_volume",
+        "ap_thermal",
+        "emp"
+      ]
+    },
+    "air": {
+      "name": "Air",
+      "effect": "Ignores ground obstacles and ground-only towers.",
+      "counteredBy": [
+        "aa",
+        "sniper_railgun",
+        "attack_helicopter",
+        "airstrike",
+        "flak"
+      ]
+    },
+    "stealth": {
+      "name": "Stealth / Camo",
+      "effect": "Untargetable without Stealth Detection or Stealth-Strip.",
+      "counteredBy": [
+        "radar_command_post",
+        "sniper_detection",
+        "mortar_signal_flare",
+        "flamethrower",
+        "heli_recon",
+        "emp_pulse"
+      ]
+    },
+    "field_repair": {
+      "name": "Field-Repair (Regrow)",
+      "effect": "Regenerates HP or repairs armor over time if not burst down.",
+      "counteredBy": [
+        "burst_damage",
+        "incendiary",
+        "cryo"
+      ]
+    },
+    "energy_shield": {
+      "name": "Energy Shield",
+      "effect": "Regenerating shield pool absorbs damage first.",
+      "counteredBy": [
+        "emp",
+        "sustained_high_dps"
+      ]
+    }
+  },
+  "enemies": [
+    {
+      "id": "rifleman",
+      "name": "Rifleman",
+      "class": "infantry",
+      "traits": [],
+      "speedTier": "medium",
+      "hpPlaceholder": 1,
+      "leakDamage": 1,
+      "totalLeakValue": 1,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "tiny",
+      "firstAppearanceWave": "1",
+      "domain": "ground"
+    },
+    {
+      "id": "shock_trooper",
+      "name": "Shock Trooper",
+      "class": "infantry",
+      "traits": [],
+      "speedTier": "fast",
+      "hpPlaceholder": 4,
+      "leakDamage": 3,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "6",
+      "domain": "ground"
+    },
+    {
+      "id": "ghillie_stealth_scout",
+      "name": "Ghillie Stealth Scout",
+      "class": "infantry",
+      "traits": [
+        "stealth"
+      ],
+      "speedTier": "medium",
+      "hpPlaceholder": 3,
+      "leakDamage": 2,
+      "totalLeakValue": 2,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "12",
+      "domain": "ground"
+    },
+    {
+      "id": "field_medic",
+      "name": "Field Medic",
+      "class": "infantry",
+      "traits": [
+        "field_repair"
+      ],
+      "speedTier": "medium",
+      "hpPlaceholder": 5,
+      "leakDamage": 3,
+      "totalLeakValue": 4,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "18",
+      "notes": "Heals nearby allies within radius.",
+      "domain": "ground"
+    },
+    {
+      "id": "armored_crew",
+      "name": "Armored Crew",
+      "class": "infantry",
+      "traits": [],
+      "speedTier": "medium",
+      "hpPlaceholder": 3,
+      "leakDamage": 3,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "tiny",
+      "firstAppearanceWave": "24",
+      "bailOutOnly": true,
+      "notes": "Spawned by destroyed tanks.",
+      "domain": "ground"
+    },
+    {
+      "id": "recon_humvee",
+      "name": "Recon Humvee",
+      "class": "light_vehicle",
+      "traits": [],
+      "speedTier": "fast",
+      "hpPlaceholder": 8,
+      "leakDamage": 2,
+      "totalLeakValue": 4,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 2
+        }
+      ],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "9",
+      "domain": "ground"
+    },
+    {
+      "id": "rocket_buggy",
+      "name": "Rocket Buggy",
+      "class": "light_vehicle",
+      "traits": [
+        "light_armor"
+      ],
+      "speedTier": "very_fast",
+      "hpPlaceholder": 6,
+      "leakDamage": 2,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "15",
+      "domain": "ground"
+    },
+    {
+      "id": "armored_apc",
+      "name": "Armored APC",
+      "class": "light_vehicle",
+      "traits": [
+        "light_armor"
+      ],
+      "speedTier": "medium",
+      "hpPlaceholder": 20,
+      "leakDamage": 4,
+      "totalLeakValue": 8,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 4
+        }
+      ],
+      "cashRewardTier": "medium",
+      "firstAppearanceWave": "17",
+      "notes": "Spawns an infantry squad on destroy.",
+      "domain": "ground"
+    },
+    {
+      "id": "main_battle_tank",
+      "name": "Main Battle Tank",
+      "class": "heavy_armor",
+      "traits": [
+        "heavy_armor"
+      ],
+      "speedTier": "slow",
+      "hpPlaceholder": 60,
+      "leakDamage": 8,
+      "totalLeakValue": 14,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "armored_crew",
+          "count": 2
+        }
+      ],
+      "cashRewardTier": "medium",
+      "firstAppearanceWave": "24",
+      "domain": "ground"
+    },
+    {
+      "id": "reactive_armor_tank",
+      "name": "Reactive-Armor Tank",
+      "class": "heavy_armor",
+      "traits": [
+        "era_armor"
+      ],
+      "speedTier": "slow",
+      "hpPlaceholder": 75,
+      "leakDamage": 10,
+      "totalLeakValue": 16,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "armored_crew",
+          "count": 2
+        }
+      ],
+      "cashRewardTier": "high",
+      "firstAppearanceWave": "33",
+      "domain": "ground"
+    },
+    {
+      "id": "shielded_siege_walker",
+      "name": "Shielded Siege Walker",
+      "class": "heavy_armor",
+      "traits": [
+        "energy_shield",
+        "heavy_armor"
+      ],
+      "speedTier": "very_slow",
+      "hpPlaceholder": 120,
+      "leakDamage": 14,
+      "totalLeakValue": 23,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "shock_trooper",
+          "count": 2
+        },
+        {
+          "enemyId": "armored_crew",
+          "count": 1
+        }
+      ],
+      "cashRewardTier": "high",
+      "firstAppearanceWave": "36",
+      "shieldHpPlaceholder": 120,
+      "vulnerableTo": [
+        "emp"
+      ],
+      "domain": "ground"
+    },
+    {
+      "id": "recon_drone",
+      "name": "Recon Drone",
+      "class": "air",
+      "traits": [
+        "stealth",
+        "air"
+      ],
+      "speedTier": "fast",
+      "hpPlaceholder": 4,
+      "leakDamage": 3,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "28",
+      "domain": "air"
+    },
+    {
+      "id": "attack_chopper",
+      "name": "Attack Chopper",
+      "class": "air",
+      "traits": [
+        "air",
+        "light_armor"
+      ],
+      "speedTier": "fast",
+      "hpPlaceholder": 30,
+      "leakDamage": 6,
+      "totalLeakValue": 9,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "shock_trooper",
+          "count": 1
+        }
+      ],
+      "cashRewardTier": "medium",
+      "firstAppearanceWave": "22",
+      "domain": "air"
+    },
+    {
+      "id": "cargo_transport",
+      "name": "Cargo Transport",
+      "class": "air",
+      "traits": [
+        "air"
+      ],
+      "speedTier": "slow",
+      "hpPlaceholder": 80,
+      "leakDamage": 8,
+      "totalLeakValue": 15,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "recon_humvee",
+          "count": 1
+        },
+        {
+          "enemyId": "rifleman",
+          "count": 3
+        }
+      ],
+      "cashRewardTier": "high",
+      "firstAppearanceWave": "30",
+      "domain": "air"
+    },
+    {
+      "id": "m1_titan_heavy_dropship",
+      "name": "M1-Titan Heavy Dropship",
+      "class": "boss",
+      "traits": [
+        "air",
+        "heavy_armor"
+      ],
+      "speedTier": "slow",
+      "hpPlaceholder": 800,
+      "leakDamage": 40,
+      "totalLeakValue": 84,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "armored_apc",
+          "count": 2
+        },
+        {
+          "enemyId": "main_battle_tank",
+          "count": 2
+        }
+      ],
+      "cashRewardTier": "boss",
+      "firstAppearanceWave": "40",
+      "btd5Analogue": "MOAB",
+      "domain": "air"
+    },
+    {
+      "id": "valkyrie_gunship_fortress",
+      "name": "Valkyrie Gunship Fortress",
+      "class": "boss",
+      "traits": [
+        "air",
+        "heavy_armor"
+      ],
+      "speedTier": "very_slow",
+      "hpPlaceholder": 3500,
+      "leakDamage": 150,
+      "totalLeakValue": 486,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "m1_titan_heavy_dropship",
+          "count": 4
+        }
+      ],
+      "cashRewardTier": "boss",
+      "firstAppearanceWave": "60",
+      "btd5Analogue": "BFB",
+      "domain": "air"
+    },
+    {
+      "id": "phantom_stealth_bomber",
+      "name": "Phantom Stealth Bomber",
+      "class": "boss",
+      "traits": [
+        "air",
+        "stealth",
+        "heavy_armor"
+      ],
+      "speedTier": "extreme",
+      "hpPlaceholder": 1200,
+      "leakDamage": 40,
+      "totalLeakValue": 61,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "recon_drone",
+          "count": 3
+        },
+        {
+          "enemyId": "shock_trooper",
+          "count": 4
+        }
+      ],
+      "cashRewardTier": "boss",
+      "firstAppearanceWave": "70",
+      "btd5Analogue": "DDT",
+      "childrenInheritStealth": true,
+      "notes": "Hard/Impoppable Wave 70; Freeplay 90+. Children inherit Stealth.",
+      "domain": "air"
+    },
+    {
+      "id": "leviathan_mobile_command_landship",
+      "name": "Leviathan Mobile Command Landship",
+      "class": "boss",
+      "traits": [
+        "heavy_armor",
+        "era_armor"
+      ],
+      "speedTier": "very_slow",
+      "hpPlaceholder": 16000,
+      "leakDamage": 600,
+      "totalLeakValue": 2544,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "valkyrie_gunship_fortress",
+          "count": 4
+        }
+      ],
+      "cashRewardTier": "boss",
+      "firstAppearanceWave": "80",
+      "btd5Analogue": "ZOMG",
+      "notes": "Ground boss.",
+      "domain": "ground"
+    }
+  ],
+  "damageMatrix": {
+    "ratingMeaning": "Effectiveness of each tower against each enemy trait/category",
+    "towers": {
+      "rifle_squad": "Rifle Squad",
+      "sniper_nest": "Sniper Nest",
+      "bazooka_team": "Bazooka Team",
+      "flak_cannon": "Flak Cannon",
+      "flamethrower_bunker": "Flamethrower Bunker",
+      "mortar_battery": "Mortar Battery",
+      "radar_command_post": "Radar & Command Post",
+      "supply_depot": "Supply Depot",
+      "combat_engineer": "Combat Engineer",
+      "attack_helicopter": "Attack Helicopter",
+      "airstrike_hangar": "Airstrike Hangar",
+      "naval_gunboat": "Naval Gunboat",
+      "cryo_emp_tower": "Cryo / EMP Tower",
+      "railgun_emplacement": "Railgun Emplacement"
+    },
+    "byTrait": {
+      "infantry": {
+        "rifleSquad": "strong",
+        "sniperNest": "effective",
+        "bazookaTeam": "partial",
+        "flakCannon": "partial",
+        "flamethrowerBunker": "strong",
+        "mortarBattery": "strong",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": "strong",
+        "attackHelicopter": "effective",
+        "airstrikeHangar": "strong",
+        "navalGunboat": "effective",
+        "cryoEmpTower": "partial",
+        "railgunEmplacement": "effective"
+      },
+      "light_armor": {
+        "rifleSquad": {
+          "base": "effective",
+          "upgraded": "strong",
+          "via": "A3 Depleted Uranium Rounds"
+        },
+        "sniperNest": {
+          "base": "effective",
+          "upgraded": "strong",
+          "via": "A2 Anti-Materiel .50 Cal"
+        },
+        "bazookaTeam": "strong",
+        "flakCannon": "effective",
+        "flamethrowerBunker": "effective",
+        "mortarBattery": "effective",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": "strong",
+        "attackHelicopter": "strong",
+        "airstrikeHangar": "strong",
+        "navalGunboat": "strong",
+        "cryoEmpTower": "partial",
+        "railgunEmplacement": "strong"
+      },
+      "heavy_armor": {
+        "rifleSquad": {
+          "base": "ineffective",
+          "upgraded": "strong",
+          "via": "A3/A4 AP rounds"
+        },
+        "sniperNest": {
+          "base": "ineffective",
+          "upgraded": "strong",
+          "via": "A2+ AP rounds"
+        },
+        "bazookaTeam": "strong",
+        "flakCannon": "partial",
+        "flamethrowerBunker": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "A4 Inferno Projector"
+        },
+        "mortarBattery": "strong",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": {
+          "base": "effective",
+          "upgraded": "strong",
+          "via": "A4 AP turrets"
+        },
+        "attackHelicopter": {
+          "base": "effective",
+          "upgraded": "strong",
+          "via": "A3/A4 guided missiles"
+        },
+        "airstrikeHangar": {
+          "base": "effective",
+          "upgraded": "strong",
+          "via": "A3 Warthog"
+        },
+        "navalGunboat": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "A2 Destroyer"
+        },
+        "cryoEmpTower": "effective",
+        "railgunEmplacement": "strong"
+      },
+      "era_armor": {
+        "rifleSquad": "strong",
+        "sniperNest": "effective",
+        "bazookaTeam": "ineffective",
+        "flakCannon": "effective",
+        "flamethrowerBunker": "effective",
+        "mortarBattery": "ineffective",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": "effective",
+        "attackHelicopter": "effective",
+        "airstrikeHangar": "partial",
+        "navalGunboat": "effective",
+        "cryoEmpTower": "strong",
+        "railgunEmplacement": "strong"
+      },
+      "air": {
+        "rifleSquad": "effective",
+        "sniperNest": "effective",
+        "bazookaTeam": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "A2 Heavy Javelin"
+        },
+        "flakCannon": "strong",
+        "flamethrowerBunker": "ineffective",
+        "mortarBattery": "ineffective",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": "ineffective",
+        "attackHelicopter": "strong",
+        "airstrikeHangar": "effective",
+        "navalGunboat": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "A3 Guided Missiles"
+        },
+        "cryoEmpTower": {
+          "base": "ineffective",
+          "upgraded": "partial",
+          "via": "A3 Armor Shred"
+        },
+        "railgunEmplacement": "strong"
+      },
+      "stealth_without_detection": {
+        "rifleSquad": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "B1 Optics"
+        },
+        "sniperNest": {
+          "base": "ineffective",
+          "upgraded": "strong",
+          "via": "B1 Spotter Scope"
+        },
+        "bazookaTeam": "ineffective",
+        "flakCannon": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "B1 Air-Search Radar (air Stealth only)"
+        },
+        "flamethrowerBunker": "strong",
+        "mortarBattery": "effective",
+        "radarCommandPost": "strong",
+        "supplyDepot": "support",
+        "combatEngineer": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "mines on contact; A3 turrets; B3 EMP traps"
+        },
+        "attackHelicopter": {
+          "base": "ineffective",
+          "upgraded": "strong",
+          "via": "A3 Apache"
+        },
+        "airstrikeHangar": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "A3/B2"
+        },
+        "navalGunboat": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "A4"
+        },
+        "cryoEmpTower": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "B3 Shield Breaker"
+        },
+        "railgunEmplacement": {
+          "base": "ineffective",
+          "upgraded": "effective",
+          "via": "B1 Targeting Array"
+        }
+      },
+      "field_repair": {
+        "rifleSquad": "partial",
+        "sniperNest": "strong",
+        "bazookaTeam": "effective",
+        "flakCannon": "partial",
+        "flamethrowerBunker": "strong",
+        "mortarBattery": "effective",
+        "radarCommandPost": "support",
+        "supplyDepot": "support",
+        "combatEngineer": "partial",
+        "attackHelicopter": "effective",
+        "airstrikeHangar": "strong",
+        "navalGunboat": "effective",
+        "cryoEmpTower": "effective",
+        "railgunEmplacement": "strong"
+      },
+      "energy_shield": {
+        "rifleSquad": "partial",
+        "sniperNest": "partial",
+        "bazookaTeam": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "A3 Tandem HEAT"
+        },
+        "flakCannon": "partial",
+        "flamethrowerBunker": "partial",
+        "mortarBattery": "partial",
+        "radarCommandPost": {
+          "base": "support",
+          "upgraded": "partial",
+          "via": "B2 EMP Jammer"
+        },
+        "supplyDepot": "support",
+        "combatEngineer": {
+          "base": "partial",
+          "upgraded": "effective",
+          "via": "B3 EMP Traps"
+        },
+        "attackHelicopter": "partial",
+        "airstrikeHangar": "partial",
+        "navalGunboat": "partial",
+        "cryoEmpTower": "strong",
+        "railgunEmplacement": "effective"
+      }
+    },
+    "traitCounters": {
+      "heavy_armor": {
+        "primary": [
+          "bazooka_team",
+          "mortar_battery",
+          "railgun_emplacement"
+        ],
+        "secondary": [
+          "sniper_nest (A2+)",
+          "rifle_squad (A3+)",
+          "airstrike_hangar (A3+)",
+          "cryo_emp_tower (A3 Armor Shred)",
+          "flamethrower_bunker (A4)"
+        ]
+      },
+      "era_armor": {
+        "primary": [
+          "rifle_squad",
+          "sniper_nest",
+          "railgun_emplacement"
+        ],
+        "secondary": [
+          "cryo_emp_tower",
+          "attack_helicopter",
+          "flak_cannon"
+        ]
+      },
+      "air": {
+        "primary": [
+          "flak_cannon",
+          "attack_helicopter",
+          "airstrike_hangar"
+        ],
+        "secondary": [
+          "sniper_nest",
+          "railgun_emplacement",
+          "rifle_squad",
+          "bazooka_team (A2+)",
+          "naval_gunboat (A3+)"
+        ]
+      },
+      "stealth": {
+        "primary": [
+          "flamethrower_bunker",
+          "radar_command_post",
+          "sniper_nest (B1)",
+          "rifle_squad (B1)",
+          "mortar_battery (A3 Signal Flare)"
+        ],
+        "secondary": [
+          "attack_helicopter (A3)",
+          "railgun_emplacement (B1)",
+          "cryo_emp_tower (B3)",
+          "combat_engineer (mines, A3)",
+          "airstrike_hangar (B2)"
+        ]
+      },
+      "field_repair": {
+        "primary": [
+          "sniper_nest",
+          "railgun_emplacement",
+          "airstrike_hangar",
+          "flamethrower_bunker"
+        ],
+        "secondary": [
+          "cryo_emp_tower"
+        ]
+      },
+      "energy_shield": {
+        "primary": [
+          "cryo_emp_tower (B2/B4 EMP)"
+        ],
+        "secondary": [
+          "combat_engineer (B3 EMP Traps)",
+          "radar_command_post (B2 EMP Jammer)",
+          "bazooka_team (A3 Tandem HEAT)",
+          "railgun_emplacement",
+          "sniper_nest"
+        ]
+      }
+    },
+    "notes": [
+      "Ratings aligned to towers.json path effects; path refs use Pillar 1 notation.",
+      "Radar & Command Post and Supply Depot are support towers and are not counted as damage counters (Radar still provides detection and EMP).",
+      "Mortar zone shelling and contact mines can hit Stealth units without detection as a weaker fallback.",
+      "Light Armor and Energy Shield are sub-traits used by canon units (Armored APC, Attack Chopper, Shielded Siege Walker) but are not in the canon trait list."
+    ],
+    "ratingFormat": "Each cell is either a single rating, or {base, upgraded, via} where the base tower rating changes with the named upgrade path (A/B = path, number = tier, per Pillar 1).",
+    "alignedWith": "towers.json (Pillar 1) path effects"
+  },
+  "milestones": {
+    "firstStealthWave": 12,
+    "firstAirWave": 22,
+    "firstHeavyArmorWave": 24,
+    "firstFieldRepairRushWave": 26,
+    "firstEraWave": 33,
+    "titanWave": 40,
+    "valkyrieWave": 60,
+    "phantomWave": 70,
+    "leviathanWave": 80,
+    "veteranFinaleWave": 85,
+    "difficultyEndWaves": {
+      "easyRecruit": 50,
+      "mediumVeteran": 65,
+      "hardElite": 85,
+      "impoppableBlackOps": 100
+    },
+    "phantomWaveNote": "Wave 70 on Hard and Impoppable; Freeplay 90+"
+  },
+  "freeplay": {
+    "startWave": 86,
+    "hpScalePerWave": 0.08,
+    "speedScalePerWave": 0.02,
+    "speedScaleCap": 0.6,
+    "bossEveryNWaves": 5,
+    "phantomsFromWave": 90,
+    "leviathanEveryNWaves": 10,
+    "fortifiedFromWave": 100,
+    "simultaneousEnemyCap": 600,
+    "status": "PLACEHOLDER - tune by TD Balance & Economy"
+  }
+}

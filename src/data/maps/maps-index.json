@@ -1,0 +1,328 @@
+{
+  "schemaVersion": 1,
+  "game": "Iron Front TD",
+  "generator": "design-src/build_all_maps.py",
+  "grid": {
+    "cols": 32,
+    "rows": 18,
+    "aspect": "16:9",
+    "safePlayAreaCols": [
+      2,
+      30
+    ]
+  },
+  "speedScaleBenchmarks": {
+    "titanSpeedTilesPerSec": 1.05,
+    "targetCrossingSec": {
+      "beginner": 44.0,
+      "intermediate": 38.0,
+      "advanced": 32.0,
+      "expert": 26.0
+    },
+    "bootCampReference": {
+      "pathLengthTiles": 80.5305,
+      "speedScale": 1.75,
+      "crossingSec": 43.8261
+    }
+  },
+  "obstacleCostRounding": "nearest $5 after difficulty multiplier",
+  "maps": [
+    {
+      "mapId": "boot_camp_proving_grounds",
+      "name": "Boot Camp Proving Grounds",
+      "tier": "beginner",
+      "file": "design/bootcamp-map-coords.json",
+      "pathLengthTiles": 80.5305,
+      "recommendedSpeedScale": 1.75,
+      "note": "Milestone 1 schema uses groundPath/airPath single arrays."
+    },
+    {
+      "mapId": "coastal_airbase",
+      "name": "Coastal Airbase",
+      "tier": "beginner",
+      "file": "design/maps/coastal_airbase.json",
+      "laneCount": 1,
+      "entries": 1,
+      "exits": 1,
+      "groundLanes": {
+        "main": 57.1452
+      },
+      "airMovement": "main_road",
+      "airPaths": {
+        "main_air": 57.1452
+      },
+      "pathLengthTiles": 57.1452,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.2369,
+      "speedScaleForBossBenchmark": 1.2369,
+      "tierTargetCrossingSec": 44.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 3,
+      "waterZones": 4,
+      "highGroundZones": 0,
+      "airfieldPads": 1,
+      "dynamicFeatures": []
+    },
+    {
+      "mapId": "desert_highway",
+      "name": "Desert Highway",
+      "tier": "beginner",
+      "file": "design/maps/desert_highway.json",
+      "laneCount": 1,
+      "entries": 1,
+      "exits": 1,
+      "groundLanes": {
+        "main": 38.7653
+      },
+      "airMovement": "main_road",
+      "airPaths": {
+        "main_air": 38.7653
+      },
+      "pathLengthTiles": 38.7653,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 0.7628,
+      "speedScaleForBossBenchmark": 0.8391,
+      "tierTargetCrossingSec": 44.0,
+      "enemySpeedModifier": 1.1,
+      "removableObstacles": 3,
+      "waterZones": 0,
+      "highGroundZones": 2,
+      "airfieldPads": 0,
+      "dynamicFeatures": []
+    },
+    {
+      "mapId": "river_crossing",
+      "name": "River Crossing",
+      "tier": "intermediate",
+      "file": "design/maps/river_crossing.json",
+      "laneCount": 2,
+      "entries": 2,
+      "exits": 1,
+      "groundLanes": {
+        "north_bridge": 42.3979,
+        "south_bridge": 44.3979,
+        "north_ford": 67.4968,
+        "south_ford": 55.8438
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_main": 33.0
+      },
+      "pathLengthTiles": 44.3979,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.1127,
+      "speedScaleForBossBenchmark": 0.8271,
+      "tierTargetCrossingSec": 38.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 3,
+      "waterZones": 2,
+      "highGroundZones": 0,
+      "airfieldPads": 0,
+      "dynamicFeatures": [
+        "drawbridge",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "alpine_pass",
+      "name": "Alpine Pass",
+      "tier": "intermediate",
+      "file": "design/maps/alpine_pass.json",
+      "laneCount": 1,
+      "entries": 1,
+      "exits": 1,
+      "groundLanes": {
+        "main": 68.5968
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_main": 36.8951
+      },
+      "pathLengthTiles": 68.5968,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.7192,
+      "speedScaleForBossBenchmark": 0.9247,
+      "tierTargetCrossingSec": 38.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 4,
+      "waterZones": 0,
+      "highGroundZones": 2,
+      "airfieldPads": 1,
+      "dynamicFeatures": [
+        "radar_relay",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "refinery_complex",
+      "name": "Refinery Complex",
+      "tier": "intermediate",
+      "file": "design/maps/refinery_complex.json",
+      "laneCount": 2,
+      "entries": 2,
+      "exits": 1,
+      "groundLanes": {
+        "north_lane": 47.0968,
+        "south_lane": 38.5484
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_main": 19.0
+      },
+      "pathLengthTiles": 47.0968,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.1804,
+      "speedScaleForBossBenchmark": 0.4762,
+      "tierTargetCrossingSec": 38.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 8,
+      "waterZones": 0,
+      "highGroundZones": 2,
+      "airfieldPads": 0,
+      "dynamicFeatures": [
+        "fuel_tank_chain_blast",
+        "fuel_tank_chain_blast",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "urban_gridlock",
+      "name": "Urban Gridlock",
+      "tier": "advanced",
+      "file": "design/maps/urban_gridlock.json",
+      "laneCount": 3,
+      "entries": 3,
+      "exits": 2,
+      "groundLanes": {
+        "west_to_east": 40.8979,
+        "west_to_southwest": 20.6989,
+        "north_to_east": 32.8495,
+        "north_to_southwest": 23.4781,
+        "southeast_to_east": 27.2474,
+        "southeast_to_southwest": 30.9642
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_main": 33.8378
+      },
+      "pathLengthTiles": 40.8979,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.2172,
+      "speedScaleForBossBenchmark": 1.0071,
+      "tierTargetCrossingSec": 32.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 6,
+      "waterZones": 0,
+      "highGroundZones": 3,
+      "airfieldPads": 1,
+      "dynamicFeatures": [
+        "traffic_gate",
+        "traffic_gate",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "carrier_strike_group",
+      "name": "Carrier Strike Group",
+      "tier": "advanced",
+      "file": "design/maps/carrier_strike_group.json",
+      "laneCount": 2,
+      "entries": 2,
+      "exits": 2,
+      "groundLanes": {
+        "deck_lane": 45.7958,
+        "sea_lane": 33.0
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_main": 33.0
+      },
+      "pathLengthTiles": 45.7958,
+      "roadHalfWidthTiles": 0.75,
+      "recommendedSpeedScale": 1.363,
+      "speedScaleForBossBenchmark": 0.9821,
+      "tierTargetCrossingSec": 32.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 4,
+      "waterZones": 1,
+      "highGroundZones": 0,
+      "airfieldPads": 3,
+      "dynamicFeatures": [
+        "hangar_deck_lift",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "forward_operating_base",
+      "name": "Forward Operating Base",
+      "tier": "expert",
+      "file": "design/maps/forward_operating_base.json",
+      "laneCount": 4,
+      "entries": 4,
+      "exits": 1,
+      "groundLanes": {
+        "west_lane": 19.3653,
+        "east_lane": 19.3653,
+        "north_lane": 18.94,
+        "south_lane": 20.94
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_horizontal": 33.0,
+        "air_corridor_vertical": 19.0
+      },
+      "pathLengthTiles": 20.94,
+      "roadHalfWidthTiles": 0.5,
+      "recommendedSpeedScale": 0.767,
+      "speedScaleForBossBenchmark": 1.2088,
+      "tierTargetCrossingSec": 26.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 5,
+      "waterZones": 0,
+      "highGroundZones": 4,
+      "airfieldPads": 1,
+      "dynamicFeatures": [
+        "munitions_crate_blast",
+        "supply_drop"
+      ]
+    },
+    {
+      "mapId": "frozen_missile_silo",
+      "name": "Frozen Missile Silo",
+      "tier": "expert",
+      "file": "design/maps/frozen_missile_silo.json",
+      "laneCount": 2,
+      "entries": 2,
+      "exits": 2,
+      "groundLanes": {
+        "north_lane": 47.5305,
+        "south_lane": 41.5305
+      },
+      "airMovement": "corridor",
+      "airPaths": {
+        "air_corridor_top": 33.0,
+        "air_corridor_bottom": 33.0
+      },
+      "pathLengthTiles": 47.5305,
+      "roadHalfWidthTiles": 0.5,
+      "recommendedSpeedScale": 1.741,
+      "speedScaleForBossBenchmark": 1.2088,
+      "tierTargetCrossingSec": 26.0,
+      "enemySpeedModifier": 1.0,
+      "removableObstacles": 6,
+      "waterZones": 2,
+      "highGroundZones": 2,
+      "airfieldPads": 1,
+      "dynamicFeatures": [
+        "radar_relay",
+        "blizzard_front",
+        "supply_drop"
+      ]
+    }
+  ],
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  }
+}

@@ -1,0 +1,7221 @@
+{
+  "schemaVersion": "1.0.0",
+  "game": "Iron Front TD",
+  "document": "Meta-Economy, Heroes, Item Shop, StoreKit 2 IAP, Daily Rewards/Tasks, Command Rank XP, Achievements",
+  "canonSource": "design/heroes-and-meta.json + design/05-heroes-and-metagame.md (Pillar 5)",
+  "difficulties": [
+    "Easy",
+    "Medium",
+    "Hard",
+    "Black Ops"
+  ],
+  "difficultyIds": {
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "black_ops": "Black Ops (id 'impoppable' in maps-and-modes.json)"
+  },
+  "currencies": {
+    "match_cash": {
+      "name": "Match Cash",
+      "symbol": "$",
+      "scope": "in_match",
+      "purchasable": false,
+      "earnedFrom": [
+        "pops",
+        "end-of-round bonus",
+        "Supply Depots",
+        "Supply Drop Crates"
+      ],
+      "spentOn": [
+        "towers",
+        "upgrades",
+        "hero deployment",
+        "obstacle removal"
+      ],
+      "note": "Resets every match; never converts to meta currencies."
+    },
+    "war_credits": {
+      "name": "War Credits",
+      "alias": "Command Credits (brief wording)",
+      "type": "earned_soft",
+      "purchasable": false,
+      "convertibleFromGoldStars": false,
+      "earnedFrom": [
+        "match rewards",
+        "first clears",
+        "medals",
+        "Daily Rewards",
+        "Daily Tasks",
+        "Weekly Operations",
+        "Daily Tactical Challenges",
+        "achievements",
+        "Command Rank milestone rewards",
+        "Field Manual first discovery"
+      ],
+      "spentOn": [
+        "hero unlocks",
+        "consumable stock",
+        "War-Credit cosmetics",
+        "paid respecs"
+      ],
+      "note": "The only currency that unlocks gameplay content, and it can only be earned by playing."
+    },
+    "gold_stars": {
+      "name": "Gold Stars",
+      "type": "optional_premium",
+      "purchasable": true,
+      "buys": "cosmetics only",
+      "convertibleToWarCredits": false,
+      "earnedFreeFrom": [
+        "Day-7 Milestone Chest (10)",
+        "Weekly Operations all-complete (25)",
+        "achievements ach_hard_all / ach_boss_rush / ach_tower_xp_max (25 each)",
+        "Command Rank milestones"
+      ],
+      "spentOn": [
+        "premium hero skins",
+        "tower skins",
+        "tracer trails",
+        "profile cosmetics"
+      ]
+    },
+    "command_xp": {
+      "name": "Command XP",
+      "type": "account_progression",
+      "spendable": false,
+      "purchasable": false,
+      "fills": "Command Rank 1-100"
+    },
+    "tower_xp": {
+      "name": "Tower XP",
+      "type": "per_tower_progression",
+      "spendable": false,
+      "purchasable": false,
+      "rule": "Tower XP = Match Cash spent on that tower (placement + upgrades), BTD5 style"
+    },
+    "perk_points": {
+      "name": "Perk Points",
+      "type": "account_spendable",
+      "purchasable": false,
+      "rule": "+1 per rank gained (99 total)",
+      "totalAvailable": 99
+    }
+  },
+  "fairnessGuardrails": [
+    "Gold Stars buy cosmetics only; Gold Stars can never be converted into War Credits.",
+    "No hero, consumable, perk, tower, upgrade, map, mode, Command XP, Tower XP or Perk Point can be bought with Gold Stars or real money.",
+    "No Double Cash / pay-for-power boosters, no energy or lives timers, no loot boxes, no paid random rewards.",
+    "Every hero is earnable with War Credits or by Command Rank; no paywall exists.",
+    "Consumables are optional everywhere; Daily Tactical Challenges and leaderboard runs disable them.",
+    "Black Ops (1 life) allows consumables only as an optional crutch, but Base Repair Kit has no effect there; leaderboard-eligible Black Ops runs follow the leaderboard rule (consumables disabled).",
+    "No forced ads are planned, so there is no 'Remove Ads' SKU; nothing in the game interrupts play with advertising."
+  ],
+  "heroSystem": {
+    "heroesPerMatch": 1,
+    "optional": true,
+    "sellable": false,
+    "levelRange": [
+      1,
+      20
+    ],
+    "abilityUnlockLevels": [
+      3,
+      10
+    ],
+    "levelCurveSource": "design/heroes-and-meta.json heroSystem.levelCurveCumulativeXp (kept unchanged)",
+    "waveXpDesignPlaceholder": "60 + 3 * waveNumber",
+    "tunedXpModel": "Design placeholder wave XP (60 + 3w) alone reached L20 near W68-70 and ignored the 'small share of damage XP'. Tuned model splits income into a scaled wave-clear term plus a sqrt(RBE) damage share so heroes reach L10 at W36-42 and L20 at W71-79, matching the late-game pacing target. Difficulty does not change wave composition for W1-85, so milestone waves are identical on Easy/Medium/Hard/Black Ops; only the end wave differs.",
+    "designTargetDeviation": "Pillar 5 placeholder target said Medium ~L20 near W65 and Easy ~L17-18. Tuned pacing reaches ~L16-18 at W65 and ~L12-13 at W50 so the L20 capstones stay a Hard/Black Ops/Freeplay reward and heroes never outscale the 14 towers. Flag for TD Game Designer.",
+    "powerBudgetRule": "A fully leveled hero contributes about 5-11% of total team power (own DPS + aura + ability uptime). Heroes amplify their synergy towers rather than replace them.",
+    "mastery": {
+      "rule": "Per-hero account Mastery XP unlocks skins/cosmetics only, never stats",
+      "masteryXpPerMatch": "10 + waves cleared with that hero (win) / waves cleared (loss)",
+      "levels": 10,
+      "rewards": "Mastery skin at Mastery 10; banners at 3 and 6; cosmetic only"
+    }
+  },
+  "heroes": [
+    {
+      "id": "sgt_vance_ironclad",
+      "name": "Sgt. Vance \"Ironclad\"",
+      "role": "Infantry / Armor Commander",
+      "starter": true,
+      "placement": [
+        "land"
+      ],
+      "deployCostCash": 300,
+      "deployCostNote": "Kept at design placeholder; equals roughly 0.5-1.0x a starter tower, so deploying the hero on W1-W3 is a real opening choice.",
+      "unlock": {
+        "warCredits": 0,
+        "commandRank": 1,
+        "rule": "starter (free)",
+        "shopItemId": null
+      },
+      "xpGain": {
+        "waveXpMultiplier": 0.6,
+        "damageXpCoeff": 0.8,
+        "formula": "heroXp(wave) = waveXpMultiplier * (60 + 3*wave) + damageXpCoeff * sqrt(wave total RBE)",
+        "deflationMultiplier": 2.0
+      },
+      "levelCurveCumulativeXp": {
+        "1": 0,
+        "2": 180,
+        "3": 400,
+        "4": 660,
+        "5": 960,
+        "6": 1320,
+        "7": 1740,
+        "8": 2220,
+        "9": 2740,
+        "10": 3300,
+        "11": 3900,
+        "12": 4500,
+        "13": 5150,
+        "14": 5850,
+        "15": 6600,
+        "16": 7400,
+        "17": 8250,
+        "18": 9150,
+        "19": 10100,
+        "20": 11100
+      },
+      "milestoneWaves": {
+        "level3": 8,
+        "level7": 25,
+        "level10": 38,
+        "level15": 56,
+        "level20": 74
+      },
+      "milestoneWavesByDifficulty": {
+        "easy": {
+          "level3": 8,
+          "level7": 25,
+          "level10": 38,
+          "level15": null,
+          "level20": null,
+          "levelAtEndWave": 13,
+          "endWave": 50,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "medium": {
+          "level3": 8,
+          "level7": 25,
+          "level10": 38,
+          "level15": 56,
+          "level20": null,
+          "levelAtEndWave": 17,
+          "endWave": 65,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "hard": {
+          "level3": 8,
+          "level7": 25,
+          "level10": 38,
+          "level15": 56,
+          "level20": 74,
+          "levelAtEndWave": 20,
+          "endWave": 85
+        },
+        "black_ops": {
+          "level3": 8,
+          "level7": 25,
+          "level10": 38,
+          "level15": 56,
+          "level20": 74,
+          "levelAtEndWave": 20,
+          "endWave": 100
+        }
+      },
+      "levelAtWave": {
+        "10": 3,
+        "20": 5,
+        "30": 8,
+        "40": 10,
+        "50": 13,
+        "60": 16,
+        "65": 17,
+        "70": 19,
+        "80": 20,
+        "85": 20,
+        "100": 20
+      },
+      "cumulativeXpAtWave": {
+        "10": 526.7,
+        "20": 1296.4,
+        "30": 2330.6,
+        "40": 3653.6,
+        "50": 5410.1,
+        "60": 7532.4,
+        "65": 8773.1,
+        "70": 10140.7,
+        "80": 13483.4,
+        "85": 15573.4,
+        "100": 24141.9
+      },
+      "levelByWaveSeries": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 3,
+        "9": 3,
+        "10": 3,
+        "11": 3,
+        "12": 3,
+        "13": 4,
+        "14": 4,
+        "15": 4,
+        "16": 4,
+        "17": 5,
+        "18": 5,
+        "19": 5,
+        "20": 5,
+        "21": 6,
+        "22": 6,
+        "23": 6,
+        "24": 6,
+        "25": 7,
+        "26": 7,
+        "27": 7,
+        "28": 7,
+        "29": 7,
+        "30": 8,
+        "31": 8,
+        "32": 8,
+        "33": 8,
+        "34": 9,
+        "35": 9,
+        "36": 9,
+        "37": 9,
+        "38": 10,
+        "39": 10,
+        "40": 10,
+        "41": 10,
+        "42": 11,
+        "43": 11,
+        "44": 11,
+        "45": 11,
+        "46": 12,
+        "47": 12,
+        "48": 12,
+        "49": 13,
+        "50": 13,
+        "51": 13,
+        "52": 13,
+        "53": 14,
+        "54": 14,
+        "55": 14,
+        "56": 15,
+        "57": 15,
+        "58": 15,
+        "59": 15,
+        "60": 16,
+        "61": 16,
+        "62": 16,
+        "63": 17,
+        "64": 17,
+        "65": 17,
+        "66": 17,
+        "67": 18,
+        "68": 18,
+        "69": 18,
+        "70": 19,
+        "71": 19,
+        "72": 19,
+        "73": 19,
+        "74": 20,
+        "75": 20,
+        "76": 20,
+        "77": 20,
+        "78": 20,
+        "79": 20,
+        "80": 20,
+        "81": 20,
+        "82": 20,
+        "83": 20,
+        "84": 20,
+        "85": 20
+      },
+      "deflation": {
+        "startWave": 31,
+        "milestoneWaves": {
+          "level3": 32,
+          "level7": 37,
+          "level10": 43,
+          "level15": 52,
+          "level20": 62
+        },
+        "levelAtWave60": 19
+      },
+      "passive": {
+        "name": "Squad Leader",
+        "effect": "Rifle Squads and Bazooka Teams in radius +10% attack speed (scales to +20% at L20)"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Suppressive Fire",
+          "effect": "For 8 s all Rifle Squads gain +40% fire rate and a chance to slow infantry",
+          "cooldownSec": 45
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Armor-Piercing Volley",
+          "effect": "All Bazooka Teams fire a coordinated volley at the strongest armored targets; volley rockets ignore ERA resistance for 6 s",
+          "cooldownSec": 75
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Suppressive Fire"
+        },
+        {
+          "level": 5,
+          "effect": "Rifle Squads in radius +1 pierce"
+        },
+        {
+          "level": 8,
+          "effect": "Bazooka Teams in radius -10% reload"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Armor-Piercing Volley"
+        },
+        {
+          "level": 15,
+          "effect": "Ironclad gains AP rounds (damages Heavy Armor)"
+        },
+        {
+          "level": 20,
+          "effect": "Hold the Line: Suppressive Fire also grants Rifle Squads +1 damage and affects the whole map"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "rifle_squad",
+          "tier": "primary",
+          "effect": "+attack speed, +pierce"
+        },
+        {
+          "towerId": "bazooka_team",
+          "tier": "primary",
+          "effect": "Faster reload; ERA bypass during volley"
+        },
+        {
+          "towerId": "mortar_battery",
+          "tier": "secondary",
+          "effect": "+5% splash radius"
+        }
+      ],
+      "skins": [
+        "Default OD Green",
+        "Desert Storm",
+        "Winter Camo",
+        "Parade Dress (mastery)"
+      ],
+      "tuned": {
+        "passiveTuned": {
+          "stat": "attack_speed_pct",
+          "level1": 10,
+          "level20": 20,
+          "scaling": "linear by level",
+          "scope": "Rifle Squads and Bazooka Teams within radius 6.0 tiles"
+        },
+        "baseAttack": {
+          "damageByLevel": {
+            "1": 1,
+            "4": 2,
+            "8": 3,
+            "12": 4,
+            "16": 5,
+            "20": 6
+          },
+          "attacksPerSec": 1.8,
+          "rangeTiles": 5.5,
+          "targets": [
+            "ground",
+            "air"
+          ],
+          "note": "+1 damage every 4 levels; AP rounds at L15 add Heavy Armor damage"
+        },
+        "abilitiesTuned": [
+          {
+            "slot": 1,
+            "cooldownSec": 45,
+            "durationSec": 8,
+            "uptimePct": 17.8,
+            "powerBudget": "+40% Rifle Squad fire rate for 8 s map-wide (~+6-8% team DPS during a Rifle-heavy build); infantry slow chance 25%, 30% slow"
+          },
+          {
+            "slot": 2,
+            "cooldownSec": 75,
+            "durationSec": 6,
+            "powerBudget": "Each Bazooka Team fires 1 bonus rocket at the strongest armored target (damage = 3x its rocket damage); ERA resistance ignored for 6 s"
+          }
+        ],
+        "shareOfTeamPowerPct": {
+          "level10": 6,
+          "level20": 9
+        }
+      }
+    },
+    {
+      "id": "maj_elena_valkyrie_rostova",
+      "name": "Maj. Elena \"Kestrel\" Rostova",
+      "role": "Air & Recon Specialist",
+      "starter": false,
+      "placement": [
+        "land"
+      ],
+      "deployCostCash": 500,
+      "deployCostNote": "Kept at design placeholder; equals roughly 0.5-1.0x a starter tower, so deploying the hero on W1-W3 is a real opening choice.",
+      "unlock": {
+        "warCredits": 2500,
+        "commandRank": 12,
+        "rule": "War Credits purchase OR reach Command Rank",
+        "shopItemId": "unlock_maj_elena_valkyrie_rostova"
+      },
+      "xpGain": {
+        "waveXpMultiplier": 0.62,
+        "damageXpCoeff": 0.85,
+        "formula": "heroXp(wave) = waveXpMultiplier * (60 + 3*wave) + damageXpCoeff * sqrt(wave total RBE)",
+        "deflationMultiplier": 2.0
+      },
+      "levelCurveCumulativeXp": {
+        "1": 0,
+        "2": 180,
+        "3": 400,
+        "4": 660,
+        "5": 960,
+        "6": 1320,
+        "7": 1740,
+        "8": 2220,
+        "9": 2740,
+        "10": 3300,
+        "11": 3900,
+        "12": 4500,
+        "13": 5150,
+        "14": 5850,
+        "15": 6600,
+        "16": 7400,
+        "17": 8250,
+        "18": 9150,
+        "19": 10100,
+        "20": 11100
+      },
+      "milestoneWaves": {
+        "level3": 8,
+        "level7": 24,
+        "level10": 37,
+        "level15": 55,
+        "level20": 72
+      },
+      "milestoneWavesByDifficulty": {
+        "easy": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 37,
+          "level15": null,
+          "level20": null,
+          "levelAtEndWave": 13,
+          "endWave": 50,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "medium": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 37,
+          "level15": 55,
+          "level20": null,
+          "levelAtEndWave": 17,
+          "endWave": 65,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "hard": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 37,
+          "level15": 55,
+          "level20": 72,
+          "levelAtEndWave": 20,
+          "endWave": 85
+        },
+        "black_ops": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 37,
+          "level15": 55,
+          "level20": 72,
+          "levelAtEndWave": 20,
+          "endWave": 100
+        }
+      },
+      "levelAtWave": {
+        "10": 3,
+        "20": 6,
+        "30": 8,
+        "40": 10,
+        "50": 13,
+        "60": 16,
+        "65": 17,
+        "70": 19,
+        "80": 20,
+        "85": 20,
+        "100": 20
+      },
+      "cumulativeXpAtWave": {
+        "10": 546.3,
+        "20": 1345.4,
+        "30": 2420.4,
+        "40": 3796.9,
+        "50": 5628.8,
+        "60": 7844.1,
+        "65": 9140.6,
+        "70": 10570.5,
+        "80": 14072.0,
+        "85": 16265.6,
+        "100": 25280.7
+      },
+      "levelByWaveSeries": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 3,
+        "9": 3,
+        "10": 3,
+        "11": 3,
+        "12": 4,
+        "13": 4,
+        "14": 4,
+        "15": 4,
+        "16": 5,
+        "17": 5,
+        "18": 5,
+        "19": 5,
+        "20": 6,
+        "21": 6,
+        "22": 6,
+        "23": 6,
+        "24": 7,
+        "25": 7,
+        "26": 7,
+        "27": 7,
+        "28": 7,
+        "29": 8,
+        "30": 8,
+        "31": 8,
+        "32": 8,
+        "33": 9,
+        "34": 9,
+        "35": 9,
+        "36": 9,
+        "37": 10,
+        "38": 10,
+        "39": 10,
+        "40": 10,
+        "41": 11,
+        "42": 11,
+        "43": 11,
+        "44": 11,
+        "45": 12,
+        "46": 12,
+        "47": 12,
+        "48": 13,
+        "49": 13,
+        "50": 13,
+        "51": 13,
+        "52": 14,
+        "53": 14,
+        "54": 14,
+        "55": 15,
+        "56": 15,
+        "57": 15,
+        "58": 15,
+        "59": 16,
+        "60": 16,
+        "61": 16,
+        "62": 17,
+        "63": 17,
+        "64": 17,
+        "65": 17,
+        "66": 18,
+        "67": 18,
+        "68": 18,
+        "69": 19,
+        "70": 19,
+        "71": 19,
+        "72": 20,
+        "73": 20,
+        "74": 20,
+        "75": 20,
+        "76": 20,
+        "77": 20,
+        "78": 20,
+        "79": 20,
+        "80": 20,
+        "81": 20,
+        "82": 20,
+        "83": 20,
+        "84": 20,
+        "85": 20
+      },
+      "deflation": {
+        "startWave": 31,
+        "milestoneWaves": {
+          "level3": 32,
+          "level7": 37,
+          "level10": 42,
+          "level15": 51,
+          "level20": 61
+        },
+        "levelAtWave60": 19
+      },
+      "passive": {
+        "name": "Recon Uplink",
+        "effect": "Grants Stealth detection to Flak Cannons, Attack Helicopters and Airstrike Hangars in radius; towers that already detect gain +10% range"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Recon Sweep",
+          "effect": "Reveals all Stealth units on the map for 10 s",
+          "cooldownSec": 40
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Close Air Support Run",
+          "effect": "Strafing run along the densest stretch of path/air corridor; heavy damage to air units",
+          "cooldownSec": 70
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Recon Sweep"
+        },
+        {
+          "level": 6,
+          "effect": "Flak Cannons in radius +10% range"
+        },
+        {
+          "level": 9,
+          "effect": "Attack Helicopters +10% attack speed"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Close Air Support Run"
+        },
+        {
+          "level": 14,
+          "effect": "Airstrike Hangar rearm time -10%"
+        },
+        {
+          "level": 20,
+          "effect": "Air Superiority: Close Air Support cooldown -25%; revealed Stealth air units take +1 damage from air-defence towers"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "flak_cannon",
+          "tier": "primary",
+          "effect": "Stealth detection, +range"
+        },
+        {
+          "towerId": "attack_helicopter",
+          "tier": "primary",
+          "effect": "Stealth detection, +attack speed"
+        },
+        {
+          "towerId": "airstrike_hangar",
+          "tier": "primary",
+          "effect": "Stealth detection, faster rearm"
+        },
+        {
+          "towerId": "radar_command_post",
+          "tier": "secondary",
+          "effect": "Recon Sweep + Orbital Scan duration +3 s"
+        }
+      ],
+      "skins": [
+        "Default Flight Suit",
+        "Night Sortie",
+        "Arctic Patrol",
+        "Ace of the Front (mastery)"
+      ],
+      "tuned": {
+        "passiveTuned": {
+          "stat": "stealth_detection",
+          "grants": "Stealth detection to Flak Cannon, Attack Helicopter, Airstrike Hangar in radius 6.5 tiles",
+          "alreadyDetectingRangePct": 10
+        },
+        "baseAttack": {
+          "damageByLevel": {
+            "1": 2,
+            "5": 3,
+            "10": 4,
+            "15": 5,
+            "20": 6
+          },
+          "attacksPerSec": 1.2,
+          "rangeTiles": 7.0,
+          "targets": [
+            "air first",
+            "ground"
+          ],
+          "note": "Homing micro-drones"
+        },
+        "abilitiesTuned": [
+          {
+            "slot": 1,
+            "cooldownSec": 40,
+            "durationSec": 10,
+            "uptimePct": 25.0,
+            "powerBudget": "Utility: reveals all Stealth for 10 s; no direct damage"
+          },
+          {
+            "slot": 2,
+            "cooldownSec": 70,
+            "durationSec": 3,
+            "powerBudget": "Strafe deals 120 damage at L10 scaling to 260 at L20 along the densest path stretch; x1.5 vs air"
+          }
+        ],
+        "shareOfTeamPowerPct": {
+          "level10": 6,
+          "level20": 9
+        }
+      }
+    },
+    {
+      "id": "capt_marcus_voltaic_cole",
+      "name": "Capt. Marcus \"Voltaic\" Cole",
+      "role": "Tech & EMP Engineer",
+      "starter": false,
+      "placement": [
+        "land"
+      ],
+      "deployCostCash": 550,
+      "deployCostNote": "Kept at design placeholder; equals roughly 0.5-1.0x a starter tower, so deploying the hero on W1-W3 is a real opening choice.",
+      "unlock": {
+        "warCredits": 4000,
+        "commandRank": 22,
+        "rule": "War Credits purchase OR reach Command Rank",
+        "shopItemId": "unlock_capt_marcus_voltaic_cole"
+      },
+      "xpGain": {
+        "waveXpMultiplier": 0.56,
+        "damageXpCoeff": 0.78,
+        "formula": "heroXp(wave) = waveXpMultiplier * (60 + 3*wave) + damageXpCoeff * sqrt(wave total RBE)",
+        "deflationMultiplier": 2.0
+      },
+      "levelCurveCumulativeXp": {
+        "1": 0,
+        "2": 180,
+        "3": 400,
+        "4": 660,
+        "5": 960,
+        "6": 1320,
+        "7": 1740,
+        "8": 2220,
+        "9": 2740,
+        "10": 3300,
+        "11": 3900,
+        "12": 4500,
+        "13": 5150,
+        "14": 5850,
+        "15": 6600,
+        "16": 7400,
+        "17": 8250,
+        "18": 9150,
+        "19": 10100,
+        "20": 11100
+      },
+      "milestoneWaves": {
+        "level3": 9,
+        "level7": 26,
+        "level10": 39,
+        "level15": 58,
+        "level20": 76
+      },
+      "milestoneWavesByDifficulty": {
+        "easy": {
+          "level3": 9,
+          "level7": 26,
+          "level10": 39,
+          "level15": null,
+          "level20": null,
+          "levelAtEndWave": 12,
+          "endWave": 50,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "medium": {
+          "level3": 9,
+          "level7": 26,
+          "level10": 39,
+          "level15": 58,
+          "level20": null,
+          "levelAtEndWave": 17,
+          "endWave": 65,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "hard": {
+          "level3": 9,
+          "level7": 26,
+          "level10": 39,
+          "level15": 58,
+          "level20": 76,
+          "levelAtEndWave": 20,
+          "endWave": 85
+        },
+        "black_ops": {
+          "level3": 9,
+          "level7": 26,
+          "level10": 39,
+          "level15": 58,
+          "level20": 76,
+          "levelAtEndWave": 20,
+          "endWave": 100
+        }
+      },
+      "levelAtWave": {
+        "10": 3,
+        "20": 5,
+        "30": 7,
+        "40": 10,
+        "50": 12,
+        "60": 15,
+        "65": 17,
+        "70": 18,
+        "80": 20,
+        "85": 20,
+        "100": 20
+      },
+      "cumulativeXpAtWave": {
+        "10": 494.5,
+        "20": 1218.3,
+        "30": 2192.5,
+        "40": 3440.8,
+        "50": 5104.2,
+        "60": 7116.8,
+        "65": 8295.4,
+        "70": 9595.8,
+        "80": 12783.3,
+        "85": 14782.5,
+        "100": 23009.6
+      },
+      "levelByWaveSeries": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2,
+        "9": 3,
+        "10": 3,
+        "11": 3,
+        "12": 3,
+        "13": 4,
+        "14": 4,
+        "15": 4,
+        "16": 4,
+        "17": 5,
+        "18": 5,
+        "19": 5,
+        "20": 5,
+        "21": 5,
+        "22": 6,
+        "23": 6,
+        "24": 6,
+        "25": 6,
+        "26": 7,
+        "27": 7,
+        "28": 7,
+        "29": 7,
+        "30": 7,
+        "31": 8,
+        "32": 8,
+        "33": 8,
+        "34": 8,
+        "35": 9,
+        "36": 9,
+        "37": 9,
+        "38": 9,
+        "39": 10,
+        "40": 10,
+        "41": 10,
+        "42": 10,
+        "43": 10,
+        "44": 11,
+        "45": 11,
+        "46": 11,
+        "47": 12,
+        "48": 12,
+        "49": 12,
+        "50": 12,
+        "51": 13,
+        "52": 13,
+        "53": 13,
+        "54": 14,
+        "55": 14,
+        "56": 14,
+        "57": 14,
+        "58": 15,
+        "59": 15,
+        "60": 15,
+        "61": 15,
+        "62": 16,
+        "63": 16,
+        "64": 16,
+        "65": 17,
+        "66": 17,
+        "67": 17,
+        "68": 17,
+        "69": 18,
+        "70": 18,
+        "71": 18,
+        "72": 19,
+        "73": 19,
+        "74": 19,
+        "75": 19,
+        "76": 20,
+        "77": 20,
+        "78": 20,
+        "79": 20,
+        "80": 20,
+        "81": 20,
+        "82": 20,
+        "83": 20,
+        "84": 20,
+        "85": 20
+      },
+      "deflation": {
+        "startWave": 31,
+        "milestoneWaves": {
+          "level3": 32,
+          "level7": 38,
+          "level10": 43,
+          "level15": 53,
+          "level20": 63
+        },
+        "levelAtWave60": 18
+      },
+      "passive": {
+        "name": "Capacitor Field",
+        "effect": "Combat Engineers, Cryo / EMP Towers and Railgun Emplacements in radius +10% attack speed; Engineer mines/sentries arm 15% faster"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Shield Breaker Pulse",
+          "effect": "Removes Energy Shields from all Shielded Siege Walkers in a large radius; prevents regeneration for 5 s",
+          "cooldownSec": 40
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Grid Overload",
+          "effect": "EMP blast disables vehicles and aircraft on screen for 2 s and applies Armor Shred (+1 damage taken from all sources for 8 s)",
+          "cooldownSec": 80
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Shield Breaker Pulse"
+        },
+        {
+          "level": 5,
+          "effect": "Arcs chain +1 target"
+        },
+        {
+          "level": 8,
+          "effect": "Cryo / EMP slow/disable duration +10% in radius"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Grid Overload"
+        },
+        {
+          "level": 13,
+          "effect": "Railgun pierce +1 in radius"
+        },
+        {
+          "level": 20,
+          "effect": "Tesla Doctrine: Grid Overload disable 3 s; Cole's arcs permanently shred 1 armor layer"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "combat_engineer",
+          "tier": "primary",
+          "effect": "Faster arming, +attack speed"
+        },
+        {
+          "towerId": "cryo_emp_tower",
+          "tier": "primary",
+          "effect": "+attack speed, longer disable"
+        },
+        {
+          "towerId": "railgun_emplacement",
+          "tier": "primary",
+          "effect": "+attack speed, +pierce"
+        },
+        {
+          "towerId": "radar_command_post",
+          "tier": "secondary",
+          "effect": "Path B jammers +10% slow"
+        }
+      ],
+      "skins": [
+        "Default Tech Vest",
+        "Hazard Yellow",
+        "Prototype Exo",
+        "Arc Lord (mastery)"
+      ],
+      "tuned": {
+        "passiveTuned": {
+          "stat": "attack_speed_pct",
+          "value": 10,
+          "scope": "Combat Engineers, Cryo / EMP Towers, Railgun Emplacements within radius 6.0 tiles",
+          "engineerArmTimePct": -15
+        },
+        "baseAttack": {
+          "damageByLevel": {
+            "1": 1,
+            "5": 2,
+            "10": 3,
+            "15": 4,
+            "20": 5
+          },
+          "chainsBase": 3,
+          "chainsFromLevel5": 4,
+          "attacksPerSec": 1.0,
+          "rangeTiles": 5.0,
+          "note": "EMP damage bypasses Energy Shields"
+        },
+        "abilitiesTuned": [
+          {
+            "slot": 1,
+            "cooldownSec": 40,
+            "durationSec": 5,
+            "powerBudget": "Utility/counter: strips Energy Shields from Shielded Siege Walkers in radius 12 tiles; no regen for 5 s"
+          },
+          {
+            "slot": 2,
+            "cooldownSec": 80,
+            "disableSec": 2,
+            "disableSecLevel20": 3,
+            "powerBudget": "Screen-wide disable 2 s (3 s at L20) + Armor Shred (+1 damage taken) for 8 s"
+          }
+        ],
+        "shareOfTeamPowerPct": {
+          "level10": 7,
+          "level20": 10
+        }
+      }
+    },
+    {
+      "id": "col_ghost_mercer",
+      "name": "Col. \"Ghost\" Mercer",
+      "role": "Stealth Sniper",
+      "starter": false,
+      "placement": [
+        "land",
+        "high_ground"
+      ],
+      "deployCostCash": 650,
+      "deployCostNote": "Kept at design placeholder; equals roughly 0.5-1.0x a starter tower, so deploying the hero on W1-W3 is a real opening choice.",
+      "unlock": {
+        "warCredits": 6000,
+        "commandRank": 32,
+        "rule": "War Credits purchase OR reach Command Rank",
+        "shopItemId": "unlock_col_ghost_mercer"
+      },
+      "xpGain": {
+        "waveXpMultiplier": 0.5,
+        "damageXpCoeff": 0.7,
+        "formula": "heroXp(wave) = waveXpMultiplier * (60 + 3*wave) + damageXpCoeff * sqrt(wave total RBE)",
+        "deflationMultiplier": 2.0
+      },
+      "levelCurveCumulativeXp": {
+        "1": 0,
+        "2": 180,
+        "3": 400,
+        "4": 660,
+        "5": 960,
+        "6": 1320,
+        "7": 1740,
+        "8": 2220,
+        "9": 2740,
+        "10": 3300,
+        "11": 3900,
+        "12": 4500,
+        "13": 5150,
+        "14": 5850,
+        "15": 6600,
+        "16": 7400,
+        "17": 8250,
+        "18": 9150,
+        "19": 10100,
+        "20": 11100
+      },
+      "milestoneWaves": {
+        "level3": 10,
+        "level7": 28,
+        "level10": 42,
+        "level15": 62,
+        "level20": 79
+      },
+      "milestoneWavesByDifficulty": {
+        "easy": {
+          "level3": 10,
+          "level7": 28,
+          "level10": 42,
+          "level15": null,
+          "level20": null,
+          "levelAtEndWave": 12,
+          "endWave": 50,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "medium": {
+          "level3": 10,
+          "level7": 28,
+          "level10": 42,
+          "level15": 62,
+          "level20": null,
+          "levelAtEndWave": 16,
+          "endWave": 65,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "hard": {
+          "level3": 10,
+          "level7": 28,
+          "level10": 42,
+          "level15": 62,
+          "level20": 79,
+          "levelAtEndWave": 20,
+          "endWave": 85
+        },
+        "black_ops": {
+          "level3": 10,
+          "level7": 28,
+          "level10": 42,
+          "level15": 62,
+          "level20": 79,
+          "levelAtEndWave": 20,
+          "endWave": 100
+        }
+      },
+      "levelAtWave": {
+        "10": 3,
+        "20": 5,
+        "30": 7,
+        "40": 9,
+        "50": 12,
+        "60": 14,
+        "65": 16,
+        "70": 17,
+        "80": 20,
+        "85": 20,
+        "100": 20
+      },
+      "cumulativeXpAtWave": {
+        "10": 441.8,
+        "20": 1088.6,
+        "30": 1959.4,
+        "40": 3075.4,
+        "50": 4563.2,
+        "60": 6363.6,
+        "65": 7418.1,
+        "70": 8581.7,
+        "80": 11435.0,
+        "85": 13225.1,
+        "100": 20595.4
+      },
+      "levelByWaveSeries": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2,
+        "9": 2,
+        "10": 3,
+        "11": 3,
+        "12": 3,
+        "13": 3,
+        "14": 4,
+        "15": 4,
+        "16": 4,
+        "17": 4,
+        "18": 4,
+        "19": 5,
+        "20": 5,
+        "21": 5,
+        "22": 5,
+        "23": 6,
+        "24": 6,
+        "25": 6,
+        "26": 6,
+        "27": 6,
+        "28": 7,
+        "29": 7,
+        "30": 7,
+        "31": 7,
+        "32": 7,
+        "33": 8,
+        "34": 8,
+        "35": 8,
+        "36": 8,
+        "37": 8,
+        "38": 9,
+        "39": 9,
+        "40": 9,
+        "41": 9,
+        "42": 10,
+        "43": 10,
+        "44": 10,
+        "45": 10,
+        "46": 11,
+        "47": 11,
+        "48": 11,
+        "49": 11,
+        "50": 12,
+        "51": 12,
+        "52": 12,
+        "53": 12,
+        "54": 13,
+        "55": 13,
+        "56": 13,
+        "57": 13,
+        "58": 14,
+        "59": 14,
+        "60": 14,
+        "61": 14,
+        "62": 15,
+        "63": 15,
+        "64": 15,
+        "65": 16,
+        "66": 16,
+        "67": 16,
+        "68": 16,
+        "69": 17,
+        "70": 17,
+        "71": 17,
+        "72": 17,
+        "73": 18,
+        "74": 18,
+        "75": 18,
+        "76": 19,
+        "77": 19,
+        "78": 19,
+        "79": 20,
+        "80": 20,
+        "81": 20,
+        "82": 20,
+        "83": 20,
+        "84": 20,
+        "85": 20
+      },
+      "deflation": {
+        "startWave": 31,
+        "milestoneWaves": {
+          "level3": 32,
+          "level7": 38,
+          "level10": 44,
+          "level15": 55,
+          "level20": 66
+        },
+        "levelAtWave60": 17
+      },
+      "passive": {
+        "name": "Target Designator",
+        "effect": "Every 6 s marks the strongest enemy on the map; marked enemies (incl. bosses) take +15% damage from all towers"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Expose",
+          "effect": "Strips Stealth and ERA from all units in a large area for 8 s",
+          "cooldownSec": 45
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Kill Shot",
+          "effect": "Massive single shot at the strongest target; bonus damage to bosses (4% boss max HP, capped); ignores Heavy Armor",
+          "cooldownSec": 90
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Expose"
+        },
+        {
+          "level": 6,
+          "effect": "+1 damage"
+        },
+        {
+          "level": 9,
+          "effect": "Mark damage bonus +20%"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Kill Shot"
+        },
+        {
+          "level": 12,
+          "effect": "Shots pierce 2 targets in a line"
+        },
+        {
+          "level": 20,
+          "effect": "One Shot, One Kill: Kill Shot cooldown -30%; marked bosses take +25% damage"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "sniper_nest",
+          "tier": "primary",
+          "effect": "+10% attack speed, shares detection"
+        },
+        {
+          "towerId": "railgun_emplacement",
+          "tier": "primary",
+          "effect": "Marked targets take +1 Railgun damage"
+        },
+        {
+          "towerId": "mortar_battery",
+          "tier": "secondary",
+          "effect": "Signal Flare strip duration +2 s"
+        }
+      ],
+      "skins": [
+        "Default Ghillie",
+        "Urban Shadow",
+        "Snow Ghost",
+        "Phantom Hunter (mastery)"
+      ],
+      "tuned": {
+        "passiveTuned": {
+          "stat": "marked_damage_taken_pct",
+          "level1": 15,
+          "level9": 20,
+          "markIntervalSec": 6,
+          "scope": "strongest enemy on map, bosses included"
+        },
+        "baseAttack": {
+          "damageByLevel": {
+            "1": 8,
+            "6": 9,
+            "10": 12,
+            "15": 16,
+            "20": 20
+          },
+          "secondsPerShot": 2.4,
+          "rangeTiles": "infinite",
+          "targets": [
+            "strongest"
+          ],
+          "note": "Innate Stealth detection; pierce 2 in a line from L12"
+        },
+        "abilitiesTuned": [
+          {
+            "slot": 1,
+            "cooldownSec": 45,
+            "durationSec": 8,
+            "powerBudget": "Utility: strips Stealth and ERA in radius 14 tiles for 8 s"
+          },
+          {
+            "slot": 2,
+            "cooldownSec": 90,
+            "cooldownSecLevel20": 63,
+            "powerBudget": "Single shot: 600 damage at L10 scaling to 1,400 at L20, ignores Heavy Armor; boss bonus = min(4% boss max HP, 1,500)"
+          }
+        ],
+        "shareOfTeamPowerPct": {
+          "level10": 8,
+          "level20": 11
+        }
+      }
+    },
+    {
+      "id": "gen_quartermaster_brooks",
+      "name": "Gen. \"Quartermaster\" Brooks",
+      "role": "Logistics & Economy",
+      "starter": false,
+      "placement": [
+        "land"
+      ],
+      "deployCostCash": 400,
+      "deployCostNote": "Kept at design placeholder; equals roughly 0.5-1.0x a starter tower, so deploying the hero on W1-W3 is a real opening choice.",
+      "unlock": {
+        "warCredits": 5000,
+        "commandRank": 27,
+        "rule": "War Credits purchase OR reach Command Rank",
+        "shopItemId": "unlock_gen_quartermaster_brooks"
+      },
+      "xpGain": {
+        "waveXpMultiplier": 0.64,
+        "damageXpCoeff": 0.9,
+        "formula": "heroXp(wave) = waveXpMultiplier * (60 + 3*wave) + damageXpCoeff * sqrt(wave total RBE)",
+        "deflationMultiplier": 2.0
+      },
+      "levelCurveCumulativeXp": {
+        "1": 0,
+        "2": 180,
+        "3": 400,
+        "4": 660,
+        "5": 960,
+        "6": 1320,
+        "7": 1740,
+        "8": 2220,
+        "9": 2740,
+        "10": 3300,
+        "11": 3900,
+        "12": 4500,
+        "13": 5150,
+        "14": 5850,
+        "15": 6600,
+        "16": 7400,
+        "17": 8250,
+        "18": 9150,
+        "19": 10100,
+        "20": 11100
+      },
+      "milestoneWaves": {
+        "level3": 8,
+        "level7": 24,
+        "level10": 36,
+        "level15": 54,
+        "level20": 71
+      },
+      "milestoneWavesByDifficulty": {
+        "easy": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 36,
+          "level15": null,
+          "level20": null,
+          "levelAtEndWave": 13,
+          "endWave": 50,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "medium": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 36,
+          "level15": 54,
+          "level20": null,
+          "levelAtEndWave": 18,
+          "endWave": 65,
+          "note": "Levels shown as null are not reached before this difficulty's end wave; they are reached in Freeplay at the wave listed under freeplayWave."
+        },
+        "hard": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 36,
+          "level15": 54,
+          "level20": 71,
+          "levelAtEndWave": 20,
+          "endWave": 85
+        },
+        "black_ops": {
+          "level3": 8,
+          "level7": 24,
+          "level10": 36,
+          "level15": 54,
+          "level20": 71,
+          "levelAtEndWave": 20,
+          "endWave": 100
+        }
+      },
+      "levelAtWave": {
+        "10": 3,
+        "20": 6,
+        "30": 8,
+        "40": 11,
+        "50": 13,
+        "60": 16,
+        "65": 18,
+        "70": 19,
+        "80": 20,
+        "85": 20,
+        "100": 20
+      },
+      "cumulativeXpAtWave": {
+        "10": 565.8,
+        "20": 1394.4,
+        "30": 2510.1,
+        "40": 3940.2,
+        "50": 5847.5,
+        "60": 8155.8,
+        "65": 9508.1,
+        "70": 11000.3,
+        "80": 14660.6,
+        "85": 16957.8,
+        "100": 26419.4
+      },
+      "levelByWaveSeries": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 3,
+        "9": 3,
+        "10": 3,
+        "11": 3,
+        "12": 4,
+        "13": 4,
+        "14": 4,
+        "15": 4,
+        "16": 5,
+        "17": 5,
+        "18": 5,
+        "19": 5,
+        "20": 6,
+        "21": 6,
+        "22": 6,
+        "23": 6,
+        "24": 7,
+        "25": 7,
+        "26": 7,
+        "27": 7,
+        "28": 8,
+        "29": 8,
+        "30": 8,
+        "31": 8,
+        "32": 9,
+        "33": 9,
+        "34": 9,
+        "35": 9,
+        "36": 10,
+        "37": 10,
+        "38": 10,
+        "39": 10,
+        "40": 11,
+        "41": 11,
+        "42": 11,
+        "43": 11,
+        "44": 12,
+        "45": 12,
+        "46": 12,
+        "47": 13,
+        "48": 13,
+        "49": 13,
+        "50": 13,
+        "51": 14,
+        "52": 14,
+        "53": 14,
+        "54": 15,
+        "55": 15,
+        "56": 15,
+        "57": 16,
+        "58": 16,
+        "59": 16,
+        "60": 16,
+        "61": 17,
+        "62": 17,
+        "63": 17,
+        "64": 18,
+        "65": 18,
+        "66": 18,
+        "67": 19,
+        "68": 19,
+        "69": 19,
+        "70": 19,
+        "71": 20,
+        "72": 20,
+        "73": 20,
+        "74": 20,
+        "75": 20,
+        "76": 20,
+        "77": 20,
+        "78": 20,
+        "79": 20,
+        "80": 20,
+        "81": 20,
+        "82": 20,
+        "83": 20,
+        "84": 20,
+        "85": 20
+      },
+      "deflation": {
+        "startWave": 31,
+        "milestoneWaves": {
+          "level3": 32,
+          "level7": 37,
+          "level10": 42,
+          "level15": 50,
+          "level20": 60
+        },
+        "levelAtWave60": 20
+      },
+      "passive": {
+        "name": "Bulk Procurement",
+        "effect": "All towers and upgrades cost -3% (scales to -6% at L20); Supply Depots +10% end-of-round income"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Supply Drop",
+          "effect": "Instantly grants Match Cash ($250, scales with hero level); disabled in Fixed Budget (Deflation)",
+          "cooldownSec": 60
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "War Economy",
+          "effect": "For the next 3 waves, end-of-round bonus +25% and Supply Depot income +25%",
+          "cooldownSec": 120
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Supply Drop"
+        },
+        {
+          "level": 5,
+          "effect": "First tower placed each match -10%"
+        },
+        {
+          "level": 8,
+          "effect": "Sell refund +5%"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks War Economy"
+        },
+        {
+          "level": 14,
+          "effect": "Supply Depots +1 crate per round"
+        },
+        {
+          "level": 20,
+          "effect": "Chief of Logistics: discounts -8%; Supply Drop also gives a free random consumable charge (once per match)"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "supply_depot",
+          "tier": "primary",
+          "effect": "+income, +crates"
+        },
+        {
+          "towerId": "naval_gunboat",
+          "tier": "primary",
+          "effect": "Path B Harbor Trade income +10%"
+        },
+        {
+          "towerId": "combat_engineer",
+          "tier": "secondary",
+          "effect": "Obstacle removal -10%"
+        }
+      ],
+      "skins": [
+        "Default Dress Uniform",
+        "Field Khaki",
+        "Logistics Officer Winter",
+        "Five-Star (mastery)"
+      ],
+      "tuned": {
+        "passiveTuned": {
+          "stat": "cost_discount_pct",
+          "level1": 3,
+          "level20": 6,
+          "level20Capstone": 8,
+          "supplyDepotIncomePct": 10
+        },
+        "baseAttack": {
+          "damageByLevel": {
+            "1": 1,
+            "10": 1,
+            "20": 2
+          },
+          "attacksPerSec": 1.0,
+          "rangeTiles": 4.5,
+          "note": "Pistol; economy hero, intentionally low DPS"
+        },
+        "abilitiesTuned": [
+          {
+            "slot": 1,
+            "cooldownSec": 60,
+            "powerBudget": "Supply Drop cash = 200 + 15 x hero level (L3 $245 ... L20 $500); disabled in Deflation"
+          },
+          {
+            "slot": 2,
+            "cooldownSec": 120,
+            "durationWaves": 3,
+            "powerBudget": "+25% end-of-round bonus and +25% Supply Depot income for 3 waves (~+4-6% total match income per cast)"
+          }
+        ],
+        "shareOfTeamPowerPct": {
+          "level10": 5,
+          "level20": 8
+        },
+        "economyCheck": "Worst case stacking: Brooks -8% + Cheap Foundations -5% + Big Magazines -10% is multiplicative-capped at -15% total discount on any single purchase; Brooks income + Logistics income perks capped at +35% Supply Depot income."
+      }
+    }
+  ],
+  "commandRank": {
+    "range": [
+      1,
+      100
+    ],
+    "xpSource": "Command XP",
+    "xpToNextFormula": "round(100 * n^1.35)  (n = current rank)",
+    "totalXpToRank100": 2107701,
+    "titles": [
+      {
+        "ranks": [
+          1,
+          9
+        ],
+        "title": "Recruit"
+      },
+      {
+        "ranks": [
+          10,
+          19
+        ],
+        "title": "Private"
+      },
+      {
+        "ranks": [
+          20,
+          29
+        ],
+        "title": "Corporal"
+      },
+      {
+        "ranks": [
+          30,
+          39
+        ],
+        "title": "Sergeant"
+      },
+      {
+        "ranks": [
+          40,
+          49
+        ],
+        "title": "Lieutenant"
+      },
+      {
+        "ranks": [
+          50,
+          59
+        ],
+        "title": "Captain"
+      },
+      {
+        "ranks": [
+          60,
+          69
+        ],
+        "title": "Major"
+      },
+      {
+        "ranks": [
+          70,
+          79
+        ],
+        "title": "Colonel"
+      },
+      {
+        "ranks": [
+          80,
+          89
+        ],
+        "title": "General"
+      },
+      {
+        "ranks": [
+          90,
+          100
+        ],
+        "title": "Field Marshal"
+      }
+    ],
+    "perkPoints": "+1 per rank gained (99 total)",
+    "unlockCadence": [
+      {
+        "rank": 1,
+        "unlocks": [
+          "rifle_squad",
+          "sniper_nest",
+          "bazooka_team",
+          "boot_camp_proving_grounds",
+          "easy",
+          "heroes_screen"
+        ]
+      },
+      {
+        "rank": 2,
+        "unlocks": [
+          "mortar_battery"
+        ]
+      },
+      {
+        "rank": 3,
+        "unlocks": [
+          "radar_command_post",
+          "daily_ops"
+        ]
+      },
+      {
+        "rank": 4,
+        "unlocks": [
+          "flak_cannon",
+          "coastal_airbase"
+        ]
+      },
+      {
+        "rank": 5,
+        "unlocks": [
+          "supply_depot",
+          "command_perks"
+        ]
+      },
+      {
+        "rank": 6,
+        "unlocks": [
+          "desert_highway"
+        ]
+      },
+      {
+        "rank": 7,
+        "unlocks": [
+          "combat_engineer",
+          "medium"
+        ]
+      },
+      {
+        "rank": 8,
+        "unlocks": [
+          "flamethrower_bunker"
+        ]
+      },
+      {
+        "rank": 9,
+        "unlocks": [
+          "attack_helicopter"
+        ]
+      },
+      {
+        "rank": 10,
+        "unlocks": [
+          "intermediate_maps",
+          "river_crossing",
+          "cryo_emp_tower"
+        ]
+      },
+      {
+        "rank": 12,
+        "unlocks": [
+          "alpine_pass",
+          "hero_rostova_rank_unlock"
+        ]
+      },
+      {
+        "rank": 14,
+        "unlocks": [
+          "airstrike_hangar",
+          "refinery_complex"
+        ]
+      },
+      {
+        "rank": 16,
+        "unlocks": [
+          "reverse"
+        ]
+      },
+      {
+        "rank": 18,
+        "unlocks": [
+          "naval_gunboat",
+          "hard"
+        ]
+      },
+      {
+        "rank": 20,
+        "unlocks": [
+          "advanced_maps",
+          "urban_gridlock",
+          "railgun_emplacement"
+        ]
+      },
+      {
+        "rank": 22,
+        "unlocks": [
+          "carrier_strike_group",
+          "hero_cole_rank_unlock"
+        ]
+      },
+      {
+        "rank": 25,
+        "unlocks": [
+          "daily_tactical_challenges",
+          "endless_blitz"
+        ]
+      },
+      {
+        "rank": 27,
+        "unlocks": [
+          "hero_brooks_rank_unlock"
+        ]
+      },
+      {
+        "rank": 30,
+        "unlocks": [
+          "expert_maps",
+          "forward_operating_base",
+          "deflation"
+        ]
+      },
+      {
+        "rank": 32,
+        "unlocks": [
+          "frozen_missile_silo",
+          "hero_mercer_rank_unlock"
+        ]
+      },
+      {
+        "rank": 35,
+        "unlocks": [
+          "stealth_armor_ops"
+        ]
+      },
+      {
+        "rank": 40,
+        "unlocks": [
+          "impoppable (also requires beating Hard on a map in that tier)"
+        ]
+      },
+      {
+        "rank": "45-100",
+        "unlocks": [
+          "cosmetics",
+          "war_credits",
+          "gold_stars"
+        ]
+      }
+    ],
+    "milestoneRewards45to100": {
+      "45": {
+        "warCredits": 1000
+      },
+      "50": {
+        "warCredits": 1500,
+        "goldStars": 10
+      },
+      "55": {
+        "warCredits": 1500
+      },
+      "60": {
+        "warCredits": 2000,
+        "cosmetic": "rank banner"
+      },
+      "65": {
+        "warCredits": 2000
+      },
+      "70": {
+        "warCredits": 2500,
+        "goldStars": 15
+      },
+      "75": {
+        "warCredits": 2500
+      },
+      "80": {
+        "warCredits": 3000,
+        "cosmetic": "avatar frame"
+      },
+      "85": {
+        "warCredits": 3000
+      },
+      "90": {
+        "warCredits": 4000,
+        "goldStars": 25
+      },
+      "95": {
+        "warCredits": 4000
+      },
+      "100": {
+        "warCredits": 10000,
+        "goldStars": 50,
+        "cosmetic": "Field Marshal banner"
+      }
+    },
+    "mapTierRule": "Pillar 3 tier-clear rule AND rank floor; later applies (confirm)",
+    "xpSources": {
+      "perWaveCleared": {
+        "easy": 20,
+        "medium": 25,
+        "hard": 30,
+        "black_ops": 35,
+        "note": "Awarded for each wave cleared, including Freeplay waves (Freeplay waves count at 50%)."
+      },
+      "winBonus": {
+        "easy": 200,
+        "medium": 300,
+        "hard": 450,
+        "black_ops": 700
+      },
+      "lossRule": "Losses still pay per-wave Command XP for waves cleared; no win bonus.",
+      "firstClearBonus": {
+        "easy": 300,
+        "medium": 500,
+        "hard": 800,
+        "black_ops": 1200
+      },
+      "medalBonus": {
+        "bronze": 150,
+        "silver": 250,
+        "gold": 400,
+        "black_ops_star": 700,
+        "mode_ribbon": 300,
+        "ace_insignia": 1500
+      },
+      "dailyTacticalChallenge": {
+        "complete": 400,
+        "note": "Once per day"
+      },
+      "dailyTasks": "100-200 per task (see tasks)",
+      "weeklyOperations": "750 per operation",
+      "freeplayPerWaveMultiplier": 0.5
+    },
+    "xpPerDifficultySummary": [
+      {
+        "difficulty": "easy",
+        "xpPerWave": 20,
+        "cumulativeWaveXpAtEnd": 1000,
+        "winTotalXpAtEnd": 1200
+      },
+      {
+        "difficulty": "medium",
+        "xpPerWave": 25,
+        "cumulativeWaveXpAtEnd": 1625,
+        "winTotalXpAtEnd": 1925
+      },
+      {
+        "difficulty": "hard",
+        "xpPerWave": 30,
+        "cumulativeWaveXpAtEnd": 2550,
+        "winTotalXpAtEnd": 3000
+      },
+      {
+        "difficulty": "black_ops",
+        "xpPerWave": 35,
+        "cumulativeWaveXpAtEnd": 3500,
+        "winTotalXpAtEnd": 4200
+      }
+    ],
+    "ranks": [
+      {
+        "rank": 1,
+        "title": "Recruit",
+        "cumulativeXp": 0,
+        "xpToNext": 100,
+        "perkPointsTotal": 0,
+        "unlocks": [
+          "rifle_squad",
+          "sniper_nest",
+          "bazooka_team",
+          "boot_camp_proving_grounds",
+          "easy",
+          "heroes_screen"
+        ]
+      },
+      {
+        "rank": 2,
+        "title": "Recruit",
+        "cumulativeXp": 100,
+        "xpToNext": 255,
+        "perkPointsTotal": 1,
+        "unlocks": [
+          "mortar_battery"
+        ]
+      },
+      {
+        "rank": 3,
+        "title": "Recruit",
+        "cumulativeXp": 355,
+        "xpToNext": 441,
+        "perkPointsTotal": 2,
+        "unlocks": [
+          "radar_command_post",
+          "daily_ops"
+        ]
+      },
+      {
+        "rank": 4,
+        "title": "Recruit",
+        "cumulativeXp": 796,
+        "xpToNext": 650,
+        "perkPointsTotal": 3,
+        "unlocks": [
+          "flak_cannon",
+          "coastal_airbase"
+        ]
+      },
+      {
+        "rank": 5,
+        "title": "Recruit",
+        "cumulativeXp": 1446,
+        "xpToNext": 878,
+        "perkPointsTotal": 4,
+        "unlocks": [
+          "supply_depot",
+          "command_perks"
+        ]
+      },
+      {
+        "rank": 6,
+        "title": "Recruit",
+        "cumulativeXp": 2324,
+        "xpToNext": 1123,
+        "perkPointsTotal": 5,
+        "unlocks": [
+          "desert_highway"
+        ]
+      },
+      {
+        "rank": 7,
+        "title": "Recruit",
+        "cumulativeXp": 3447,
+        "xpToNext": 1383,
+        "perkPointsTotal": 6,
+        "unlocks": [
+          "combat_engineer",
+          "medium"
+        ]
+      },
+      {
+        "rank": 8,
+        "title": "Recruit",
+        "cumulativeXp": 4830,
+        "xpToNext": 1656,
+        "perkPointsTotal": 7,
+        "unlocks": [
+          "flamethrower_bunker"
+        ]
+      },
+      {
+        "rank": 9,
+        "title": "Recruit",
+        "cumulativeXp": 6486,
+        "xpToNext": 1942,
+        "perkPointsTotal": 8,
+        "unlocks": [
+          "attack_helicopter"
+        ]
+      },
+      {
+        "rank": 10,
+        "title": "Private",
+        "cumulativeXp": 8428,
+        "xpToNext": 2239,
+        "perkPointsTotal": 9,
+        "unlocks": [
+          "intermediate_maps",
+          "river_crossing",
+          "cryo_emp_tower"
+        ]
+      },
+      {
+        "rank": 11,
+        "title": "Private",
+        "cumulativeXp": 10667,
+        "xpToNext": 2546,
+        "perkPointsTotal": 10
+      },
+      {
+        "rank": 12,
+        "title": "Private",
+        "cumulativeXp": 13213,
+        "xpToNext": 2863,
+        "perkPointsTotal": 11,
+        "unlocks": [
+          "alpine_pass",
+          "hero_rostova_rank_unlock"
+        ]
+      },
+      {
+        "rank": 13,
+        "title": "Private",
+        "cumulativeXp": 16076,
+        "xpToNext": 3190,
+        "perkPointsTotal": 12
+      },
+      {
+        "rank": 14,
+        "title": "Private",
+        "cumulativeXp": 19266,
+        "xpToNext": 3526,
+        "perkPointsTotal": 13,
+        "unlocks": [
+          "airstrike_hangar",
+          "refinery_complex"
+        ]
+      },
+      {
+        "rank": 15,
+        "title": "Private",
+        "cumulativeXp": 22792,
+        "xpToNext": 3870,
+        "perkPointsTotal": 14
+      },
+      {
+        "rank": 16,
+        "title": "Private",
+        "cumulativeXp": 26662,
+        "xpToNext": 4222,
+        "perkPointsTotal": 15,
+        "unlocks": [
+          "reverse"
+        ]
+      },
+      {
+        "rank": 17,
+        "title": "Private",
+        "cumulativeXp": 30884,
+        "xpToNext": 4583,
+        "perkPointsTotal": 16
+      },
+      {
+        "rank": 18,
+        "title": "Private",
+        "cumulativeXp": 35467,
+        "xpToNext": 4950,
+        "perkPointsTotal": 17,
+        "unlocks": [
+          "naval_gunboat",
+          "hard"
+        ]
+      },
+      {
+        "rank": 19,
+        "title": "Private",
+        "cumulativeXp": 40417,
+        "xpToNext": 5325,
+        "perkPointsTotal": 18
+      },
+      {
+        "rank": 20,
+        "title": "Corporal",
+        "cumulativeXp": 45742,
+        "xpToNext": 5707,
+        "perkPointsTotal": 19,
+        "unlocks": [
+          "advanced_maps",
+          "urban_gridlock",
+          "railgun_emplacement"
+        ]
+      },
+      {
+        "rank": 21,
+        "title": "Corporal",
+        "cumulativeXp": 51449,
+        "xpToNext": 6095,
+        "perkPointsTotal": 20
+      },
+      {
+        "rank": 22,
+        "title": "Corporal",
+        "cumulativeXp": 57544,
+        "xpToNext": 6490,
+        "perkPointsTotal": 21,
+        "unlocks": [
+          "carrier_strike_group",
+          "hero_cole_rank_unlock"
+        ]
+      },
+      {
+        "rank": 23,
+        "title": "Corporal",
+        "cumulativeXp": 64034,
+        "xpToNext": 6892,
+        "perkPointsTotal": 22
+      },
+      {
+        "rank": 24,
+        "title": "Corporal",
+        "cumulativeXp": 70926,
+        "xpToNext": 7299,
+        "perkPointsTotal": 23
+      },
+      {
+        "rank": 25,
+        "title": "Corporal",
+        "cumulativeXp": 78225,
+        "xpToNext": 7713,
+        "perkPointsTotal": 24,
+        "unlocks": [
+          "daily_tactical_challenges",
+          "endless_blitz"
+        ]
+      },
+      {
+        "rank": 26,
+        "title": "Corporal",
+        "cumulativeXp": 85938,
+        "xpToNext": 8132,
+        "perkPointsTotal": 25
+      },
+      {
+        "rank": 27,
+        "title": "Corporal",
+        "cumulativeXp": 94070,
+        "xpToNext": 8557,
+        "perkPointsTotal": 26,
+        "unlocks": [
+          "hero_brooks_rank_unlock"
+        ]
+      },
+      {
+        "rank": 28,
+        "title": "Corporal",
+        "cumulativeXp": 102627,
+        "xpToNext": 8988,
+        "perkPointsTotal": 27
+      },
+      {
+        "rank": 29,
+        "title": "Corporal",
+        "cumulativeXp": 111615,
+        "xpToNext": 9424,
+        "perkPointsTotal": 28
+      },
+      {
+        "rank": 30,
+        "title": "Sergeant",
+        "cumulativeXp": 121039,
+        "xpToNext": 9865,
+        "perkPointsTotal": 29,
+        "unlocks": [
+          "expert_maps",
+          "forward_operating_base",
+          "deflation"
+        ]
+      },
+      {
+        "rank": 31,
+        "title": "Sergeant",
+        "cumulativeXp": 130904,
+        "xpToNext": 10312,
+        "perkPointsTotal": 30
+      },
+      {
+        "rank": 32,
+        "title": "Sergeant",
+        "cumulativeXp": 141216,
+        "xpToNext": 10763,
+        "perkPointsTotal": 31,
+        "unlocks": [
+          "frozen_missile_silo",
+          "hero_mercer_rank_unlock"
+        ]
+      },
+      {
+        "rank": 33,
+        "title": "Sergeant",
+        "cumulativeXp": 151979,
+        "xpToNext": 11220,
+        "perkPointsTotal": 32
+      },
+      {
+        "rank": 34,
+        "title": "Sergeant",
+        "cumulativeXp": 163199,
+        "xpToNext": 11681,
+        "perkPointsTotal": 33
+      },
+      {
+        "rank": 35,
+        "title": "Sergeant",
+        "cumulativeXp": 174880,
+        "xpToNext": 12148,
+        "perkPointsTotal": 34,
+        "unlocks": [
+          "stealth_armor_ops"
+        ]
+      },
+      {
+        "rank": 36,
+        "title": "Sergeant",
+        "cumulativeXp": 187028,
+        "xpToNext": 12619,
+        "perkPointsTotal": 35
+      },
+      {
+        "rank": 37,
+        "title": "Sergeant",
+        "cumulativeXp": 199647,
+        "xpToNext": 13094,
+        "perkPointsTotal": 36
+      },
+      {
+        "rank": 38,
+        "title": "Sergeant",
+        "cumulativeXp": 212741,
+        "xpToNext": 13574,
+        "perkPointsTotal": 37
+      },
+      {
+        "rank": 39,
+        "title": "Sergeant",
+        "cumulativeXp": 226315,
+        "xpToNext": 14058,
+        "perkPointsTotal": 38
+      },
+      {
+        "rank": 40,
+        "title": "Lieutenant",
+        "cumulativeXp": 240373,
+        "xpToNext": 14547,
+        "perkPointsTotal": 39,
+        "unlocks": [
+          "impoppable (also requires beating Hard on a map in that tier)"
+        ]
+      },
+      {
+        "rank": 41,
+        "title": "Lieutenant",
+        "cumulativeXp": 254920,
+        "xpToNext": 15040,
+        "perkPointsTotal": 40
+      },
+      {
+        "rank": 42,
+        "title": "Lieutenant",
+        "cumulativeXp": 269960,
+        "xpToNext": 15538,
+        "perkPointsTotal": 41
+      },
+      {
+        "rank": 43,
+        "title": "Lieutenant",
+        "cumulativeXp": 285498,
+        "xpToNext": 16039,
+        "perkPointsTotal": 42
+      },
+      {
+        "rank": 44,
+        "title": "Lieutenant",
+        "cumulativeXp": 301537,
+        "xpToNext": 16545,
+        "perkPointsTotal": 43
+      },
+      {
+        "rank": 45,
+        "title": "Lieutenant",
+        "cumulativeXp": 318082,
+        "xpToNext": 17054,
+        "perkPointsTotal": 44,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 1000
+        }
+      },
+      {
+        "rank": 46,
+        "title": "Lieutenant",
+        "cumulativeXp": 335136,
+        "xpToNext": 17568,
+        "perkPointsTotal": 45
+      },
+      {
+        "rank": 47,
+        "title": "Lieutenant",
+        "cumulativeXp": 352704,
+        "xpToNext": 18086,
+        "perkPointsTotal": 46
+      },
+      {
+        "rank": 48,
+        "title": "Lieutenant",
+        "cumulativeXp": 370790,
+        "xpToNext": 18607,
+        "perkPointsTotal": 47
+      },
+      {
+        "rank": 49,
+        "title": "Lieutenant",
+        "cumulativeXp": 389397,
+        "xpToNext": 19132,
+        "perkPointsTotal": 48
+      },
+      {
+        "rank": 50,
+        "title": "Captain",
+        "cumulativeXp": 408529,
+        "xpToNext": 19661,
+        "perkPointsTotal": 49,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 1500,
+          "goldStars": 10
+        }
+      },
+      {
+        "rank": 51,
+        "title": "Captain",
+        "cumulativeXp": 428190,
+        "xpToNext": 20194,
+        "perkPointsTotal": 50
+      },
+      {
+        "rank": 52,
+        "title": "Captain",
+        "cumulativeXp": 448384,
+        "xpToNext": 20730,
+        "perkPointsTotal": 51
+      },
+      {
+        "rank": 53,
+        "title": "Captain",
+        "cumulativeXp": 469114,
+        "xpToNext": 21270,
+        "perkPointsTotal": 52
+      },
+      {
+        "rank": 54,
+        "title": "Captain",
+        "cumulativeXp": 490384,
+        "xpToNext": 21814,
+        "perkPointsTotal": 53
+      },
+      {
+        "rank": 55,
+        "title": "Captain",
+        "cumulativeXp": 512198,
+        "xpToNext": 22361,
+        "perkPointsTotal": 54,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 1500
+        }
+      },
+      {
+        "rank": 56,
+        "title": "Captain",
+        "cumulativeXp": 534559,
+        "xpToNext": 22912,
+        "perkPointsTotal": 55
+      },
+      {
+        "rank": 57,
+        "title": "Captain",
+        "cumulativeXp": 557471,
+        "xpToNext": 23466,
+        "perkPointsTotal": 56
+      },
+      {
+        "rank": 58,
+        "title": "Captain",
+        "cumulativeXp": 580937,
+        "xpToNext": 24023,
+        "perkPointsTotal": 57
+      },
+      {
+        "rank": 59,
+        "title": "Captain",
+        "cumulativeXp": 604960,
+        "xpToNext": 24584,
+        "perkPointsTotal": 58
+      },
+      {
+        "rank": 60,
+        "title": "Major",
+        "cumulativeXp": 629544,
+        "xpToNext": 25148,
+        "perkPointsTotal": 59,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 2000,
+          "cosmetic": "rank banner"
+        }
+      },
+      {
+        "rank": 61,
+        "title": "Major",
+        "cumulativeXp": 654692,
+        "xpToNext": 25716,
+        "perkPointsTotal": 60
+      },
+      {
+        "rank": 62,
+        "title": "Major",
+        "cumulativeXp": 680408,
+        "xpToNext": 26286,
+        "perkPointsTotal": 61
+      },
+      {
+        "rank": 63,
+        "title": "Major",
+        "cumulativeXp": 706694,
+        "xpToNext": 26860,
+        "perkPointsTotal": 62
+      },
+      {
+        "rank": 64,
+        "title": "Major",
+        "cumulativeXp": 733554,
+        "xpToNext": 27437,
+        "perkPointsTotal": 63
+      },
+      {
+        "rank": 65,
+        "title": "Major",
+        "cumulativeXp": 760991,
+        "xpToNext": 28018,
+        "perkPointsTotal": 64,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 2000
+        }
+      },
+      {
+        "rank": 66,
+        "title": "Major",
+        "cumulativeXp": 789009,
+        "xpToNext": 28601,
+        "perkPointsTotal": 65
+      },
+      {
+        "rank": 67,
+        "title": "Major",
+        "cumulativeXp": 817610,
+        "xpToNext": 29188,
+        "perkPointsTotal": 66
+      },
+      {
+        "rank": 68,
+        "title": "Major",
+        "cumulativeXp": 846798,
+        "xpToNext": 29777,
+        "perkPointsTotal": 67
+      },
+      {
+        "rank": 69,
+        "title": "Major",
+        "cumulativeXp": 876575,
+        "xpToNext": 30370,
+        "perkPointsTotal": 68
+      },
+      {
+        "rank": 70,
+        "title": "Colonel",
+        "cumulativeXp": 906945,
+        "xpToNext": 30966,
+        "perkPointsTotal": 69,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 2500,
+          "goldStars": 15
+        }
+      },
+      {
+        "rank": 71,
+        "title": "Colonel",
+        "cumulativeXp": 937911,
+        "xpToNext": 31564,
+        "perkPointsTotal": 70
+      },
+      {
+        "rank": 72,
+        "title": "Colonel",
+        "cumulativeXp": 969475,
+        "xpToNext": 32166,
+        "perkPointsTotal": 71
+      },
+      {
+        "rank": 73,
+        "title": "Colonel",
+        "cumulativeXp": 1001641,
+        "xpToNext": 32771,
+        "perkPointsTotal": 72
+      },
+      {
+        "rank": 74,
+        "title": "Colonel",
+        "cumulativeXp": 1034412,
+        "xpToNext": 33378,
+        "perkPointsTotal": 73
+      },
+      {
+        "rank": 75,
+        "title": "Colonel",
+        "cumulativeXp": 1067790,
+        "xpToNext": 33989,
+        "perkPointsTotal": 74,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 2500
+        }
+      },
+      {
+        "rank": 76,
+        "title": "Colonel",
+        "cumulativeXp": 1101779,
+        "xpToNext": 34602,
+        "perkPointsTotal": 75
+      },
+      {
+        "rank": 77,
+        "title": "Colonel",
+        "cumulativeXp": 1136381,
+        "xpToNext": 35218,
+        "perkPointsTotal": 76
+      },
+      {
+        "rank": 78,
+        "title": "Colonel",
+        "cumulativeXp": 1171599,
+        "xpToNext": 35837,
+        "perkPointsTotal": 77
+      },
+      {
+        "rank": 79,
+        "title": "Colonel",
+        "cumulativeXp": 1207436,
+        "xpToNext": 36458,
+        "perkPointsTotal": 78
+      },
+      {
+        "rank": 80,
+        "title": "General",
+        "cumulativeXp": 1243894,
+        "xpToNext": 37083,
+        "perkPointsTotal": 79,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 3000,
+          "cosmetic": "avatar frame"
+        }
+      },
+      {
+        "rank": 81,
+        "title": "General",
+        "cumulativeXp": 1280977,
+        "xpToNext": 37710,
+        "perkPointsTotal": 80
+      },
+      {
+        "rank": 82,
+        "title": "General",
+        "cumulativeXp": 1318687,
+        "xpToNext": 38340,
+        "perkPointsTotal": 81
+      },
+      {
+        "rank": 83,
+        "title": "General",
+        "cumulativeXp": 1357027,
+        "xpToNext": 38972,
+        "perkPointsTotal": 82
+      },
+      {
+        "rank": 84,
+        "title": "General",
+        "cumulativeXp": 1395999,
+        "xpToNext": 39607,
+        "perkPointsTotal": 83
+      },
+      {
+        "rank": 85,
+        "title": "General",
+        "cumulativeXp": 1435606,
+        "xpToNext": 40245,
+        "perkPointsTotal": 84,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 3000
+        }
+      },
+      {
+        "rank": 86,
+        "title": "General",
+        "cumulativeXp": 1475851,
+        "xpToNext": 40886,
+        "perkPointsTotal": 85
+      },
+      {
+        "rank": 87,
+        "title": "General",
+        "cumulativeXp": 1516737,
+        "xpToNext": 41529,
+        "perkPointsTotal": 86
+      },
+      {
+        "rank": 88,
+        "title": "General",
+        "cumulativeXp": 1558266,
+        "xpToNext": 42175,
+        "perkPointsTotal": 87
+      },
+      {
+        "rank": 89,
+        "title": "General",
+        "cumulativeXp": 1600441,
+        "xpToNext": 42823,
+        "perkPointsTotal": 88
+      },
+      {
+        "rank": 90,
+        "title": "Field Marshal",
+        "cumulativeXp": 1643264,
+        "xpToNext": 43474,
+        "perkPointsTotal": 89,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 4000,
+          "goldStars": 25
+        }
+      },
+      {
+        "rank": 91,
+        "title": "Field Marshal",
+        "cumulativeXp": 1686738,
+        "xpToNext": 44127,
+        "perkPointsTotal": 90
+      },
+      {
+        "rank": 92,
+        "title": "Field Marshal",
+        "cumulativeXp": 1730865,
+        "xpToNext": 44783,
+        "perkPointsTotal": 91
+      },
+      {
+        "rank": 93,
+        "title": "Field Marshal",
+        "cumulativeXp": 1775648,
+        "xpToNext": 45441,
+        "perkPointsTotal": 92
+      },
+      {
+        "rank": 94,
+        "title": "Field Marshal",
+        "cumulativeXp": 1821089,
+        "xpToNext": 46102,
+        "perkPointsTotal": 93
+      },
+      {
+        "rank": 95,
+        "title": "Field Marshal",
+        "cumulativeXp": 1867191,
+        "xpToNext": 46766,
+        "perkPointsTotal": 94,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 4000
+        }
+      },
+      {
+        "rank": 96,
+        "title": "Field Marshal",
+        "cumulativeXp": 1913957,
+        "xpToNext": 47431,
+        "perkPointsTotal": 95
+      },
+      {
+        "rank": 97,
+        "title": "Field Marshal",
+        "cumulativeXp": 1961388,
+        "xpToNext": 48100,
+        "perkPointsTotal": 96
+      },
+      {
+        "rank": 98,
+        "title": "Field Marshal",
+        "cumulativeXp": 2009488,
+        "xpToNext": 48770,
+        "perkPointsTotal": 97
+      },
+      {
+        "rank": 99,
+        "title": "Field Marshal",
+        "cumulativeXp": 2058258,
+        "xpToNext": 49443,
+        "perkPointsTotal": 98
+      },
+      {
+        "rank": 100,
+        "title": "Field Marshal",
+        "cumulativeXp": 2107701,
+        "xpToNext": null,
+        "perkPointsTotal": 99,
+        "unlocks": [
+          "rank_milestone_reward"
+        ],
+        "milestoneReward": {
+          "warCredits": 10000,
+          "goldStars": 50,
+          "cosmetic": "Field Marshal banner"
+        }
+      }
+    ],
+    "explicitMilestones": "Rows for ranks 1-50 are listed in 'ranks' with cumulative XP, XP to next, title, Perk Points and unlocks."
+  },
+  "towerXp": {
+    "rule": "Tower XP = Match Cash spent on that tower (placement + upgrades), BTD5 style",
+    "mvp": "Tower XP gating off in MVP vertical slice",
+    "scalingRule": "Thresholds follow Pillar 5 (3,000 / 7,000 / 14,000 / 25,000). Towers whose average full crosspath investment exceeds $25,000 (Railgun Emplacement, Airstrike Hangar, Naval Gunboat) scale thresholds by investment / 25,000 so unlock pace in matches stays comparable.",
+    "tiersGated": "Only Tier 3 and Tier 4 are gated; Tier 1-2 always available on both paths.",
+    "towers": [
+      {
+        "towerId": "rifle_squad",
+        "name": "Rifle Squad",
+        "baseCost": 200,
+        "avgFullCrosspathInvestment": 10122,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "sniper_nest",
+        "name": "Sniper Nest",
+        "baseCost": 400,
+        "avgFullCrosspathInvestment": 16938,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "bazooka_team",
+        "name": "Bazooka Team",
+        "baseCost": 525,
+        "avgFullCrosspathInvestment": 16285,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "flak_cannon",
+        "name": "Flak Cannon",
+        "baseCost": 680,
+        "avgFullCrosspathInvestment": 19480,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "flamethrower_bunker",
+        "name": "Flamethrower Bunker",
+        "baseCost": 600,
+        "avgFullCrosspathInvestment": 17338,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "mortar_battery",
+        "name": "Mortar Battery",
+        "baseCost": 650,
+        "avgFullCrosspathInvestment": 16640,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "radar_command_post",
+        "name": "Radar & Command Post",
+        "baseCost": 750,
+        "avgFullCrosspathInvestment": 18038,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "supply_depot",
+        "name": "Supply Depot",
+        "baseCost": 950,
+        "avgFullCrosspathInvestment": 20422,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "combat_engineer",
+        "name": "Combat Engineer",
+        "baseCost": 550,
+        "avgFullCrosspathInvestment": 15330,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "attack_helicopter",
+        "name": "Attack Helicopter",
+        "baseCost": 900,
+        "avgFullCrosspathInvestment": 20665,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "airstrike_hangar",
+        "name": "Airstrike Hangar",
+        "baseCost": 1150,
+        "avgFullCrosspathInvestment": 28858,
+        "thresholdScale": 1.15,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3450,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 8050,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 16100,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 28750,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "naval_gunboat",
+        "name": "Naval Gunboat",
+        "baseCost": 800,
+        "avgFullCrosspathInvestment": 26995,
+        "thresholdScale": 1.08,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3250,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7550,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 15100,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 27000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "cryo_emp_tower",
+        "name": "Cryo / EMP Tower",
+        "baseCost": 720,
+        "avgFullCrosspathInvestment": 17722,
+        "thresholdScale": 1.0,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 3000,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 7000,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 14000,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 25000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      },
+      {
+        "towerId": "railgun_emplacement",
+        "name": "Railgun Emplacement",
+        "baseCost": 4800,
+        "avgFullCrosspathInvestment": 71975,
+        "thresholdScale": 2.88,
+        "levels": [
+          {
+            "level": 1,
+            "xp": 0,
+            "unlocks": "Tier 1-2 on Path A and Path B"
+          },
+          {
+            "level": 2,
+            "xp": 8650,
+            "unlocks": "Tier 3 on the first path (the path the player buys Tier 3 on first)"
+          },
+          {
+            "level": 3,
+            "xp": 20150,
+            "unlocks": "Tier 3 on the other path"
+          },
+          {
+            "level": 4,
+            "xp": 40300,
+            "unlocks": "Tier 4 on the first path"
+          },
+          {
+            "level": 5,
+            "xp": 72000,
+            "unlocks": "Tier 4 on the second path"
+          }
+        ]
+      }
+    ]
+  },
+  "commandPerks": {
+    "rules": {
+      "tierUnlock": "A tier unlocks after buying 2 perks in the previous tier of the same branch",
+      "tierCosts": {
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "totalPointsAvailable": 99,
+      "respec": "Free once per week, then War Credits",
+      "modeGuardrail": "Economy perks adding cash/lives disabled where the mode disables that mechanic (Deflation income, Black Ops lives)"
+    },
+    "branchCount": 4,
+    "nodeCount": 32,
+    "pointsToBuyAll": 62,
+    "respecTuned": {
+      "freeRespecs": "1 per week (resets Monday local midnight)",
+      "paidRespecWarCredits": 500
+    },
+    "perkPointCadence": "+1 Perk Point per Command Rank gained; 99 total by Rank 100; first spendable at Rank 5 when the tree unlocks (4 points banked).",
+    "powerCreepBudgetPct": {
+      "min": 5,
+      "max": 12,
+      "note": "Maxing one branch yields ~7-9% effective power in that branch's niche; buying the whole tree spreads 60 points and stays <= 12% overall. Black Ops and leaderboard fairness preserved because perks are small, deterministic and identical for all players at equal rank investment."
+    },
+    "branches": [
+      {
+        "id": "infantry_firepower",
+        "name": "Infantry / Firepower",
+        "nodeCount": 8,
+        "pointsToMaxBranch": 15,
+        "estimatedPowerGainWhenMaxedPct": 9,
+        "perks": [
+          {
+            "id": "ext_drills",
+            "tier": 1,
+            "name": "Extended Drills",
+            "effect": "Rifle Squads +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "marksman_school",
+            "tier": 1,
+            "name": "Marksman School",
+            "effect": "Sniper Nests +1 pierce",
+            "cost": 1
+          },
+          {
+            "id": "grenade_pouches",
+            "tier": 1,
+            "name": "Grenade Pouches",
+            "effect": "Rifle Squad grenades +10% radius",
+            "cost": 1
+          },
+          {
+            "id": "big_magazines",
+            "tier": 2,
+            "name": "Big Magazines",
+            "effect": "Rifle Squad Tier 1-2 upgrades -10% cost",
+            "cost": 2
+          },
+          {
+            "id": "spotter_training",
+            "tier": 2,
+            "name": "Spotter Training",
+            "effect": "Sniper Nests gain Stealth detection one tier earlier",
+            "cost": 2
+          },
+          {
+            "id": "fast_hands",
+            "tier": 2,
+            "name": "Fast Hands",
+            "effect": "Bazooka Team reload -5%",
+            "cost": 2
+          },
+          {
+            "id": "frontline_veterans",
+            "tier": 3,
+            "name": "Frontline Veterans",
+            "effect": "Infantry towers +1 damage vs non-armored",
+            "cost": 3
+          },
+          {
+            "id": "rapid_deploy_doctrine",
+            "tier": 3,
+            "name": "Rapid Deployment Doctrine",
+            "effect": "Rifle Squad Rapid Deployment cooldown -15%",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "heavy_tech",
+        "name": "Heavy / Tech",
+        "nodeCount": 8,
+        "pointsToMaxBranch": 15,
+        "estimatedPowerGainWhenMaxedPct": 8,
+        "perks": [
+          {
+            "id": "shaped_charges",
+            "tier": 1,
+            "name": "Shaped Charges",
+            "effect": "Bazooka / Mortar explosions +8% radius",
+            "cost": 1
+          },
+          {
+            "id": "hardened_sentries",
+            "tier": 1,
+            "name": "Hardened Sentries",
+            "effect": "Combat Engineer sentries +15% HP/duration",
+            "cost": 1
+          },
+          {
+            "id": "cold_start",
+            "tier": 1,
+            "name": "Cold Start",
+            "effect": "Cryo / EMP slow +5%",
+            "cost": 1
+          },
+          {
+            "id": "extra_mines",
+            "tier": 2,
+            "name": "Extra Mines",
+            "effect": "Combat Engineer +1 mine per cycle",
+            "cost": 2
+          },
+          {
+            "id": "shield_research",
+            "tier": 2,
+            "name": "Shield Research",
+            "effect": "EMP damage to Energy Shields +15%",
+            "cost": 2
+          },
+          {
+            "id": "bigger_shells",
+            "tier": 2,
+            "name": "Bigger Shells",
+            "effect": "Mortar Battery +1 damage to armored",
+            "cost": 2
+          },
+          {
+            "id": "capacitor_tuning",
+            "tier": 3,
+            "name": "Capacitor Tuning",
+            "effect": "Railgun Emplacement charge time -8%",
+            "cost": 3
+          },
+          {
+            "id": "demolition_permit",
+            "tier": 3,
+            "name": "Demolition Permit",
+            "effect": "Removable obstacles -15% cost",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "air_naval",
+        "name": "Air / Naval",
+        "nodeCount": 8,
+        "pointsToMaxBranch": 15,
+        "estimatedPowerGainWhenMaxedPct": 8,
+        "perks": [
+          {
+            "id": "quick_rearm",
+            "tier": 1,
+            "name": "Quick Rearm",
+            "effect": "Airstrike Hangar rearm -5%",
+            "cost": 1
+          },
+          {
+            "id": "rotor_tuning",
+            "tier": 1,
+            "name": "Rotor Tuning",
+            "effect": "Attack Helicopter +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "deck_crews",
+            "tier": 1,
+            "name": "Deck Crews",
+            "effect": "Naval Gunboat +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "radar_horizon",
+            "tier": 2,
+            "name": "Radar Horizon",
+            "effect": "Flak Cannon +8% range",
+            "cost": 2
+          },
+          {
+            "id": "flak_proximity",
+            "tier": 2,
+            "name": "Flak Proximity",
+            "effect": "Flak splash +10%",
+            "cost": 2
+          },
+          {
+            "id": "harbor_fees",
+            "tier": 2,
+            "name": "Harbor Fees",
+            "effect": "Naval Gunboat Path B income +5%",
+            "cost": 2
+          },
+          {
+            "id": "veteran_pilots",
+            "tier": 3,
+            "name": "Veteran Pilots",
+            "effect": "Heli and Airstrike +1 damage vs air",
+            "cost": 3
+          },
+          {
+            "id": "airspace_control",
+            "tier": 3,
+            "name": "Airspace Control",
+            "effect": "Flak Airspace Lockdown cooldown -15%",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "logistics_economy",
+        "name": "Logistics / Economy",
+        "nodeCount": 8,
+        "pointsToMaxBranch": 17,
+        "estimatedPowerGainWhenMaxedPct": 7,
+        "perks": [
+          {
+            "id": "starting_supplies",
+            "tier": 1,
+            "name": "Starting Supplies",
+            "effect": "+$50 starting Match Cash",
+            "cost": 1
+          },
+          {
+            "id": "better_salvage",
+            "tier": 1,
+            "name": "Better Salvage",
+            "effect": "Sell refund +3%",
+            "cost": 1
+          },
+          {
+            "id": "depot_contracts",
+            "tier": 2,
+            "name": "Depot Contracts",
+            "effect": "Supply Depot income +5%",
+            "cost": 2
+          },
+          {
+            "id": "cheap_foundations",
+            "tier": 2,
+            "name": "Cheap Foundations",
+            "effect": "First tower of each type -5%",
+            "cost": 2
+          },
+          {
+            "id": "crate_spotter",
+            "tier": 2,
+            "name": "Crate Spotter",
+            "effect": "Supply Drop crates claimable +3 s",
+            "cost": 2
+          },
+          {
+            "id": "interest_rates",
+            "tier": 3,
+            "name": "Interest Rates",
+            "effect": "Supply Depot interest cap +10%",
+            "cost": 3
+          },
+          {
+            "id": "bonus_round_pay",
+            "tier": 3,
+            "name": "Bonus Round Pay",
+            "effect": "End-of-round cash +3%",
+            "cost": 3
+          },
+          {
+            "id": "reinforced_base",
+            "tier": 3,
+            "name": "Reinforced Base",
+            "effect": "+10 starting lives (no effect in Black Ops)",
+            "cost": 3
+          }
+        ]
+      }
+    ]
+  },
+  "matchRewards": {
+    "formula": "warCredits = round(basePerWave[difficulty] * wavesCleared * outcomeMultiplier) + winBonus[difficulty] (wins only) + firstClearBonus + medalBonus",
+    "basePerWave": {
+      "easy": 1.5,
+      "medium": 2.0,
+      "hard": 2.5,
+      "black_ops": 3.0
+    },
+    "outcomeMultiplier": {
+      "win": 1.0,
+      "loss": 0.5
+    },
+    "winBonus": {
+      "easy": 40,
+      "medium": 60,
+      "hard": 90,
+      "black_ops": 150
+    },
+    "firstClearBonus": {
+      "easy": 150,
+      "medium": 250,
+      "hard": 400,
+      "black_ops": 600
+    },
+    "medalBonusFirstTime": {
+      "bronze": 100,
+      "silver": 200,
+      "gold": 350,
+      "black_ops_star": 600,
+      "mode_ribbon": 200,
+      "ace_insignia": 1000
+    },
+    "dailyTacticalChallenge": {
+      "complete": 250,
+      "note": "Once per day; consumables disabled"
+    },
+    "fieldManualDiscovery": 25,
+    "freeplay": "Freeplay waves pay 25% of basePerWave.",
+    "examples": {
+      "easy_win_W50": 115,
+      "easy_loss_half": 19,
+      "medium_win_W65": 190,
+      "medium_loss_half": 32,
+      "hard_win_W85": 302,
+      "hard_loss_half": 52,
+      "black_ops_win_W100": 450,
+      "black_ops_loss_half": 75
+    }
+  },
+  "shop": {
+    "consumableSlotsPerMatch": 3,
+    "consumablesDisabledIn": [
+      "daily_tactical_challenges",
+      "leaderboard_runs"
+    ],
+    "consumables": [
+      {
+        "id": "anti_tank_minefield",
+        "name": "Anti-Tank Minefield",
+        "currency": "war_credits",
+        "warCredits": 150,
+        "designPrice": 150,
+        "usesPerMatch": 3,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 10,
+        "effect": "Place 6 anti-tank mines on the track; heavy Explosive damage to vehicles (reduced vs ERA)",
+        "powerSummary": "6 mines x ~90 Explosive damage to vehicles",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "leaderboard_runs"
+        ],
+        "mediumWinsToBuy": 0.79
+      },
+      {
+        "id": "emergency_supply_crate",
+        "name": "Emergency Supply Crate",
+        "currency": "war_credits",
+        "warCredits": 200,
+        "designPrice": 200,
+        "usesPerMatch": 2,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 0,
+        "effect": "Instantly +$600 Match Cash",
+        "powerSummary": "+$600 Match Cash",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "deflation",
+          "leaderboard_runs"
+        ],
+        "mediumWinsToBuy": 1.05
+      },
+      {
+        "id": "precision_airstrike_flare",
+        "name": "Precision Airstrike Flare",
+        "currency": "war_credits",
+        "warCredits": 250,
+        "designPrice": 250,
+        "usesPerMatch": 2,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 20,
+        "effect": "Marks a spot; after 1.5 s a precision bomb hits a large radius; heavy damage to armor and bosses",
+        "powerSummary": "Large-radius bomb, ~700 damage, strong vs armor/bosses",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "leaderboard_runs"
+        ],
+        "mediumWinsToBuy": 1.32
+      },
+      {
+        "id": "base_repair_kit",
+        "name": "Base Repair Kit",
+        "currency": "war_credits",
+        "warCredits": 200,
+        "designPrice": 200,
+        "usesPerMatch": 1,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 0,
+        "effect": "Restores 25 lives",
+        "powerSummary": "+25 lives",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "impoppable",
+          "leaderboard_runs"
+        ],
+        "blackOpsNote": "No effect in Black Ops (no life gain); greyed out in Shop/Briefing for Black Ops.",
+        "designDisabledInModes": [
+          "impoppable"
+        ],
+        "mediumWinsToBuy": 1.05
+      },
+      {
+        "id": "overclock_stim",
+        "name": "Overclock Stim",
+        "currency": "war_credits",
+        "warCredits": 250,
+        "designPrice": 250,
+        "usesPerMatch": 2,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 30,
+        "effect": "All towers +50% attack speed for 10 s",
+        "powerSummary": "+50% attack speed all towers 10 s",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "leaderboard_runs"
+        ],
+        "mediumWinsToBuy": 1.32
+      },
+      {
+        "id": "sapper_agent",
+        "name": "Sapper (Special Agent)",
+        "currency": "war_credits",
+        "warCredits": 350,
+        "designPrice": 350,
+        "usesPerMatch": 1,
+        "stockCap": 20,
+        "loadoutSlots": 1,
+        "cooldownSec": 0,
+        "effect": "Deploys a Sapper for 3 waves that plants armor-piercing charges on passing vehicles and disables one vehicle every 12 s",
+        "powerSummary": "3-wave armor-piercing charge planter + disable every 12 s",
+        "disabledInModes": [
+          "daily_tactical_challenges",
+          "leaderboard_runs"
+        ],
+        "mediumWinsToBuy": 1.84
+      }
+    ],
+    "heroUnlocks": [
+      {
+        "id": "unlock_maj_elena_valkyrie_rostova",
+        "name": "Unlock Maj. Elena \"Kestrel\" Rostova",
+        "category": "hero_unlock",
+        "currency": "war_credits",
+        "price": 2500,
+        "heroId": "maj_elena_valkyrie_rostova",
+        "alternateUnlock": {
+          "commandRank": 12
+        }
+      },
+      {
+        "id": "unlock_capt_marcus_voltaic_cole",
+        "name": "Unlock Capt. Marcus \"Voltaic\" Cole",
+        "category": "hero_unlock",
+        "currency": "war_credits",
+        "price": 4000,
+        "heroId": "capt_marcus_voltaic_cole",
+        "alternateUnlock": {
+          "commandRank": 22
+        }
+      },
+      {
+        "id": "unlock_col_ghost_mercer",
+        "name": "Unlock Col. \"Ghost\" Mercer",
+        "category": "hero_unlock",
+        "currency": "war_credits",
+        "price": 6000,
+        "heroId": "col_ghost_mercer",
+        "alternateUnlock": {
+          "commandRank": 32
+        }
+      },
+      {
+        "id": "unlock_gen_quartermaster_brooks",
+        "name": "Unlock Gen. \"Quartermaster\" Brooks",
+        "category": "hero_unlock",
+        "currency": "war_credits",
+        "price": 5000,
+        "heroId": "gen_quartermaster_brooks",
+        "alternateUnlock": {
+          "commandRank": 27
+        }
+      }
+    ],
+    "cosmetics": [
+      {
+        "id": "skin_sgt_vance_ironclad_common",
+        "name": "Desert Storm (Sgt. Vance \"Ironclad\")",
+        "category": "hero_skin",
+        "currency": "war_credits",
+        "price": 1500,
+        "heroId": "sgt_vance_ironclad",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_sgt_vance_ironclad_premium",
+        "name": "Sgt. Vance \"Ironclad\" Premium Skin",
+        "category": "hero_skin",
+        "currency": "gold_stars",
+        "price": 300,
+        "heroId": "sgt_vance_ironclad",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_common",
+        "name": "Night Sortie (Maj. Elena \"Kestrel\" Rostova)",
+        "category": "hero_skin",
+        "currency": "war_credits",
+        "price": 1500,
+        "heroId": "maj_elena_valkyrie_rostova",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_premium",
+        "name": "Maj. Elena \"Kestrel\" Rostova Premium Skin",
+        "category": "hero_skin",
+        "currency": "gold_stars",
+        "price": 300,
+        "heroId": "maj_elena_valkyrie_rostova",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_common",
+        "name": "Hazard Yellow (Capt. Marcus \"Voltaic\" Cole)",
+        "category": "hero_skin",
+        "currency": "war_credits",
+        "price": 1500,
+        "heroId": "capt_marcus_voltaic_cole",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_premium",
+        "name": "Capt. Marcus \"Voltaic\" Cole Premium Skin",
+        "category": "hero_skin",
+        "currency": "gold_stars",
+        "price": 300,
+        "heroId": "capt_marcus_voltaic_cole",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_col_ghost_mercer_common",
+        "name": "Urban Shadow (Col. \"Ghost\" Mercer)",
+        "category": "hero_skin",
+        "currency": "war_credits",
+        "price": 1500,
+        "heroId": "col_ghost_mercer",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_col_ghost_mercer_premium",
+        "name": "Col. \"Ghost\" Mercer Premium Skin",
+        "category": "hero_skin",
+        "currency": "gold_stars",
+        "price": 300,
+        "heroId": "col_ghost_mercer",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_common",
+        "name": "Field Khaki (Gen. \"Quartermaster\" Brooks)",
+        "category": "hero_skin",
+        "currency": "war_credits",
+        "price": 1500,
+        "heroId": "gen_quartermaster_brooks",
+        "cosmetic": true
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_premium",
+        "name": "Gen. \"Quartermaster\" Brooks Premium Skin",
+        "category": "hero_skin",
+        "currency": "gold_stars",
+        "price": 300,
+        "heroId": "gen_quartermaster_brooks",
+        "cosmetic": true
+      },
+      {
+        "id": "tower_skin_winter_watch",
+        "name": "Rifle Squad: Winter Watch",
+        "category": "tower_skin",
+        "currency": "war_credits",
+        "price": 2000,
+        "altPrice": {
+          "currency": "gold_stars",
+          "price": 150
+        },
+        "towerId": "rifle_squad",
+        "cosmetic": true
+      },
+      {
+        "id": "tower_skin_chrome_lance",
+        "name": "Railgun Emplacement: Chrome Lance",
+        "category": "tower_skin",
+        "currency": "war_credits",
+        "price": 2000,
+        "altPrice": {
+          "currency": "gold_stars",
+          "price": 150
+        },
+        "towerId": "railgun_emplacement",
+        "cosmetic": true
+      },
+      {
+        "id": "trail_brass",
+        "name": "Brass Tracer Trail",
+        "category": "projectile_trail",
+        "currency": "war_credits",
+        "price": 800,
+        "altPrice": {
+          "currency": "gold_stars",
+          "price": 80
+        },
+        "cosmetic": true
+      },
+      {
+        "id": "trail_cobalt",
+        "name": "Cobalt Tracer Trail",
+        "category": "projectile_trail",
+        "currency": "war_credits",
+        "price": 800,
+        "altPrice": {
+          "currency": "gold_stars",
+          "price": 80
+        },
+        "cosmetic": true
+      },
+      {
+        "id": "explosion_style_shockwave",
+        "name": "Shockwave Explosion Style",
+        "category": "explosion_style",
+        "currency": "war_credits",
+        "price": 1200,
+        "cosmetic": true
+      },
+      {
+        "id": "profile_banner_allied",
+        "name": "Allied Banner",
+        "category": "profile_cosmetic",
+        "currency": "war_credits",
+        "price": 600,
+        "cosmetic": true
+      },
+      {
+        "id": "base_flag_iron",
+        "name": "Iron Front Base Flag",
+        "category": "profile_cosmetic",
+        "currency": "gold_stars",
+        "price": 120,
+        "cosmetic": true
+      }
+    ],
+    "consumableAverageWarCreditValue": 233
+  },
+  "storekit2": {
+    "framework": "StoreKit 2",
+    "bundlePrefix": "com.ironfronttd",
+    "products": [
+      {
+        "product_id": "com.ironfronttd.goldstars.tier1",
+        "name": "100 Gold Stars",
+        "type": "consumable",
+        "priceUSD": 0.99,
+        "shopItemId": "gold_stars_100",
+        "oneTime": false,
+        "contents": [
+          "100 Gold Stars"
+        ],
+        "goldStars": 100,
+        "cosmeticValueGoldStars": 0,
+        "totalValueGoldStars": 100,
+        "valuePerUSD": 101.01,
+        "gameplayAdvantage": false,
+        "note": "",
+        "bonusVsBasePct": -0.0
+      },
+      {
+        "product_id": "com.ironfronttd.starter.recruit",
+        "name": "Recruit Starter Pack",
+        "type": "non_consumable",
+        "priceUSD": 4.99,
+        "shopItemId": "recruit_starter_pack",
+        "oneTime": true,
+        "contents": [
+          "3 tower skins",
+          "1 tracer trail",
+          "1 profile banner",
+          "200 Gold Stars"
+        ],
+        "goldStars": 200,
+        "cosmeticValueGoldStars": 590,
+        "totalValueGoldStars": 790,
+        "valuePerUSD": 158.32,
+        "gameplayAdvantage": false,
+        "note": "One-time; best value in the catalog. Cosmetic only.",
+        "bonusVsBasePct": 56.7
+      },
+      {
+        "product_id": "com.ironfronttd.goldstars.tier2",
+        "name": "550 Gold Stars",
+        "type": "consumable",
+        "priceUSD": 4.99,
+        "shopItemId": "gold_stars_550",
+        "oneTime": false,
+        "contents": [
+          "550 Gold Stars"
+        ],
+        "goldStars": 550,
+        "cosmeticValueGoldStars": 0,
+        "totalValueGoldStars": 550,
+        "valuePerUSD": 110.22,
+        "gameplayAdvantage": false,
+        "note": "",
+        "bonusVsBasePct": 9.1
+      },
+      {
+        "product_id": "com.ironfronttd.goldstars.tier3",
+        "name": "1,200 Gold Stars",
+        "type": "consumable",
+        "priceUSD": 9.99,
+        "shopItemId": "gold_stars_1200",
+        "oneTime": false,
+        "contents": [
+          "1,200 Gold Stars"
+        ],
+        "goldStars": 1200,
+        "cosmeticValueGoldStars": 0,
+        "totalValueGoldStars": 1200,
+        "valuePerUSD": 120.12,
+        "gameplayAdvantage": false,
+        "note": "",
+        "bonusVsBasePct": 18.9
+      },
+      {
+        "product_id": "com.ironfronttd.supporter",
+        "name": "Supporter Pack",
+        "type": "non_consumable",
+        "priceUSD": 9.99,
+        "shopItemId": "supporter_pack",
+        "oneTime": true,
+        "contents": [
+          "Supporter banner",
+          "Supporter avatar frame",
+          "Gold Trim base flag",
+          "500 Gold Stars"
+        ],
+        "goldStars": 500,
+        "cosmeticValueGoldStars": 340,
+        "totalValueGoldStars": 840,
+        "valuePerUSD": 84.08,
+        "gameplayAdvantage": false,
+        "note": "Cosmetic thank-you; one-time.",
+        "bonusVsBasePct": -16.8
+      },
+      {
+        "product_id": "com.ironfronttd.goldstars.tier4",
+        "name": "2,500 Gold Stars",
+        "type": "consumable",
+        "priceUSD": 19.99,
+        "shopItemId": "gold_stars_2500",
+        "oneTime": false,
+        "contents": [
+          "2,500 Gold Stars"
+        ],
+        "goldStars": 2500,
+        "cosmeticValueGoldStars": 0,
+        "totalValueGoldStars": 2500,
+        "valuePerUSD": 125.06,
+        "gameplayAdvantage": false,
+        "note": "",
+        "bonusVsBasePct": 23.8
+      },
+      {
+        "product_id": "com.ironfronttd.goldstars.tier5",
+        "name": "6,500 Gold Stars",
+        "type": "consumable",
+        "priceUSD": 49.99,
+        "shopItemId": null,
+        "oneTime": false,
+        "contents": [
+          "6,500 Gold Stars"
+        ],
+        "goldStars": 6500,
+        "cosmeticValueGoldStars": 0,
+        "totalValueGoldStars": 6500,
+        "valuePerUSD": 130.03,
+        "gameplayAdvantage": false,
+        "note": "Added top tier to reach the $49.99 price point; not in Pillar 5 shop list - flag for TD Game Designer.",
+        "bonusVsBasePct": 28.7
+      }
+    ],
+    "excluded": {
+      "doubleCash": "Not offered: any paid match-income boost is pay-to-win and conflicts with Pillar 5 guardrail 1.",
+      "removeAds": "Not offered: no forced ads.",
+      "vipPass": "Not offered at launch.",
+      "seasonPass": "Post-launch optional; cosmetic track only, free track for everyone."
+    },
+    "restorePurchases": "Required; non-consumables (Starter, Supporter) restored via Transaction.currentEntitlements.",
+    "goldStarPriceReference": {
+      "premium_hero_skin": 300,
+      "tower_skin": 150,
+      "tracer_trail": 80,
+      "base_flag_iron": 120
+    }
+  },
+  "dailyRewards": {
+    "type": "7-day rolling login streak",
+    "resetRule": "Advances only on days claimed; missing a day resets to Day 1 unless a Streak Shield is consumed",
+    "loops": true,
+    "streakShield": {
+      "maxOwned": 1,
+      "source": "Complete all 3 Weekly Operations"
+    },
+    "sevenDayTrack": [
+      {
+        "day": 1,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "day": 2,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 200,
+        "goldStars": 0
+      },
+      {
+        "day": 3,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "day": 4,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "day": 5,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 400,
+        "goldStars": 0
+      },
+      {
+        "day": 6,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ],
+        "milestoneChest": false,
+        "warCreditEquivalent": 566,
+        "goldStars": 0
+      },
+      {
+        "day": 7,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          }
+        ],
+        "milestoneChest": true,
+        "warCreditEquivalent": 1150,
+        "goldStars": 10
+      }
+    ],
+    "cycleWarCreditsEquivalent": 2966,
+    "thirtyDayProjection": [
+      {
+        "streakDay": 1,
+        "trackDay": 1,
+        "cycle": 1,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 2,
+        "trackDay": 2,
+        "cycle": 1,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 200,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 3,
+        "trackDay": 3,
+        "cycle": 1,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 4,
+        "trackDay": 4,
+        "cycle": 1,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 5,
+        "trackDay": 5,
+        "cycle": 1,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ],
+        "warCreditEquivalent": 400,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 6,
+        "trackDay": 6,
+        "cycle": 1,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ],
+        "warCreditEquivalent": 566,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 7,
+        "trackDay": 7,
+        "cycle": 1,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          }
+        ],
+        "warCreditEquivalent": 1150,
+        "goldStars": 10,
+        "milestone": "Day-7 chest (cycle 1)"
+      },
+      {
+        "streakDay": 8,
+        "trackDay": 1,
+        "cycle": 2,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 9,
+        "trackDay": 2,
+        "cycle": 2,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 200,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 10,
+        "trackDay": 3,
+        "cycle": 2,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 11,
+        "trackDay": 4,
+        "cycle": 2,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 12,
+        "trackDay": 5,
+        "cycle": 2,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ],
+        "warCreditEquivalent": 400,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 13,
+        "trackDay": 6,
+        "cycle": 2,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ],
+        "warCreditEquivalent": 566,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 14,
+        "trackDay": 7,
+        "cycle": 2,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          }
+        ],
+        "warCreditEquivalent": 1150,
+        "goldStars": 10,
+        "milestone": "Day-14 chest (cycle 2)"
+      },
+      {
+        "streakDay": 15,
+        "trackDay": 1,
+        "cycle": 3,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 16,
+        "trackDay": 2,
+        "cycle": 3,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 200,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 17,
+        "trackDay": 3,
+        "cycle": 3,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 18,
+        "trackDay": 4,
+        "cycle": 3,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 19,
+        "trackDay": 5,
+        "cycle": 3,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ],
+        "warCreditEquivalent": 400,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 20,
+        "trackDay": 6,
+        "cycle": 3,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ],
+        "warCreditEquivalent": 566,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 21,
+        "trackDay": 7,
+        "cycle": 3,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          }
+        ],
+        "warCreditEquivalent": 1150,
+        "goldStars": 10,
+        "milestone": "Day-21 chest (cycle 3)"
+      },
+      {
+        "streakDay": 22,
+        "trackDay": 1,
+        "cycle": 4,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 23,
+        "trackDay": 2,
+        "cycle": 4,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 200,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 24,
+        "trackDay": 3,
+        "cycle": 4,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 25,
+        "trackDay": 4,
+        "cycle": 4,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 250,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 26,
+        "trackDay": 5,
+        "cycle": 4,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ],
+        "warCreditEquivalent": 400,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 27,
+        "trackDay": 6,
+        "cycle": 4,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ],
+        "warCreditEquivalent": 566,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 28,
+        "trackDay": 7,
+        "cycle": 4,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          },
+          {
+            "cosmetic": "cycle bonus cosmetic"
+          }
+        ],
+        "warCreditEquivalent": 1150,
+        "goldStars": 10,
+        "milestone": "Day-28 chest (cycle 4)"
+      },
+      {
+        "streakDay": 29,
+        "trackDay": 1,
+        "cycle": 5,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ],
+        "warCreditEquivalent": 150,
+        "goldStars": 0
+      },
+      {
+        "streakDay": 30,
+        "trackDay": 2,
+        "cycle": 5,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ],
+        "warCreditEquivalent": 200,
+        "goldStars": 0,
+        "streakMilestoneNote": "30-day login streak completes achievement ach_login_streak (Loyal Soldier: 1,500 WC + banner)."
+      }
+    ],
+    "thirtyDayTotals": {
+      "warCreditEquivalent": 12214,
+      "goldStars": 40,
+      "note": "Streak days 1-30 = 4 full cycles (days 1-28) + track days 1-2; cycle-4 chest (streak day 28) adds a cosmetic."
+    },
+    "milestoneJackpots": {
+      "day7": [
+        {
+          "warCredits": 800
+        },
+        {
+          "item": "sapper_agent",
+          "count": 1
+        },
+        {
+          "goldStars": 10
+        }
+      ],
+      "day14": [
+        {
+          "warCredits": 800
+        },
+        {
+          "item": "sapper_agent",
+          "count": 1
+        },
+        {
+          "goldStars": 10
+        }
+      ],
+      "day28": [
+        {
+          "warCredits": 800
+        },
+        {
+          "item": "sapper_agent",
+          "count": 1
+        },
+        {
+          "goldStars": 10
+        },
+        {
+          "cosmetic": "cycle bonus cosmetic"
+        }
+      ],
+      "day30": "Track Day 2 (1x Emergency Supply Crate) + ach_login_streak if the streak is unbroken"
+    },
+    "day30DesignNote": "Pillar 5 defines a looping 7-day track, not a separate 30-day calendar; the 30-day view is the projection of that loop."
+  },
+  "tasks": {
+    "daily": {
+      "count": 3,
+      "freeRerolls": 1,
+      "reset": "local midnight",
+      "slots": [
+        {
+          "slot": 1,
+          "difficulty": "easy",
+          "warCredits": 150,
+          "commandXp": 100
+        },
+        {
+          "slot": 2,
+          "difficulty": "medium",
+          "warCredits": 200,
+          "commandXp": 150
+        },
+        {
+          "slot": 3,
+          "difficulty": "hard",
+          "warCredits": 300,
+          "commandXp": 200
+        }
+      ],
+      "allCompleteBonus": {
+        "warCredits": 200
+      },
+      "designRanges": {
+        "count": 3,
+        "freeRerolls": 1,
+        "reset": "local midnight",
+        "rewardEach": {
+          "warCredits": [
+            150,
+            300
+          ],
+          "commandXp": [
+            100,
+            200
+          ]
+        },
+        "allCompleteBonus": {
+          "warCredits": 200
+        }
+      }
+    },
+    "weekly": {
+      "count": 3,
+      "reset": "Monday local midnight",
+      "slots": [
+        {
+          "slot": 1,
+          "warCredits": 800,
+          "commandXp": 750
+        },
+        {
+          "slot": 2,
+          "warCredits": 1100,
+          "commandXp": 750
+        },
+        {
+          "slot": 3,
+          "warCredits": 1500,
+          "commandXp": 750
+        }
+      ],
+      "allCompleteBonus": {
+        "streakShield": 1,
+        "goldStars": 25
+      },
+      "designRanges": {
+        "count": 3,
+        "reset": "Monday local midnight",
+        "rewardEach": {
+          "warCredits": [
+            800,
+            1500
+          ],
+          "commandXp": 750
+        },
+        "allCompleteBonus": {
+          "streakShield": 1,
+          "goldStars": 25
+        }
+      }
+    },
+    "templates": [
+      {
+        "id": "destroy_enemy",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Destroy {n} {enemy}",
+        "example": "Destroy 15 Armored APCs",
+        "params": {
+          "enemy": "armored_apc",
+          "n": 15
+        }
+      },
+      {
+        "id": "destroy_class",
+        "scope": [
+          "daily",
+          "weekly"
+        ],
+        "pattern": "Destroy {n} {class} units",
+        "example": "Destroy 40 air units",
+        "params": {
+          "class": "air",
+          "n": 40
+        }
+      },
+      {
+        "id": "destroy_with_tower",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Destroy {n} enemies with {tower}",
+        "example": "Destroy 300 enemies with Mortar Battery",
+        "params": {
+          "tower": "mortar_battery",
+          "n": 300
+        }
+      },
+      {
+        "id": "trigger_abilities",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Trigger {n} Active Abilities",
+        "example": "Trigger 20 Active Abilities",
+        "params": {
+          "n": 20
+        }
+      },
+      {
+        "id": "win_map_restricted",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win on {map} using no {damageType}",
+        "example": "Win on River Crossing using no Explosives",
+        "params": {
+          "map": "river_crossing",
+          "damageType": "explosive"
+        }
+      },
+      {
+        "id": "win_difficulty",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win {n} {difficulty} matches",
+        "example": "Win 2 Hard matches",
+        "params": {
+          "difficulty": "hard",
+          "n": 2
+        }
+      },
+      {
+        "id": "defeat_boss",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Defeat {boss} {n} times",
+        "example": "Defeat the M1-Titan Heavy Dropship 3 times",
+        "params": {
+          "boss": "m1_titan_heavy_dropship",
+          "n": 3
+        }
+      },
+      {
+        "id": "hero_level",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Reach Hero Level {n} with any hero",
+        "example": "Reach Hero Level 15 with any hero",
+        "params": {
+          "n": 15
+        }
+      },
+      {
+        "id": "daily_challenge",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Complete today's Daily Tactical Challenge",
+        "example": "Complete today's Daily Tactical Challenge"
+      },
+      {
+        "id": "depot_income",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Earn ${n} from Supply Depots",
+        "example": "Earn $10,000 from Supply Depots",
+        "params": {
+          "n": 10000
+        }
+      },
+      {
+        "id": "distinct_maps",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win on {n} different maps",
+        "example": "Win on 4 different maps",
+        "params": {
+          "n": 4
+        }
+      }
+    ],
+    "filterRule": "Templates only reference towers, maps and modes the player has unlocked"
+  },
+  "achievements": {
+    "count": 31,
+    "totalWarCreditsAllAchievements": 51000,
+    "list": [
+      {
+        "id": "ach_boot_camp",
+        "category": "campaign",
+        "name": "First Deployment",
+        "requirement": "Win any match",
+        "reward": {
+          "warCredits": 100
+        },
+        "estimatedHours": 0.3
+      },
+      {
+        "id": "ach_easy_all",
+        "category": "campaign",
+        "name": "Recruit's Tour",
+        "requirement": "Beat Easy on all 10 maps",
+        "reward": {
+          "warCredits": 1000,
+          "cosmetic": "banner"
+        },
+        "estimatedHours": 6
+      },
+      {
+        "id": "ach_medium_all",
+        "category": "campaign",
+        "name": "Seasoned Commander",
+        "requirement": "Beat Medium on all 10 maps",
+        "reward": {
+          "warCredits": 2000
+        },
+        "estimatedHours": 12
+      },
+      {
+        "id": "ach_hard_all",
+        "category": "campaign",
+        "name": "Hardened",
+        "requirement": "Beat Hard on all 10 maps",
+        "reward": {
+          "warCredits": 3000,
+          "goldStars": 25
+        },
+        "estimatedHours": 25
+      },
+      {
+        "id": "ach_black_ops_all",
+        "category": "campaign",
+        "name": "Ghost Protocol",
+        "requirement": "Beat Black Ops on all 10 maps",
+        "reward": {
+          "warCredits": 5000,
+          "cosmetic": "Black Ops frame"
+        },
+        "estimatedHours": 60
+      },
+      {
+        "id": "ach_mode_master",
+        "category": "campaign",
+        "name": "Mode Master",
+        "requirement": "Beat every special mode on any 5 maps",
+        "reward": {
+          "warCredits": 2500
+        },
+        "estimatedHours": 30
+      },
+      {
+        "id": "ach_destroy_total",
+        "category": "combat_mastery",
+        "name": "Body Count",
+        "requirement": "Destroy enemies",
+        "tiers": [
+          {
+            "tier": "I",
+            "target": 10000,
+            "reward": {
+              "warCredits": 200
+            },
+            "estimatedHours": 3
+          },
+          {
+            "tier": "II",
+            "target": 100000,
+            "reward": {
+              "warCredits": 800
+            },
+            "estimatedHours": 25
+          },
+          {
+            "tier": "III",
+            "target": 1000000,
+            "reward": {
+              "warCredits": 2500
+            },
+            "estimatedHours": 220
+          }
+        ]
+      },
+      {
+        "id": "ach_abilities",
+        "category": "combat_mastery",
+        "name": "Call It In",
+        "requirement": "Trigger active abilities",
+        "tiers": [
+          {
+            "tier": "I",
+            "target": 100,
+            "reward": {
+              "warCredits": 200
+            },
+            "estimatedHours": 4
+          },
+          {
+            "tier": "II",
+            "target": 1000,
+            "reward": {
+              "warCredits": 1000
+            },
+            "estimatedHours": 35
+          }
+        ]
+      },
+      {
+        "id": "ach_stealth_hunter",
+        "category": "combat_mastery",
+        "name": "Uncloaked",
+        "requirement": "Destroy 2,500 Stealth units",
+        "reward": {
+          "warCredits": 500
+        },
+        "estimatedHours": 10
+      },
+      {
+        "id": "ach_armor_breaker",
+        "category": "combat_mastery",
+        "name": "Can Opener",
+        "requirement": "Destroy 1,500 Heavy Armor units",
+        "reward": {
+          "warCredits": 500
+        },
+        "estimatedHours": 12
+      },
+      {
+        "id": "ach_sky_clear",
+        "category": "combat_mastery",
+        "name": "Clear Skies",
+        "requirement": "Destroy 5,000 air units",
+        "reward": {
+          "warCredits": 500
+        },
+        "estimatedHours": 12
+      },
+      {
+        "id": "ach_bailout",
+        "category": "combat_mastery",
+        "name": "No Survivors",
+        "requirement": "Destroy 1,000 bail-out children within 3 s of parent destruction",
+        "reward": {
+          "warCredits": 800
+        },
+        "estimatedHours": 15
+      },
+      {
+        "id": "ach_tower_mvp",
+        "category": "combat_mastery",
+        "name": "MVP Towers",
+        "requirement": "Earn 50 Post-Match MVP awards with a single tower type",
+        "reward": {
+          "cosmetic": "tower skin"
+        },
+        "estimatedHours": 25
+      },
+      {
+        "id": "ach_titan",
+        "category": "boss_hunter",
+        "name": "Titan Slayer",
+        "requirement": "Defeat the M1-Titan Heavy Dropship",
+        "reward": {
+          "warCredits": 300
+        },
+        "estimatedHours": 2
+      },
+      {
+        "id": "ach_valkyrie_boss",
+        "category": "boss_hunter",
+        "name": "Fortress Breaker",
+        "requirement": "Defeat the Valkyrie Gunship Fortress",
+        "reward": {
+          "warCredits": 600
+        },
+        "estimatedHours": 6
+      },
+      {
+        "id": "ach_phantom",
+        "category": "boss_hunter",
+        "name": "Phantom Hunter",
+        "requirement": "Defeat the Phantom Stealth Bomber",
+        "reward": {
+          "warCredits": 800
+        },
+        "estimatedHours": 15
+      },
+      {
+        "id": "ach_leviathan",
+        "category": "boss_hunter",
+        "name": "Landship Wrecker",
+        "requirement": "Defeat the Leviathan Mobile Command Landship",
+        "reward": {
+          "warCredits": 1200
+        },
+        "estimatedHours": 20
+      },
+      {
+        "id": "ach_boss_rush",
+        "category": "boss_hunter",
+        "name": "Boss Rush",
+        "requirement": "Defeat 100 bosses (any)",
+        "reward": {
+          "warCredits": 2000,
+          "goldStars": 25
+        },
+        "estimatedHours": 45
+      },
+      {
+        "id": "ach_no_leak_hard",
+        "category": "tactical_challenges",
+        "name": "Immaculate",
+        "requirement": "Win Hard with zero lives lost",
+        "reward": {
+          "warCredits": 1000
+        },
+        "estimatedHours": 20
+      },
+      {
+        "id": "ach_deflation",
+        "category": "tactical_challenges",
+        "name": "Penny Pincher",
+        "requirement": "Win Fixed Budget (Deflation) on any map",
+        "reward": {
+          "warCredits": 600
+        },
+        "estimatedHours": 12
+      },
+      {
+        "id": "ach_reverse",
+        "category": "tactical_challenges",
+        "name": "About Face",
+        "requirement": "Win Reverse on 3 maps",
+        "reward": {
+          "warCredits": 600
+        },
+        "estimatedHours": 8
+      },
+      {
+        "id": "ach_daily_streak",
+        "category": "tactical_challenges",
+        "name": "Daily Regular",
+        "requirement": "Complete Daily Tactical Challenges",
+        "tiers": [
+          {
+            "tier": "I",
+            "target": 7,
+            "reward": {
+              "warCredits": 500
+            },
+            "estimatedHours": 4
+          },
+          {
+            "tier": "II",
+            "target": 30,
+            "reward": {
+              "warCredits": 2000
+            },
+            "estimatedHours": 15
+          }
+        ]
+      },
+      {
+        "id": "ach_minimalist",
+        "category": "tactical_challenges",
+        "name": "Skeleton Crew",
+        "requirement": "Win Medium using only 5 towers",
+        "reward": {
+          "warCredits": 800
+        },
+        "estimatedHours": 6
+      },
+      {
+        "id": "ach_hero_only_support",
+        "category": "tactical_challenges",
+        "name": "Chain of Command",
+        "requirement": "Win Hard with each of the 5 heroes at least once",
+        "reward": {
+          "warCredits": 1500,
+          "cosmetic": "hero banner"
+        },
+        "estimatedHours": 25
+      },
+      {
+        "id": "ach_rank_25",
+        "category": "progression",
+        "name": "Rising Star",
+        "requirement": "Reach Command Rank 25",
+        "reward": {
+          "warCredits": 500
+        },
+        "estimatedHours": 20
+      },
+      {
+        "id": "ach_rank_50",
+        "category": "progression",
+        "name": "Captain's Bars",
+        "requirement": "Reach Command Rank 50",
+        "reward": {
+          "warCredits": 1500
+        },
+        "estimatedHours": 90
+      },
+      {
+        "id": "ach_rank_100",
+        "category": "progression",
+        "name": "Field Marshal",
+        "requirement": "Reach Command Rank 100",
+        "reward": {
+          "warCredits": 5000,
+          "cosmetic": "Field Marshal frame"
+        },
+        "estimatedHours": 480
+      },
+      {
+        "id": "ach_all_heroes",
+        "category": "progression",
+        "name": "Full Staff",
+        "requirement": "Unlock all 5 heroes",
+        "reward": {
+          "warCredits": 1000
+        },
+        "estimatedHours": 22
+      },
+      {
+        "id": "ach_tower_xp_max",
+        "category": "progression",
+        "name": "Fully Equipped",
+        "requirement": "Unlock all Tier 4 upgrades on all 14 towers",
+        "reward": {
+          "warCredits": 3000,
+          "goldStars": 25
+        },
+        "estimatedHours": 120
+      },
+      {
+        "id": "ach_ace",
+        "category": "progression",
+        "name": "Ace of the Front",
+        "requirement": "Earn Ace Insignia on maps",
+        "tiers": [
+          {
+            "tier": "I",
+            "target": 1,
+            "reward": {
+              "warCredits": 1000
+            },
+            "estimatedHours": 30
+          },
+          {
+            "tier": "II",
+            "target": 10,
+            "reward": {
+              "warCredits": 5000
+            },
+            "estimatedHours": 250
+          }
+        ]
+      },
+      {
+        "id": "ach_login_streak",
+        "category": "progression",
+        "name": "Loyal Soldier",
+        "requirement": "Reach a 30-day login streak",
+        "reward": {
+          "warCredits": 1500,
+          "cosmetic": "banner"
+        },
+        "estimatedHours": 15
+      }
+    ]
+  },
+  "faucetSinkSimulation": {
+    "simulationConstants": {
+      "firstClearSchedule": {
+        "1": 400,
+        "2": 250,
+        "3": 450,
+        "5": 250,
+        "7": 450,
+        "10": 750,
+        "14": 400
+      },
+      "achievementSchedule": {
+        "1": 100,
+        "3": 300,
+        "6": 200,
+        "9": 500,
+        "12": 600,
+        "16": 800,
+        "20": 500,
+        "24": 1000,
+        "30": 1500,
+        "45": 1000,
+        "60": 2000,
+        "90": 3000
+      }
+    },
+    "heroUnlockOrderAssumption": "Simulation buys heroes cheapest-first: Rostova 2,500 -> Cole 4,000 -> Brooks 5,000 -> Ghost 6,000 (total 17,500 WC).",
+    "totalHeroWarCredits": 17500,
+    "casualAverageDailyWarCreditsSteadyState": 1845,
+    "profiles": {
+      "Casual F2P": {
+        "profile": {
+          "assumptions": [
+            "Logs in daily and claims the Daily Reward",
+            "Completes 2 of 3 Daily Tasks (easy + medium slots)",
+            "Completes 2 of 3 Weekly Operations (slots 1-2)",
+            "Plays ~2.5 matches/day: ~2 Medium/Easy runs averaging 150 WC per match incl. losses",
+            "Spends ~20% of earned War Credits on consumables/cosmetics (discretionary sink)",
+            "Completes the Daily Tactical Challenge from Day 8 (unlocks at Rank 25 ~ day 20 for slower players; modeled from day 8 for engaged casual) at 50% completion"
+          ],
+          "matchesPerDay": 2.5,
+          "avgMatchWarCredits": 150,
+          "dailyTasksCompleted": [
+            1,
+            2
+          ],
+          "weeklyOpsCompleted": [
+            1,
+            2
+          ],
+          "discretionarySpendRate": 0.2,
+          "dailyChallengeFromDay": 8,
+          "dailyChallengeCompletionRate": 0.5
+        },
+        "heroUnlockDays": {
+          "maj_elena_valkyrie_rostova": 3,
+          "capt_marcus_voltaic_cole": 6,
+          "gen_quartermaster_brooks": 9,
+          "col_ghost_mercer": 13
+        },
+        "snapshots": {
+          "day1": {
+            "cumulativeEarned": 1646,
+            "balance": 1317,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0
+          },
+          "day7": {
+            "cumulativeEarned": 12541,
+            "balance": 3533,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500
+          },
+          "day30": {
+            "cumulativeEarned": 54981,
+            "balance": 26485,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          },
+          "day90": {
+            "cumulativeEarned": 155934,
+            "balance": 107247,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          }
+        },
+        "dailySeries30": [
+          {
+            "day": 1,
+            "income": 1646.4,
+            "cumulativeEarned": 1646,
+            "balance": 1317,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 400,
+              "achievements": 100
+            }
+          },
+          {
+            "day": 2,
+            "income": 1476.4,
+            "cumulativeEarned": 3123,
+            "balance": 2498,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 3,
+            "income": 1996.4,
+            "cumulativeEarned": 5119,
+            "balance": 1595,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 450,
+              "achievements": 300
+            }
+          },
+          {
+            "day": 4,
+            "income": 1316.4,
+            "cumulativeEarned": 6436,
+            "balance": 2648,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 5,
+            "income": 1676.4,
+            "cumulativeEarned": 8112,
+            "balance": 3990,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 6,
+            "income": 1802.4,
+            "cumulativeEarned": 9914,
+            "balance": 1432,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 200
+            }
+          },
+          {
+            "day": 7,
+            "income": 2626.4,
+            "cumulativeEarned": 12541,
+            "balance": 3533,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 450,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 8,
+            "income": 1341.4,
+            "cumulativeEarned": 13882,
+            "balance": 4606,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 9,
+            "income": 1861.4,
+            "cumulativeEarned": 15744,
+            "balance": 1095,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 10,
+            "income": 2151.4,
+            "cumulativeEarned": 17895,
+            "balance": 2816,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 750,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 11,
+            "income": 1441.4,
+            "cumulativeEarned": 19336,
+            "balance": 3969,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 12,
+            "income": 2161.4,
+            "cumulativeEarned": 21498,
+            "balance": 5698,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 600,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 13,
+            "income": 1757.4,
+            "cumulativeEarned": 23255,
+            "balance": 1104,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 14,
+            "income": 2701.4,
+            "cumulativeEarned": 25957,
+            "balance": 3265,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 400,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 15,
+            "income": 1341.4,
+            "cumulativeEarned": 27298,
+            "balance": 4338,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 16,
+            "income": 2161.4,
+            "cumulativeEarned": 29459,
+            "balance": 6068,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 800,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 17,
+            "income": 1441.4,
+            "cumulativeEarned": 30901,
+            "balance": 7221,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 18,
+            "income": 1441.4,
+            "cumulativeEarned": 32342,
+            "balance": 8374,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 19,
+            "income": 1591.4,
+            "cumulativeEarned": 33934,
+            "balance": 9647,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 20,
+            "income": 2227.4,
+            "cumulativeEarned": 36161,
+            "balance": 11429,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 21,
+            "income": 2341.4,
+            "cumulativeEarned": 38502,
+            "balance": 13302,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 22,
+            "income": 1341.4,
+            "cumulativeEarned": 39844,
+            "balance": 14375,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 23,
+            "income": 1391.4,
+            "cumulativeEarned": 41235,
+            "balance": 15488,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 24,
+            "income": 2411.4,
+            "cumulativeEarned": 43647,
+            "balance": 17417,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 1000,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 25,
+            "income": 1441.4,
+            "cumulativeEarned": 45088,
+            "balance": 18570,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 26,
+            "income": 1591.4,
+            "cumulativeEarned": 46679,
+            "balance": 19844,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 27,
+            "income": 1757.4,
+            "cumulativeEarned": 48437,
+            "balance": 21249,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 28,
+            "income": 2341.4,
+            "cumulativeEarned": 50778,
+            "balance": 23123,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 29,
+            "income": 1341.4,
+            "cumulativeEarned": 52120,
+            "balance": 24196,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 125.0
+            }
+          },
+          {
+            "day": 30,
+            "income": 2861.4,
+            "cumulativeEarned": 54981,
+            "balance": 26485,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 375.0,
+              "dailyTasks": 350,
+              "weeklyOps": 271.4,
+              "firstClearsAndMedals": 40,
+              "achievements": 1500,
+              "dailyChallenge": 125.0
+            }
+          }
+        ]
+      },
+      "Engaged F2P": {
+        "profile": {
+          "assumptions": [
+            "Logs in daily and claims the Daily Reward",
+            "Completes 2 of 3 Daily Tasks (easy + medium slots)",
+            "Completes 2 of 3 Weekly Operations (slots 1-2)",
+            "Plays ~2.5 matches/day: ~2 Medium/Easy runs averaging 150 WC per match incl. losses",
+            "Spends ~20% of earned War Credits on consumables/cosmetics (discretionary sink)",
+            "Completes the Daily Tactical Challenge from Day 8 (unlocks at Rank 25 ~ day 20 for slower players; modeled from day 8 for engaged casual) at 50% completion"
+          ],
+          "matchesPerDay": 4.0,
+          "avgMatchWarCredits": 180,
+          "dailyTasksCompleted": [
+            1,
+            2,
+            3
+          ],
+          "weeklyOpsCompleted": [
+            1,
+            2,
+            3
+          ],
+          "discretionarySpendRate": 0.2,
+          "dailyChallengeFromDay": 8,
+          "dailyChallengeCompletionRate": 0.8
+        },
+        "heroUnlockDays": {
+          "maj_elena_valkyrie_rostova": 2,
+          "capt_marcus_voltaic_cole": 3,
+          "gen_quartermaster_brooks": 6,
+          "col_ghost_mercer": 8
+        },
+        "snapshots": {
+          "day1": {
+            "cumulativeEarned": 2706,
+            "balance": 2165,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0
+          },
+          "day7": {
+            "cumulativeEarned": 19956,
+            "balance": 4465,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500
+          },
+          "day30": {
+            "cumulativeEarned": 88485,
+            "balance": 53288,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          },
+          "day90": {
+            "cumulativeEarned": 257496,
+            "balance": 188497,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          }
+        },
+        "dailySeries30": [
+          {
+            "day": 1,
+            "income": 2705.7,
+            "cumulativeEarned": 2706,
+            "balance": 2165,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 400,
+              "achievements": 100
+            }
+          },
+          {
+            "day": 2,
+            "income": 2535.7,
+            "cumulativeEarned": 5241,
+            "balance": 1693,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 3,
+            "income": 3055.7,
+            "cumulativeEarned": 8297,
+            "balance": 138,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 450,
+              "achievements": 300
+            }
+          },
+          {
+            "day": 4,
+            "income": 2375.7,
+            "cumulativeEarned": 10673,
+            "balance": 2038,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 5,
+            "income": 2735.7,
+            "cumulativeEarned": 13408,
+            "balance": 4227,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 6,
+            "income": 2861.7,
+            "cumulativeEarned": 16270,
+            "balance": 1516,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 200
+            }
+          },
+          {
+            "day": 7,
+            "income": 3685.7,
+            "cumulativeEarned": 19956,
+            "balance": 4465,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 450,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 8,
+            "income": 2475.7,
+            "cumulativeEarned": 22432,
+            "balance": 445,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 9,
+            "income": 2995.7,
+            "cumulativeEarned": 25427,
+            "balance": 2842,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 10,
+            "income": 3285.7,
+            "cumulativeEarned": 28713,
+            "balance": 5470,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 750,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 11,
+            "income": 2575.7,
+            "cumulativeEarned": 31289,
+            "balance": 7531,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 12,
+            "income": 3295.7,
+            "cumulativeEarned": 34584,
+            "balance": 10168,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 600,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 13,
+            "income": 2891.7,
+            "cumulativeEarned": 37476,
+            "balance": 12481,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 14,
+            "income": 3835.7,
+            "cumulativeEarned": 41312,
+            "balance": 15549,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 400,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 15,
+            "income": 2475.7,
+            "cumulativeEarned": 43787,
+            "balance": 17530,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 16,
+            "income": 3295.7,
+            "cumulativeEarned": 47083,
+            "balance": 20167,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 800,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 17,
+            "income": 2575.7,
+            "cumulativeEarned": 49659,
+            "balance": 22227,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 18,
+            "income": 2575.7,
+            "cumulativeEarned": 52235,
+            "balance": 24288,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 19,
+            "income": 2725.7,
+            "cumulativeEarned": 54960,
+            "balance": 26468,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 20,
+            "income": 3361.7,
+            "cumulativeEarned": 58322,
+            "balance": 29158,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 21,
+            "income": 3475.7,
+            "cumulativeEarned": 61798,
+            "balance": 31938,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 22,
+            "income": 2475.7,
+            "cumulativeEarned": 64273,
+            "balance": 33919,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 23,
+            "income": 2525.7,
+            "cumulativeEarned": 66799,
+            "balance": 35939,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 24,
+            "income": 3545.7,
+            "cumulativeEarned": 70345,
+            "balance": 38776,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 1000,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 25,
+            "income": 2575.7,
+            "cumulativeEarned": 72920,
+            "balance": 40836,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 26,
+            "income": 2725.7,
+            "cumulativeEarned": 75646,
+            "balance": 43017,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 27,
+            "income": 2891.7,
+            "cumulativeEarned": 78538,
+            "balance": 45330,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 28,
+            "income": 3475.7,
+            "cumulativeEarned": 82014,
+            "balance": 48111,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 29,
+            "income": 2475.7,
+            "cumulativeEarned": 84489,
+            "balance": 50091,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 200.0
+            }
+          },
+          {
+            "day": 30,
+            "income": 3995.7,
+            "cumulativeEarned": 88485,
+            "balance": 53288,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 720.0,
+              "dailyTasks": 850,
+              "weeklyOps": 485.7,
+              "firstClearsAndMedals": 40,
+              "achievements": 1500,
+              "dailyChallenge": 200.0
+            }
+          }
+        ]
+      },
+      "Light F2P": {
+        "profile": {
+          "assumptions": [
+            "Logs in daily and claims the Daily Reward",
+            "Completes 2 of 3 Daily Tasks (easy + medium slots)",
+            "Completes 2 of 3 Weekly Operations (slots 1-2)",
+            "Plays ~2.5 matches/day: ~2 Medium/Easy runs averaging 150 WC per match incl. losses",
+            "Spends ~20% of earned War Credits on consumables/cosmetics (discretionary sink)",
+            "Completes the Daily Tactical Challenge from Day 8 (unlocks at Rank 25 ~ day 20 for slower players; modeled from day 8 for engaged casual) at 50% completion"
+          ],
+          "matchesPerDay": 1.5,
+          "avgMatchWarCredits": 130,
+          "dailyTasksCompleted": [
+            1
+          ],
+          "weeklyOpsCompleted": [
+            1
+          ],
+          "discretionarySpendRate": 0.15,
+          "dailyChallengeFromDay": 8,
+          "dailyChallengeCompletionRate": 0.25
+        },
+        "heroUnlockDays": {
+          "maj_elena_valkyrie_rostova": 3,
+          "capt_marcus_voltaic_cole": 7,
+          "gen_quartermaster_brooks": 12,
+          "col_ghost_mercer": 17
+        },
+        "snapshots": {
+          "day1": {
+            "cumulativeEarned": 1109,
+            "balance": 943,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0
+          },
+          "day7": {
+            "cumulativeEarned": 8781,
+            "balance": 964,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500
+          },
+          "day30": {
+            "cumulativeEarned": 37430,
+            "balance": 14316,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          },
+          "day90": {
+            "cumulativeEarned": 102408,
+            "balance": 69546,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500
+          }
+        },
+        "dailySeries30": [
+          {
+            "day": 1,
+            "income": 1109.3,
+            "cumulativeEarned": 1109,
+            "balance": 943,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 400,
+              "achievements": 100
+            }
+          },
+          {
+            "day": 2,
+            "income": 939.3,
+            "cumulativeEarned": 2049,
+            "balance": 1741,
+            "heroesOwned": 1,
+            "heroSpendCumulative": 0,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 3,
+            "income": 1459.3,
+            "cumulativeEarned": 3508,
+            "balance": 482,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 450,
+              "achievements": 300
+            }
+          },
+          {
+            "day": 4,
+            "income": 779.3,
+            "cumulativeEarned": 4287,
+            "balance": 1144,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 5,
+            "income": 1139.3,
+            "cumulativeEarned": 5426,
+            "balance": 2113,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 250,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 6,
+            "income": 1265.3,
+            "cumulativeEarned": 6692,
+            "balance": 3188,
+            "heroesOwned": 2,
+            "heroSpendCumulative": 2500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 200
+            }
+          },
+          {
+            "day": 7,
+            "income": 2089.3,
+            "cumulativeEarned": 8781,
+            "balance": 964,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 450,
+              "achievements": 30
+            }
+          },
+          {
+            "day": 8,
+            "income": 741.8,
+            "cumulativeEarned": 9523,
+            "balance": 1594,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 9,
+            "income": 1261.8,
+            "cumulativeEarned": 10785,
+            "balance": 2667,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 10,
+            "income": 1551.8,
+            "cumulativeEarned": 12336,
+            "balance": 3986,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 750,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 11,
+            "income": 841.8,
+            "cumulativeEarned": 13178,
+            "balance": 4702,
+            "heroesOwned": 3,
+            "heroSpendCumulative": 6500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 12,
+            "income": 1561.8,
+            "cumulativeEarned": 14740,
+            "balance": 1029,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 600,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 13,
+            "income": 1157.8,
+            "cumulativeEarned": 15898,
+            "balance": 2013,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 14,
+            "income": 2101.8,
+            "cumulativeEarned": 18000,
+            "balance": 3800,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 400,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 15,
+            "income": 741.8,
+            "cumulativeEarned": 18741,
+            "balance": 4430,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 16,
+            "income": 1561.8,
+            "cumulativeEarned": 20303,
+            "balance": 5758,
+            "heroesOwned": 4,
+            "heroSpendCumulative": 11500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 800,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 17,
+            "income": 841.8,
+            "cumulativeEarned": 21145,
+            "balance": 473,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 18,
+            "income": 841.8,
+            "cumulativeEarned": 21987,
+            "balance": 1189,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 19,
+            "income": 991.8,
+            "cumulativeEarned": 22979,
+            "balance": 2032,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 20,
+            "income": 1627.8,
+            "cumulativeEarned": 24606,
+            "balance": 3416,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 500,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 21,
+            "income": 1741.8,
+            "cumulativeEarned": 26348,
+            "balance": 4896,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 22,
+            "income": 741.8,
+            "cumulativeEarned": 27090,
+            "balance": 5527,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 23,
+            "income": 791.8,
+            "cumulativeEarned": 27882,
+            "balance": 6200,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 24,
+            "income": 1811.8,
+            "cumulativeEarned": 29694,
+            "balance": 7740,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 1000,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 25,
+            "income": 841.8,
+            "cumulativeEarned": 30535,
+            "balance": 8455,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 250,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 26,
+            "income": 991.8,
+            "cumulativeEarned": 31527,
+            "balance": 9298,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 400,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 27,
+            "income": 1157.8,
+            "cumulativeEarned": 32685,
+            "balance": 10282,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 566,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 28,
+            "income": 1741.8,
+            "cumulativeEarned": 34427,
+            "balance": 11763,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 1150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 29,
+            "income": 741.8,
+            "cumulativeEarned": 35169,
+            "balance": 12393,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 150,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 30,
+              "dailyChallenge": 62.5
+            }
+          },
+          {
+            "day": 30,
+            "income": 2261.8,
+            "cumulativeEarned": 37430,
+            "balance": 14316,
+            "heroesOwned": 5,
+            "heroSpendCumulative": 17500,
+            "sources": {
+              "dailyReward": 200,
+              "matches": 195.0,
+              "dailyTasks": 150,
+              "weeklyOps": 114.3,
+              "firstClearsAndMedals": 40,
+              "achievements": 1500,
+              "dailyChallenge": 62.5
+            }
+          }
+        ]
+      }
+    },
+    "targets": {
+      "firstPaidHeroByDay": 4,
+      "allHeroesWithinDays": [
+        21,
+        28
+      ]
+    },
+    "sinks": {
+      "heroUnlocks": 17500,
+      "consumables": "150-350 WC each",
+      "heroCommonSkin": 1500,
+      "towerSkin": 2000,
+      "tracerTrail": 800,
+      "explosionStyle": 1200,
+      "profileBanner": 600,
+      "paidRespec": 500
+    }
+  }
+}

@@ -1,0 +1,642 @@
+{
+  "game": "Iron Front TD",
+  "pillar": 3,
+  "version": "0.1",
+  "maps": [
+    {
+      "id": "boot_camp_proving_grounds",
+      "name": "Boot Camp Proving Grounds",
+      "difficulty": "beginner",
+      "laneCount": 1,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": false,
+      "removableObstacles": {
+        "count": 2,
+        "tiers": [
+          "light",
+          "light"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "single_winding",
+      "entries": 1,
+      "exits": 1,
+      "pads": 0,
+      "dynamicFeatures": [],
+      "airMovement": "main_road",
+      "theme": "Sunny training range with obstacle courses and sandbag walls",
+      "signatureChallenge": "Tutorial-friendly S-curve that teaches placement, targeting and the first elevation bonus.",
+      "summary": "Sunny training range with obstacle courses and sandbag walls. Tutorial-friendly S-curve that teaches placement, targeting and the first elevation bonus."
+    },
+    {
+      "id": "coastal_airbase",
+      "name": "Coastal Airbase",
+      "difficulty": "beginner",
+      "laneCount": 1,
+      "hasWater": true,
+      "hasHighGround": false,
+      "hasAirCorridor": false,
+      "removableObstacles": {
+        "count": 3,
+        "tiers": [
+          "light",
+          "light",
+          "light"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "single_coastal_loop",
+      "entries": 1,
+      "exits": 1,
+      "pads": 1,
+      "dynamicFeatures": [],
+      "airMovement": "main_road",
+      "theme": "Seaside airstrip with hangars, palms and landing craft",
+      "signatureChallenge": "Introduces Naval Gunboats on water and the first airfield pad for Heli/Airstrike Hangar.",
+      "summary": "Seaside airstrip with hangars, palms and landing craft. Introduces Naval Gunboats on water and the first airfield pad for Heli/Airstrike Hangar."
+    },
+    {
+      "id": "desert_highway",
+      "name": "Desert Highway",
+      "difficulty": "beginner",
+      "laneCount": 1,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": false,
+      "removableObstacles": {
+        "count": 3,
+        "tiers": [
+          "light",
+          "light",
+          "medium"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "long_straight_with_bends",
+      "entries": 1,
+      "exits": 1,
+      "pads": 0,
+      "dynamicFeatures": [],
+      "airMovement": "main_road",
+      "enemySpeedModifier": 1.1,
+      "theme": "Arid supply route with dunes, rock outcrops and burned-out convoys",
+      "signatureChallenge": "Fast enemies (+10% speed) on long straights reward pierce, splash and dune-mounted Snipers.",
+      "summary": "Arid supply route with dunes, rock outcrops and burned-out convoys. Fast enemies (+10% speed) on long straights reward pierce, splash and dune-mounted Snipers."
+    },
+    {
+      "id": "river_crossing",
+      "name": "River Crossing",
+      "difficulty": "intermediate",
+      "laneCount": 2,
+      "hasWater": true,
+      "hasHighGround": false,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 3,
+        "tiers": [
+          "medium",
+          "medium",
+          "medium"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "split_merge_bridge",
+      "entries": 2,
+      "exits": 1,
+      "pads": 0,
+      "dynamicFeatures": [
+        "drawbridge"
+      ],
+      "airMovement": "corridor",
+      "theme": "River valley with steel drawbridge, ford and pontoons",
+      "signatureChallenge": "Split lanes divide fire; raising the drawbridge forces ground enemies onto a longer ford detour.",
+      "summary": "River valley with steel drawbridge, ford and pontoons. Split lanes divide fire; raising the drawbridge forces ground enemies onto a longer ford detour."
+    },
+    {
+      "id": "alpine_pass",
+      "name": "Alpine Pass",
+      "difficulty": "intermediate",
+      "laneCount": 1,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 4,
+        "tiers": [
+          "light",
+          "light",
+          "medium",
+          "medium"
+        ],
+        "clearedBecomes": "land_or_high_ground"
+      },
+      "pathType": "switchback_mountain_road",
+      "entries": 1,
+      "exits": 1,
+      "pads": 1,
+      "dynamicFeatures": [
+        "radar_relay"
+      ],
+      "airMovement": "corridor",
+      "theme": "Snowy mountain pass with pines, cliffs and a radar station",
+      "signatureChallenge": "Long switchbacks with narrow build space; ridges, line of sight and the jammable Radar Relay decide Stealth defence.",
+      "summary": "Snowy mountain pass with pines, cliffs and a radar station. Long switchbacks with narrow build space; ridges, line of sight and the jammable Radar Relay decide Stealth defence."
+    },
+    {
+      "id": "refinery_complex",
+      "name": "Refinery Complex",
+      "difficulty": "intermediate",
+      "laneCount": 2,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 8,
+        "tiers": [
+          "light",
+          "light",
+          "light",
+          "medium",
+          "medium",
+          "medium",
+          "heavy",
+          "heavy"
+        ],
+        "clearedBecomes": "land",
+        "explosiveHeavy": true
+      },
+      "pathType": "parallel_lanes_merge",
+      "entries": 2,
+      "exits": 1,
+      "pads": 0,
+      "dynamicFeatures": [
+        "fuel_tank_chain_blast"
+      ],
+      "airMovement": "corridor",
+      "theme": "Dusk oil refinery with pipes, storage tanks and catwalks",
+      "signatureChallenge": "Most removable hazards; clearing Heavy obstacles near fuel tanks triggers a chain blast that hurts enemies but stuns nearby friendly towers.",
+      "summary": "Dusk oil refinery with pipes, storage tanks and catwalks. Most removable hazards; clearing Heavy obstacles near fuel tanks triggers a chain blast that hurts enemies but stuns nearby friendly towers."
+    },
+    {
+      "id": "urban_gridlock",
+      "name": "Urban Gridlock",
+      "difficulty": "advanced",
+      "laneCount": 3,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 6,
+        "tiers": [
+          "medium",
+          "medium",
+          "medium",
+          "medium",
+          "medium",
+          "heavy"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "multi_entry_city_grid",
+      "entries": 3,
+      "exits": 2,
+      "pads": 1,
+      "dynamicFeatures": [
+        "traffic_gates"
+      ],
+      "airMovement": "corridor",
+      "theme": "Dense modern city with skyscrapers, barricades and a park",
+      "signatureChallenge": "Three rotating entries converge through city blocks; limited rooftop High Ground and cycling barricade gates.",
+      "summary": "Dense modern city with skyscrapers, barricades and a park. Three rotating entries converge through city blocks; limited rooftop High Ground and cycling barricade gates."
+    },
+    {
+      "id": "carrier_strike_group",
+      "name": "Carrier Strike Group",
+      "difficulty": "advanced",
+      "laneCount": 2,
+      "hasWater": true,
+      "hasHighGround": false,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 4,
+        "tiers": [
+          "medium",
+          "medium",
+          "medium",
+          "reinforced"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "deck_loop_plus_sea_lane",
+      "entries": 2,
+      "exits": 2,
+      "pads": 3,
+      "dynamicFeatures": [
+        "hangar_deck_lift"
+      ],
+      "airMovement": "corridor",
+      "theme": "Supercarrier and escorts at sea",
+      "signatureChallenge": "Mostly water with tight deck land: Gunboats and 3 deck pads carry the defence while fast boats run the sea lane.",
+      "summary": "Supercarrier and escorts at sea. Mostly water with tight deck land: Gunboats and 3 deck pads carry the defence while fast boats run the sea lane."
+    },
+    {
+      "id": "forward_operating_base",
+      "name": "Forward Operating Base",
+      "difficulty": "expert",
+      "laneCount": 4,
+      "hasWater": false,
+      "hasHighGround": true,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 5,
+        "tiers": [
+          "medium",
+          "medium",
+          "medium",
+          "medium",
+          "heavy"
+        ],
+        "clearedBecomes": "land",
+        "explosiveHeavy": true
+      },
+      "pathType": "four_way_short_lanes_to_center",
+      "entries": 4,
+      "exits": 1,
+      "pads": 1,
+      "dynamicFeatures": [
+        "munitions_crate_blast",
+        "crossing_air_corridors"
+      ],
+      "airMovement": "corridor",
+      "theme": "Besieged desert FOB with Hesco barriers, watchtowers and a central command bunker",
+      "signatureChallenge": "Four short lanes converge on the centre base, leaving very little time to kill; watchtowers hold one tower each.",
+      "summary": "Besieged desert FOB with Hesco barriers, watchtowers and a central command bunker. Four short lanes converge on the centre base, leaving very little time to kill; watchtowers hold one tower each."
+    },
+    {
+      "id": "frozen_missile_silo",
+      "name": "Frozen Missile Silo",
+      "difficulty": "expert",
+      "laneCount": 2,
+      "hasWater": true,
+      "hasHighGround": true,
+      "hasAirCorridor": true,
+      "removableObstacles": {
+        "count": 6,
+        "tiers": [
+          "medium",
+          "medium",
+          "medium",
+          "medium",
+          "reinforced",
+          "reinforced"
+        ],
+        "clearedBecomes": "land"
+      },
+      "pathType": "split_ground_lanes_split_air_corridors",
+      "entries": 2,
+      "exits": 2,
+      "airEntries": 2,
+      "airExits": 2,
+      "pads": 1,
+      "dynamicFeatures": [
+        "radar_relay",
+        "blizzard_front"
+      ],
+      "airMovement": "corridor",
+      "theme": "Arctic missile complex with frozen lake, silo blast doors and radar domes",
+      "signatureChallenge": "Two ground lanes and two separate air corridors with very tight placement; relay jamming and blizzards punish weak detection.",
+      "summary": "Arctic missile complex with frozen lake, silo blast doors and radar domes. Two ground lanes and two separate air corridors with very tight placement; relay jamming and blizzards punish weak detection."
+    }
+  ],
+  "gameModes": {
+    "difficultyModes": [
+      {
+        "id": "easy",
+        "name": "Easy (Recruit)",
+        "waves": 50,
+        "endWave": 50,
+        "startingCash": 650,
+        "startingLives": 200,
+        "priceMultiplier": 0.85,
+        "enemySpeedMultiplier": 1,
+        "bossWaves": [
+          40,
+          50
+        ],
+        "rules": [
+          "Standard economy",
+          "Ends at wave 50"
+        ]
+      },
+      {
+        "id": "medium",
+        "name": "Medium (Standard)",
+        "waves": 65,
+        "endWave": 65,
+        "startingCash": 650,
+        "startingLives": 150,
+        "priceMultiplier": 1,
+        "enemySpeedMultiplier": 1,
+        "bossWaves": [
+          40,
+          60
+        ],
+        "rules": [
+          "Standard economy",
+          "Ends at wave 65"
+        ]
+      },
+      {
+        "id": "hard",
+        "name": "Hard (Veteran)",
+        "waves": 85,
+        "endWave": 85,
+        "startingCash": 650,
+        "startingLives": 100,
+        "priceMultiplier": 1.08,
+        "enemySpeedMultiplier": 1,
+        "bossWaves": [
+          40,
+          60,
+          70,
+          80,
+          85
+        ],
+        "rules": [
+          "Ends at wave 85 Hard Finale"
+        ]
+      },
+      {
+        "id": "impoppable",
+        "name": "Impoppable (Black Ops)",
+        "waves": 100,
+        "endWave": 100,
+        "startingCash": 650,
+        "startingLives": 1,
+        "priceMultiplier": 1.2,
+        "enemySpeedMultiplier": 1.1,
+        "enemySpeedMultiplierProposed": true,
+        "bossWaves": [
+          40,
+          60,
+          70,
+          80,
+          85,
+          100
+        ],
+        "rules": [
+          "1 life: any leak ends the run",
+          "No life gain",
+          "Unlock: beat Hard on any map in the tier",
+          "Continues into Freeplay after wave 100"
+        ]
+      }
+    ],
+    "specialModes": [
+      {
+        "id": "reverse",
+        "name": "Reverse",
+        "baseDifficulty": "any",
+        "rules": [
+          "Entries and exits swap; all paths run backwards",
+          "Air corridors reverse too",
+          "Dynamic features stay in place"
+        ]
+      },
+      {
+        "id": "endless_blitz",
+        "name": "Endless Blitz (Apocalypse)",
+        "baseDifficulty": "medium",
+        "rules": [
+          "No breaks between rounds; waves overlap and ramp continuously",
+          "Selling disabled",
+          "Ends when lives reach 0",
+          "Score = waves survived"
+        ]
+      },
+      {
+        "id": "deflation",
+        "name": "Fixed Budget (Deflation)",
+        "baseDifficulty": "medium",
+        "startingCash": 20000,
+        "startingCashProposed": true,
+        "startWave": 31,
+        "endWave": 60,
+        "rules": [
+          "Fixed starting budget",
+          "No cash from pops or end-of-round bonuses",
+          "100% sell refund until wave 31 starts",
+          "Supply Drops disabled"
+        ]
+      },
+      {
+        "id": "stealth_armor_ops",
+        "name": "Stealth & Armor Ops",
+        "baseDifficulty": "hard",
+        "endWave": 60,
+        "availableOnTiers": [
+          "intermediate",
+          "advanced",
+          "expert"
+        ],
+        "rules": [
+          "Every enemy is Camo/Stealth, Armored, or both",
+          "Requires detection coverage and armor-piercing damage"
+        ]
+      },
+      {
+        "id": "daily_tactical_challenges",
+        "name": "Daily Tactical Challenges",
+        "baseDifficulty": "varies",
+        "rules": [
+          "One shared seeded challenge per day",
+          "Fixed map, mode and modifiers",
+          "Leaderboard, medal and Command XP rewards"
+        ],
+        "modifierPool": [
+          "No Selling",
+          "Road Spikes Only Starting Kit",
+          "Boss Rush",
+          "Air Superiority (air waves x2)",
+          "Blackout (no Radar Relays)",
+          "Budget Cut (-30% starting cash)",
+          "Double HP Bosses"
+        ]
+      },
+      {
+        "id": "freeplay",
+        "name": "Freeplay",
+        "baseDifficulty": "any",
+        "rules": [
+          "Continues after the mode's final wave",
+          "Enemy HP, speed and boss frequency scale",
+          "Score = highest wave",
+          "Impoppable Freeplay keeps 1 life"
+        ]
+      }
+    ],
+    "bossMilestones": [
+      {
+        "wave": 40,
+        "boss": "M1-Titan"
+      },
+      {
+        "wave": 60,
+        "boss": "Valkyrie"
+      },
+      {
+        "wave": 70,
+        "boss": "Phantom"
+      },
+      {
+        "wave": 80,
+        "boss": "Leviathan"
+      },
+      {
+        "wave": 85,
+        "boss": "Hard Finale"
+      }
+    ],
+    "terrain": {
+      "placementTypes": [
+        "land",
+        "water",
+        "high_ground",
+        "airfield_pad",
+        "removable_obstacle"
+      ],
+      "highGroundRangeBonus": {
+        "default": 0.15,
+        "upgraded": 0.2,
+        "appliesTo": [
+          "sniper",
+          "rifle",
+          "flak"
+        ]
+      },
+      "removableObstacleCosts": {
+        "light": 150,
+        "medium": 300,
+        "heavy": 600,
+        "reinforced": 1000
+      },
+      "removableCostDifficultyMultipliers": {
+        "easy": 0.85,
+        "medium": 1,
+        "hard": 1.08,
+        "impoppable": 1.2
+      },
+      "dynamicFeatures": [
+        {
+          "id": "drawbridge",
+          "maps": [
+            "river_crossing"
+          ],
+          "interaction": "Auto-raises 10 s every 4th wave from W24; manual toggle $250 once per wave; diverts ground enemies to ford"
+        },
+        {
+          "id": "radar_relay",
+          "maps": [
+            "alpine_pass",
+            "frozen_missile_silo"
+          ],
+          "interaction": "Grants Camo detection and +5% range within 12 tiles; jammable for 15 s; reactivate for $400"
+        },
+        {
+          "id": "fuel_tank_chain_blast",
+          "maps": [
+            "refinery_complex",
+            "forward_operating_base"
+          ],
+          "interaction": "Clearing adjacent Heavy obstacle damages enemies in 3 tiles and stuns friendly towers in 2 tiles for 3 s"
+        },
+        {
+          "id": "traffic_gates",
+          "maps": [
+            "urban_gridlock"
+          ],
+          "interaction": "Barricades cycle every 20 s; closed gates bunch enemies"
+        },
+        {
+          "id": "hangar_deck_lift",
+          "maps": [
+            "carrier_strike_group"
+          ],
+          "interaction": "Blocks one deck pad for 5 s every 5th wave"
+        },
+        {
+          "id": "blizzard_front",
+          "maps": [
+            "frozen_missile_silo"
+          ],
+          "interaction": "12 s visibility drop; -10% tower range unless thermal/radar"
+        },
+        {
+          "id": "supply_drop_crate",
+          "maps": "all_medium_plus",
+          "interaction": "Every 10 waves; tap within 8 s for +$300; disabled in Deflation"
+        }
+      ]
+    },
+    "metaProgression": {
+      "medals": [
+        {
+          "id": "bronze",
+          "requirement": "Beat Easy"
+        },
+        {
+          "id": "silver",
+          "requirement": "Beat Medium"
+        },
+        {
+          "id": "gold",
+          "requirement": "Beat Hard"
+        },
+        {
+          "id": "black_ops_star",
+          "requirement": "Beat Impoppable"
+        },
+        {
+          "id": "mode_ribbon",
+          "requirement": "Beat a special mode on the map (Reverse, Blitz, Deflation, Stealth & Armor Ops)"
+        },
+        {
+          "id": "ace_insignia",
+          "requirement": "All medals and ribbons on a map"
+        }
+      ],
+      "commandRank": {
+        "currency": "Command XP",
+        "ranks": "Recruit to Field Marshal (~60 ranks)",
+        "unlocks": [
+          "towers",
+          "upgrade tiers",
+          "special agents",
+          "maps",
+          "modes"
+        ],
+        "payToWin": false
+      },
+      "specialAgents": [
+        "Combat Engineer",
+        "Forward Observer",
+        "Drone Operator"
+      ],
+      "tacticalCallIns": [
+        "Supply Drop",
+        "Smoke Screen",
+        "Artillery Barrage",
+        "EMP",
+        "Recon Sweep"
+      ],
+      "monetization": "Real-money purchases limited to cosmetics; agents and call-ins earned through play only"
+    },
+    "bossMilestonesNote": "Boss domains per Pillar 4: M1-Titan, Valkyrie and Phantom are Air; Leviathan is ground."
+  },
+  "crossPillarNotes": [
+    "Pillar 4 says air units follow ground lanes; canon and this file give Intermediate+ maps dedicated Air Corridors (hasAirCorridor).",
+    "towers.json: Airstrike Hangar is Land footprint (canon: Airfield/Pad); Sniper Nest is infinite range (canon: High Ground +range for Snipers).",
+    "Difficulty names follow Pillar 4: Recruit (Easy), Standard (Medium), Veteran (Hard)."
+  ]
+}

@@ -1,0 +1,2411 @@
+{
+  "schemaVersion": "1.0",
+  "game": "Iron Front TD",
+  "pillar": 5,
+  "title": "Heroes / Commanders, Main Menu & Metagame Systems",
+  "valuesStatus": "All prices, XP and percentages are placeholders for TD Balance & Economy",
+  "difficulties": [
+    "Easy",
+    "Medium",
+    "Hard",
+    "Black Ops"
+  ],
+  "currencies": {
+    "war_credits": {
+      "type": "earned",
+      "alias": "Command Credits (brief wording)",
+      "purchasable": false
+    },
+    "gold_stars": {
+      "type": "optional_premium",
+      "buys": "cosmetics only",
+      "convertibleToWarCredits": false
+    }
+  },
+  "heroSystem": {
+    "heroesPerMatch": 1,
+    "optional": true,
+    "pickWhen": "pre_match_briefing",
+    "sellable": false,
+    "levelRange": [
+      1,
+      20
+    ],
+    "leveling": "Automatic from wave XP (plus small damage XP share)",
+    "levelCurveCumulativeXp": {
+      "1": 0,
+      "2": 180,
+      "3": 400,
+      "4": 660,
+      "5": 960,
+      "6": 1320,
+      "7": 1740,
+      "8": 2220,
+      "9": 2740,
+      "10": 3300,
+      "11": 3900,
+      "12": 4500,
+      "13": 5150,
+      "14": 5850,
+      "15": 6600,
+      "16": 7400,
+      "17": 8250,
+      "18": 9150,
+      "19": 10100,
+      "20": 11100
+    },
+    "waveXpFormula": "60 + 3 * waveNumber",
+    "deflationNote": "Starts at W31; hero starts at L1 with 2x wave XP",
+    "abilityUnlockLevels": [
+      3,
+      10
+    ],
+    "mastery": "Per-hero account Mastery XP unlocks skins/cosmetics only, never stats",
+    "mvp": "Heroes are post-MVP",
+    "valuesStatus": "placeholder"
+  },
+  "heroes": [
+    {
+      "id": "sgt_vance_ironclad",
+      "name": "Sgt. Vance \"Ironclad\"",
+      "role": "Infantry / Armor Commander",
+      "starter": true,
+      "deployCostCash": 300,
+      "unlock": {
+        "warCredits": 0,
+        "commandRank": 1
+      },
+      "attack": "Assault rifle bursts; ground and air; medium range; +1 damage every 4 levels",
+      "placement": [
+        "land"
+      ],
+      "passive": {
+        "name": "Squad Leader",
+        "effect": "Rifle Squads and Bazooka Teams in radius +10% attack speed (scales to +20% at L20)"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Suppressive Fire",
+          "effect": "For 8 s all Rifle Squads gain +40% fire rate and a chance to slow infantry",
+          "cooldownSec": 45
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Armor-Piercing Volley",
+          "effect": "All Bazooka Teams fire a coordinated volley at the strongest armored targets; volley rockets ignore ERA resistance for 6 s",
+          "cooldownSec": 75
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Suppressive Fire"
+        },
+        {
+          "level": 5,
+          "effect": "Rifle Squads in radius +1 pierce"
+        },
+        {
+          "level": 8,
+          "effect": "Bazooka Teams in radius -10% reload"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Armor-Piercing Volley"
+        },
+        {
+          "level": 15,
+          "effect": "Ironclad gains AP rounds (damages Heavy Armor)"
+        },
+        {
+          "level": 20,
+          "effect": "Hold the Line: Suppressive Fire also grants Rifle Squads +1 damage and affects the whole map"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "rifle_squad",
+          "tier": "primary",
+          "effect": "+attack speed, +pierce"
+        },
+        {
+          "towerId": "bazooka_team",
+          "tier": "primary",
+          "effect": "Faster reload; ERA bypass during volley"
+        },
+        {
+          "towerId": "mortar_battery",
+          "tier": "secondary",
+          "effect": "+5% splash radius"
+        }
+      ],
+      "skins": [
+        "Default OD Green",
+        "Desert Storm",
+        "Winter Camo",
+        "Parade Dress (mastery)"
+      ],
+      "skinIds": [
+        "skin_sgt_vance_ironclad_default",
+        "skin_sgt_vance_ironclad_common",
+        "skin_sgt_vance_ironclad_winter",
+        "skin_sgt_vance_ironclad_mastery"
+      ]
+    },
+    {
+      "id": "maj_elena_valkyrie_rostova",
+      "name": "Maj. Elena \"Kestrel\" Rostova",
+      "role": "Air & Recon Specialist",
+      "starter": false,
+      "deployCostCash": 500,
+      "unlock": {
+        "warCredits": 2500,
+        "commandRank": 12,
+        "rule": "War Credits purchase OR reach Command Rank"
+      },
+      "attack": "Homing micro-drones; prefers air targets, then ground; hits air from L1",
+      "placement": [
+        "land"
+      ],
+      "passive": {
+        "name": "Recon Uplink",
+        "effect": "Grants Stealth detection to Flak Cannons, Attack Helicopters and Airstrike Hangars in radius; towers that already detect gain +10% range"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Recon Sweep",
+          "effect": "Reveals all Stealth units on the map for 10 s",
+          "cooldownSec": 40
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Close Air Support Run",
+          "effect": "Strafing run along the densest stretch of path/air corridor; heavy damage to air units",
+          "cooldownSec": 70
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Recon Sweep"
+        },
+        {
+          "level": 6,
+          "effect": "Flak Cannons in radius +10% range"
+        },
+        {
+          "level": 9,
+          "effect": "Attack Helicopters +10% attack speed"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Close Air Support Run"
+        },
+        {
+          "level": 14,
+          "effect": "Airstrike Hangar rearm time -10%"
+        },
+        {
+          "level": 20,
+          "effect": "Air Superiority: Close Air Support cooldown -25%; revealed Stealth air units take +1 damage from air-defence towers"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "flak_cannon",
+          "tier": "primary",
+          "effect": "Stealth detection, +range"
+        },
+        {
+          "towerId": "attack_helicopter",
+          "tier": "primary",
+          "effect": "Stealth detection, +attack speed"
+        },
+        {
+          "towerId": "airstrike_hangar",
+          "tier": "primary",
+          "effect": "Stealth detection, faster rearm"
+        },
+        {
+          "towerId": "radar_command_post",
+          "tier": "secondary",
+          "effect": "Recon Sweep + Orbital Scan duration +3 s"
+        }
+      ],
+      "skins": [
+        "Default Flight Suit",
+        "Night Sortie",
+        "Arctic Patrol",
+        "Ace of the Front (mastery)"
+      ],
+      "namingNote": "Shares 'Valkyrie' callsign with boss valkyrie_gunship_fortress; show 'Maj. Rostova' in tight UI. Austin to confirm.",
+      "skinIds": [
+        "skin_maj_elena_valkyrie_rostova_default",
+        "skin_maj_elena_valkyrie_rostova_common",
+        "skin_maj_elena_valkyrie_rostova_winter",
+        "skin_maj_elena_valkyrie_rostova_mastery"
+      ]
+    },
+    {
+      "id": "capt_marcus_voltaic_cole",
+      "name": "Capt. Marcus \"Voltaic\" Cole",
+      "role": "Tech & EMP Engineer",
+      "starter": false,
+      "deployCostCash": 550,
+      "unlock": {
+        "warCredits": 4000,
+        "commandRank": 22,
+        "rule": "War Credits purchase OR reach Command Rank"
+      },
+      "attack": "Chain lightning arcs up to 3 targets; EMP damage bypasses Energy Shields",
+      "placement": [
+        "land"
+      ],
+      "passive": {
+        "name": "Capacitor Field",
+        "effect": "Combat Engineers, Cryo / EMP Towers and Railgun Emplacements in radius +10% attack speed; Engineer mines/sentries arm 15% faster"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Shield Breaker Pulse",
+          "effect": "Removes Energy Shields from all Shielded Siege Walkers in a large radius; prevents regeneration for 5 s",
+          "cooldownSec": 40
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Grid Overload",
+          "effect": "EMP blast disables vehicles and aircraft on screen for 2 s and applies Armor Shred (+1 damage taken from all sources for 8 s)",
+          "cooldownSec": 80
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Shield Breaker Pulse"
+        },
+        {
+          "level": 5,
+          "effect": "Arcs chain +1 target"
+        },
+        {
+          "level": 8,
+          "effect": "Cryo / EMP slow/disable duration +10% in radius"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Grid Overload"
+        },
+        {
+          "level": 13,
+          "effect": "Railgun pierce +1 in radius"
+        },
+        {
+          "level": 20,
+          "effect": "Tesla Doctrine: Grid Overload disable 3 s; Cole's arcs permanently shred 1 armor layer"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "combat_engineer",
+          "tier": "primary",
+          "effect": "Faster arming, +attack speed"
+        },
+        {
+          "towerId": "cryo_emp_tower",
+          "tier": "primary",
+          "effect": "+attack speed, longer disable"
+        },
+        {
+          "towerId": "railgun_emplacement",
+          "tier": "primary",
+          "effect": "+attack speed, +pierce"
+        },
+        {
+          "towerId": "radar_command_post",
+          "tier": "secondary",
+          "effect": "Path B jammers +10% slow"
+        }
+      ],
+      "skins": [
+        "Default Tech Vest",
+        "Hazard Yellow",
+        "Prototype Exo",
+        "Arc Lord (mastery)"
+      ],
+      "skinIds": [
+        "skin_capt_marcus_voltaic_cole_default",
+        "skin_capt_marcus_voltaic_cole_common",
+        "skin_capt_marcus_voltaic_cole_winter",
+        "skin_capt_marcus_voltaic_cole_mastery"
+      ]
+    },
+    {
+      "id": "col_ghost_mercer",
+      "name": "Col. \"Ghost\" Mercer",
+      "role": "Stealth Sniper",
+      "starter": false,
+      "deployCostCash": 650,
+      "unlock": {
+        "warCredits": 6000,
+        "commandRank": 32,
+        "rule": "War Credits purchase OR reach Command Rank"
+      },
+      "attack": "Infinite range, slow, very high single-target damage; innate Stealth detection; default targeting Strong",
+      "placement": [
+        "land",
+        "high_ground"
+      ],
+      "passive": {
+        "name": "Target Designator",
+        "effect": "Every 6 s marks the strongest enemy on the map; marked enemies (incl. bosses) take +15% damage from all towers"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Expose",
+          "effect": "Strips Stealth and ERA from all units in a large area for 8 s",
+          "cooldownSec": 45
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "Kill Shot",
+          "effect": "Massive single shot at the strongest target; bonus damage to bosses (4% boss max HP, capped); ignores Heavy Armor",
+          "cooldownSec": 90
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Expose"
+        },
+        {
+          "level": 6,
+          "effect": "+1 damage"
+        },
+        {
+          "level": 9,
+          "effect": "Mark damage bonus +20%"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks Kill Shot"
+        },
+        {
+          "level": 12,
+          "effect": "Shots pierce 2 targets in a line"
+        },
+        {
+          "level": 20,
+          "effect": "One Shot, One Kill: Kill Shot cooldown -30%; marked bosses take +25% damage"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "sniper_nest",
+          "tier": "primary",
+          "effect": "+10% attack speed, shares detection"
+        },
+        {
+          "towerId": "railgun_emplacement",
+          "tier": "primary",
+          "effect": "Marked targets take +1 Railgun damage"
+        },
+        {
+          "towerId": "mortar_battery",
+          "tier": "secondary",
+          "effect": "Signal Flare strip duration +2 s"
+        }
+      ],
+      "skins": [
+        "Default Ghillie",
+        "Urban Shadow",
+        "Snow Ghost",
+        "Phantom Hunter (mastery)"
+      ],
+      "skinIds": [
+        "skin_col_ghost_mercer_default",
+        "skin_col_ghost_mercer_common",
+        "skin_col_ghost_mercer_winter",
+        "skin_col_ghost_mercer_mastery"
+      ]
+    },
+    {
+      "id": "gen_quartermaster_brooks",
+      "name": "Gen. \"Quartermaster\" Brooks",
+      "role": "Logistics & Economy",
+      "starter": false,
+      "deployCostCash": 400,
+      "unlock": {
+        "warCredits": 5000,
+        "commandRank": 27,
+        "rule": "War Credits purchase OR reach Command Rank"
+      },
+      "attack": "Pistol, low damage; picked for economy",
+      "placement": [
+        "land"
+      ],
+      "passive": {
+        "name": "Bulk Procurement",
+        "effect": "All towers and upgrades cost -3% (scales to -6% at L20); Supply Depots +10% end-of-round income"
+      },
+      "abilities": [
+        {
+          "slot": 1,
+          "unlockLevel": 3,
+          "name": "Supply Drop",
+          "effect": "Instantly grants Match Cash ($250, scales with hero level); disabled in Fixed Budget (Deflation)",
+          "cooldownSec": 60
+        },
+        {
+          "slot": 2,
+          "unlockLevel": 10,
+          "name": "War Economy",
+          "effect": "For the next 3 waves, end-of-round bonus +25% and Supply Depot income +25%",
+          "cooldownSec": 120
+        }
+      ],
+      "levelMilestones": [
+        {
+          "level": 3,
+          "effect": "Unlocks Supply Drop"
+        },
+        {
+          "level": 5,
+          "effect": "First tower placed each match -10%"
+        },
+        {
+          "level": 8,
+          "effect": "Sell refund +5%"
+        },
+        {
+          "level": 10,
+          "effect": "Unlocks War Economy"
+        },
+        {
+          "level": 14,
+          "effect": "Supply Depots +1 crate per round"
+        },
+        {
+          "level": 20,
+          "effect": "Chief of Logistics: discounts -8%; Supply Drop also gives a free random consumable charge (once per match)"
+        }
+      ],
+      "synergies": [
+        {
+          "towerId": "supply_depot",
+          "tier": "primary",
+          "effect": "+income, +crates"
+        },
+        {
+          "towerId": "naval_gunboat",
+          "tier": "primary",
+          "effect": "Path B Harbor Trade income +10%"
+        },
+        {
+          "towerId": "combat_engineer",
+          "tier": "secondary",
+          "effect": "Obstacle removal -10%"
+        }
+      ],
+      "skins": [
+        "Default Dress Uniform",
+        "Field Khaki",
+        "Logistics Officer Winter",
+        "Five-Star (mastery)"
+      ],
+      "modeNotes": "In Deflation income effects are inert; discount passive still applies.",
+      "skinIds": [
+        "skin_gen_quartermaster_brooks_default",
+        "skin_gen_quartermaster_brooks_common",
+        "skin_gen_quartermaster_brooks_winter",
+        "skin_gen_quartermaster_brooks_mastery"
+      ]
+    }
+  ],
+  "shopRules": {
+    "currencies": {
+      "war_credits": {
+        "type": "earned",
+        "alias": "Command Credits (brief wording)",
+        "purchasable": false
+      },
+      "gold_stars": {
+        "type": "optional_premium",
+        "buys": "cosmetics only",
+        "convertibleToWarCredits": false
+      }
+    },
+    "consumableSlotsPerMatch": 3,
+    "consumablesDisabledIn": [
+      "daily_tactical_challenges",
+      "leaderboard_runs"
+    ],
+    "fairness": [
+      "Gold Stars buy cosmetics only",
+      "No hero, consumable, perk, tower, upgrade, map or mode purchasable with real money",
+      "No loot boxes or paid random rewards",
+      "No energy timers"
+    ],
+    "valuesStatus": "placeholder"
+  },
+  "shopItems": [
+    {
+      "id": "anti_tank_minefield",
+      "name": "Anti-Tank Minefield",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 150,
+      "effect": "Place 6 anti-tank mines on the track; heavy Explosive damage to vehicles (reduced vs ERA)",
+      "usesPerMatch": 3,
+      "stockCap": 20
+    },
+    {
+      "id": "emergency_supply_crate",
+      "name": "Emergency Supply Crate",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 200,
+      "effect": "Instantly +$600 Match Cash",
+      "usesPerMatch": 2,
+      "stockCap": 20,
+      "disabledInModes": [
+        "deflation"
+      ]
+    },
+    {
+      "id": "precision_airstrike_flare",
+      "name": "Precision Airstrike Flare",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 250,
+      "effect": "Marks a spot; after 1.5 s a precision bomb hits a large radius; heavy damage to armor and bosses",
+      "usesPerMatch": 2,
+      "stockCap": 20
+    },
+    {
+      "id": "base_repair_kit",
+      "name": "Base Repair Kit",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 200,
+      "effect": "Restores 25 lives",
+      "usesPerMatch": 1,
+      "stockCap": 20,
+      "disabledInModes": [
+        "impoppable"
+      ]
+    },
+    {
+      "id": "overclock_stim",
+      "name": "Overclock Stim",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 250,
+      "effect": "All towers +50% attack speed for 10 s",
+      "usesPerMatch": 2,
+      "stockCap": 20
+    },
+    {
+      "id": "sapper_agent",
+      "name": "Sapper (Special Agent)",
+      "category": "consumable",
+      "currency": "war_credits",
+      "price": 350,
+      "effect": "Deploys a Sapper for 3 waves that plants armor-piercing charges on passing vehicles and disables one vehicle every 12 s",
+      "usesPerMatch": 1,
+      "stockCap": 20,
+      "namingNote": "Renamed from Special Agent to avoid clash with Combat Engineer tower"
+    },
+    {
+      "id": "unlock_maj_elena_valkyrie_rostova",
+      "name": "Unlock Maj. Elena \"Kestrel\" Rostova",
+      "category": "hero_unlock",
+      "currency": "war_credits",
+      "price": 2500,
+      "heroId": "maj_elena_valkyrie_rostova",
+      "alternateUnlock": {
+        "commandRank": 12
+      }
+    },
+    {
+      "id": "unlock_capt_marcus_voltaic_cole",
+      "name": "Unlock Capt. Marcus \"Voltaic\" Cole",
+      "category": "hero_unlock",
+      "currency": "war_credits",
+      "price": 4000,
+      "heroId": "capt_marcus_voltaic_cole",
+      "alternateUnlock": {
+        "commandRank": 22
+      }
+    },
+    {
+      "id": "unlock_col_ghost_mercer",
+      "name": "Unlock Col. \"Ghost\" Mercer",
+      "category": "hero_unlock",
+      "currency": "war_credits",
+      "price": 6000,
+      "heroId": "col_ghost_mercer",
+      "alternateUnlock": {
+        "commandRank": 32
+      }
+    },
+    {
+      "id": "unlock_gen_quartermaster_brooks",
+      "name": "Unlock Gen. \"Quartermaster\" Brooks",
+      "category": "hero_unlock",
+      "currency": "war_credits",
+      "price": 5000,
+      "heroId": "gen_quartermaster_brooks",
+      "alternateUnlock": {
+        "commandRank": 27
+      }
+    },
+    {
+      "id": "skin_sgt_vance_ironclad_common",
+      "name": "Desert Storm (Sgt. Vance \"Ironclad\")",
+      "category": "hero_skin",
+      "currency": "war_credits",
+      "price": 1500,
+      "heroId": "sgt_vance_ironclad",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_sgt_vance_ironclad_premium",
+      "name": "Sgt. Vance \"Ironclad\" Premium Skin",
+      "category": "hero_skin",
+      "currency": "gold_stars",
+      "price": 300,
+      "heroId": "sgt_vance_ironclad",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_maj_elena_valkyrie_rostova_common",
+      "name": "Night Sortie (Maj. Elena \"Kestrel\" Rostova)",
+      "category": "hero_skin",
+      "currency": "war_credits",
+      "price": 1500,
+      "heroId": "maj_elena_valkyrie_rostova",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_maj_elena_valkyrie_rostova_premium",
+      "name": "Maj. Elena \"Kestrel\" Rostova Premium Skin",
+      "category": "hero_skin",
+      "currency": "gold_stars",
+      "price": 300,
+      "heroId": "maj_elena_valkyrie_rostova",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_capt_marcus_voltaic_cole_common",
+      "name": "Hazard Yellow (Capt. Marcus \"Voltaic\" Cole)",
+      "category": "hero_skin",
+      "currency": "war_credits",
+      "price": 1500,
+      "heroId": "capt_marcus_voltaic_cole",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_capt_marcus_voltaic_cole_premium",
+      "name": "Capt. Marcus \"Voltaic\" Cole Premium Skin",
+      "category": "hero_skin",
+      "currency": "gold_stars",
+      "price": 300,
+      "heroId": "capt_marcus_voltaic_cole",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_col_ghost_mercer_common",
+      "name": "Urban Shadow (Col. \"Ghost\" Mercer)",
+      "category": "hero_skin",
+      "currency": "war_credits",
+      "price": 1500,
+      "heroId": "col_ghost_mercer",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_col_ghost_mercer_premium",
+      "name": "Col. \"Ghost\" Mercer Premium Skin",
+      "category": "hero_skin",
+      "currency": "gold_stars",
+      "price": 300,
+      "heroId": "col_ghost_mercer",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_gen_quartermaster_brooks_common",
+      "name": "Field Khaki (Gen. \"Quartermaster\" Brooks)",
+      "category": "hero_skin",
+      "currency": "war_credits",
+      "price": 1500,
+      "heroId": "gen_quartermaster_brooks",
+      "cosmetic": true
+    },
+    {
+      "id": "skin_gen_quartermaster_brooks_premium",
+      "name": "Gen. \"Quartermaster\" Brooks Premium Skin",
+      "category": "hero_skin",
+      "currency": "gold_stars",
+      "price": 300,
+      "heroId": "gen_quartermaster_brooks",
+      "cosmetic": true
+    },
+    {
+      "id": "tower_skin_winter_watch",
+      "name": "Rifle Squad: Winter Watch",
+      "category": "tower_skin",
+      "currency": "war_credits",
+      "price": 2000,
+      "altPrice": {
+        "currency": "gold_stars",
+        "price": 150
+      },
+      "towerId": "rifle_squad",
+      "cosmetic": true
+    },
+    {
+      "id": "tower_skin_chrome_lance",
+      "name": "Railgun Emplacement: Chrome Lance",
+      "category": "tower_skin",
+      "currency": "war_credits",
+      "price": 2000,
+      "altPrice": {
+        "currency": "gold_stars",
+        "price": 150
+      },
+      "towerId": "railgun_emplacement",
+      "cosmetic": true
+    },
+    {
+      "id": "trail_brass",
+      "name": "Brass Tracer Trail",
+      "category": "projectile_trail",
+      "currency": "war_credits",
+      "price": 800,
+      "altPrice": {
+        "currency": "gold_stars",
+        "price": 80
+      },
+      "cosmetic": true
+    },
+    {
+      "id": "trail_cobalt",
+      "name": "Cobalt Tracer Trail",
+      "category": "projectile_trail",
+      "currency": "war_credits",
+      "price": 800,
+      "altPrice": {
+        "currency": "gold_stars",
+        "price": 80
+      },
+      "cosmetic": true
+    },
+    {
+      "id": "explosion_style_shockwave",
+      "name": "Shockwave Explosion Style",
+      "category": "explosion_style",
+      "currency": "war_credits",
+      "price": 1200,
+      "cosmetic": true
+    },
+    {
+      "id": "profile_banner_allied",
+      "name": "Allied Banner",
+      "category": "profile_cosmetic",
+      "currency": "war_credits",
+      "price": 600,
+      "cosmetic": true
+    },
+    {
+      "id": "base_flag_iron",
+      "name": "Iron Front Base Flag",
+      "category": "profile_cosmetic",
+      "currency": "gold_stars",
+      "price": 120,
+      "cosmetic": true
+    },
+    {
+      "id": "recruit_starter_pack",
+      "name": "Recruit Starter Pack",
+      "category": "bundle",
+      "currency": "real_money",
+      "price": null,
+      "oneTime": true,
+      "contents": [
+        "3 tower skins",
+        "1 tracer trail",
+        "1 profile banner",
+        "200 Gold Stars"
+      ],
+      "cosmetic": true
+    },
+    {
+      "id": "supporter_pack",
+      "name": "Supporter Pack",
+      "category": "bundle",
+      "currency": "real_money",
+      "price": null,
+      "contents": [
+        "Supporter banner",
+        "Supporter avatar frame",
+        "Gold Trim base flag",
+        "500 Gold Stars"
+      ],
+      "cosmetic": true
+    },
+    {
+      "id": "gold_stars_100",
+      "name": "100 Gold Stars",
+      "category": "currency_pack",
+      "currency": "real_money",
+      "price": null,
+      "grants": {
+        "gold_stars": 100
+      }
+    },
+    {
+      "id": "gold_stars_550",
+      "name": "550 Gold Stars",
+      "category": "currency_pack",
+      "currency": "real_money",
+      "price": null,
+      "grants": {
+        "gold_stars": 550
+      }
+    },
+    {
+      "id": "gold_stars_1200",
+      "name": "1200 Gold Stars",
+      "category": "currency_pack",
+      "currency": "real_money",
+      "price": null,
+      "grants": {
+        "gold_stars": 1200
+      }
+    },
+    {
+      "id": "gold_stars_2500",
+      "name": "2500 Gold Stars",
+      "category": "currency_pack",
+      "currency": "real_money",
+      "price": null,
+      "grants": {
+        "gold_stars": 2500
+      }
+    }
+  ],
+  "dailyRewardTrack": {
+    "type": "7-day rolling login streak",
+    "resetRule": "Advances only on days claimed; missing a day resets to Day 1 unless a Streak Shield is consumed",
+    "loops": true,
+    "streakShield": {
+      "maxOwned": 1,
+      "source": "Complete all 3 Weekly Operations"
+    },
+    "days": [
+      {
+        "day": 1,
+        "rewards": [
+          {
+            "warCredits": 150
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "rewards": [
+          {
+            "item": "emergency_supply_crate",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "rewards": [
+          {
+            "warCredits": 250
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "rewards": [
+          {
+            "item": "precision_airstrike_flare",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "rewards": [
+          {
+            "warCredits": 400
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "rewards": [
+          {
+            "randomConsumables": 2
+          },
+          {
+            "warCredits": 100
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "milestoneChest": true,
+        "rewards": [
+          {
+            "warCredits": 800
+          },
+          {
+            "item": "sapper_agent",
+            "count": 1
+          },
+          {
+            "goldStars": 10
+          }
+        ],
+        "bonusEveryNthCycle": {
+          "n": 4,
+          "reward": "cosmetic"
+        }
+      }
+    ]
+  },
+  "taskTemplates": {
+    "daily": {
+      "count": 3,
+      "freeRerolls": 1,
+      "reset": "local midnight",
+      "rewardEach": {
+        "warCredits": [
+          150,
+          300
+        ],
+        "commandXp": [
+          100,
+          200
+        ]
+      },
+      "allCompleteBonus": {
+        "warCredits": 200
+      }
+    },
+    "weekly": {
+      "count": 3,
+      "reset": "Monday local midnight",
+      "rewardEach": {
+        "warCredits": [
+          800,
+          1500
+        ],
+        "commandXp": 750
+      },
+      "allCompleteBonus": {
+        "streakShield": 1,
+        "goldStars": 25
+      }
+    },
+    "templates": [
+      {
+        "id": "destroy_enemy",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Destroy {n} {enemy}",
+        "example": "Destroy 15 Armored APCs",
+        "params": {
+          "enemy": "armored_apc",
+          "n": 15
+        }
+      },
+      {
+        "id": "destroy_class",
+        "scope": [
+          "daily",
+          "weekly"
+        ],
+        "pattern": "Destroy {n} {class} units",
+        "example": "Destroy 40 air units",
+        "params": {
+          "class": "air",
+          "n": 40
+        }
+      },
+      {
+        "id": "destroy_with_tower",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Destroy {n} enemies with {tower}",
+        "example": "Destroy 300 enemies with Mortar Battery",
+        "params": {
+          "tower": "mortar_battery",
+          "n": 300
+        }
+      },
+      {
+        "id": "trigger_abilities",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Trigger {n} Active Abilities",
+        "example": "Trigger 20 Active Abilities",
+        "params": {
+          "n": 20
+        }
+      },
+      {
+        "id": "win_map_restricted",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win on {map} using no {damageType}",
+        "example": "Win on River Crossing using no Explosives",
+        "params": {
+          "map": "river_crossing",
+          "damageType": "explosive"
+        }
+      },
+      {
+        "id": "win_difficulty",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win {n} {difficulty} matches",
+        "example": "Win 2 Hard matches",
+        "params": {
+          "difficulty": "hard",
+          "n": 2
+        }
+      },
+      {
+        "id": "defeat_boss",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Defeat {boss} {n} times",
+        "example": "Defeat the M1-Titan Heavy Dropship 3 times",
+        "params": {
+          "boss": "m1_titan_heavy_dropship",
+          "n": 3
+        }
+      },
+      {
+        "id": "hero_level",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Reach Hero Level {n} with any hero",
+        "example": "Reach Hero Level 15 with any hero",
+        "params": {
+          "n": 15
+        }
+      },
+      {
+        "id": "daily_challenge",
+        "scope": [
+          "daily"
+        ],
+        "pattern": "Complete today's Daily Tactical Challenge",
+        "example": "Complete today's Daily Tactical Challenge"
+      },
+      {
+        "id": "depot_income",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Earn ${n} from Supply Depots",
+        "example": "Earn $10,000 from Supply Depots",
+        "params": {
+          "n": 10000
+        }
+      },
+      {
+        "id": "distinct_maps",
+        "scope": [
+          "weekly"
+        ],
+        "pattern": "Win on {n} different maps",
+        "example": "Win on 4 different maps",
+        "params": {
+          "n": 4
+        }
+      }
+    ],
+    "filterRule": "Templates only reference towers, maps and modes the player has unlocked"
+  },
+  "commandRank": {
+    "range": [
+      1,
+      100
+    ],
+    "xpSource": "Command XP",
+    "xpToNextFormula": "round(100 * n^1.35)",
+    "titles": [
+      {
+        "ranks": [
+          1,
+          9
+        ],
+        "title": "Recruit"
+      },
+      {
+        "ranks": [
+          10,
+          19
+        ],
+        "title": "Private"
+      },
+      {
+        "ranks": [
+          20,
+          29
+        ],
+        "title": "Corporal"
+      },
+      {
+        "ranks": [
+          30,
+          39
+        ],
+        "title": "Sergeant"
+      },
+      {
+        "ranks": [
+          40,
+          49
+        ],
+        "title": "Lieutenant"
+      },
+      {
+        "ranks": [
+          50,
+          59
+        ],
+        "title": "Captain"
+      },
+      {
+        "ranks": [
+          60,
+          69
+        ],
+        "title": "Major"
+      },
+      {
+        "ranks": [
+          70,
+          79
+        ],
+        "title": "Colonel"
+      },
+      {
+        "ranks": [
+          80,
+          89
+        ],
+        "title": "General"
+      },
+      {
+        "ranks": [
+          90,
+          100
+        ],
+        "title": "Field Marshal"
+      }
+    ],
+    "perkPoints": "+1 per rank gained (99 total)",
+    "unlockCadence": [
+      {
+        "rank": 1,
+        "unlocks": [
+          "rifle_squad",
+          "sniper_nest",
+          "bazooka_team",
+          "boot_camp_proving_grounds",
+          "easy",
+          "heroes_screen"
+        ]
+      },
+      {
+        "rank": 2,
+        "unlocks": [
+          "mortar_battery"
+        ]
+      },
+      {
+        "rank": 3,
+        "unlocks": [
+          "radar_command_post",
+          "daily_ops"
+        ]
+      },
+      {
+        "rank": 4,
+        "unlocks": [
+          "flak_cannon",
+          "coastal_airbase"
+        ]
+      },
+      {
+        "rank": 5,
+        "unlocks": [
+          "supply_depot",
+          "command_perks"
+        ]
+      },
+      {
+        "rank": 6,
+        "unlocks": [
+          "desert_highway"
+        ]
+      },
+      {
+        "rank": 7,
+        "unlocks": [
+          "combat_engineer",
+          "medium"
+        ]
+      },
+      {
+        "rank": 8,
+        "unlocks": [
+          "flamethrower_bunker"
+        ]
+      },
+      {
+        "rank": 9,
+        "unlocks": [
+          "attack_helicopter"
+        ]
+      },
+      {
+        "rank": 10,
+        "unlocks": [
+          "intermediate_maps",
+          "river_crossing",
+          "cryo_emp_tower"
+        ]
+      },
+      {
+        "rank": 12,
+        "unlocks": [
+          "alpine_pass",
+          "hero_rostova_rank_unlock"
+        ]
+      },
+      {
+        "rank": 14,
+        "unlocks": [
+          "airstrike_hangar",
+          "refinery_complex"
+        ]
+      },
+      {
+        "rank": 16,
+        "unlocks": [
+          "reverse"
+        ]
+      },
+      {
+        "rank": 18,
+        "unlocks": [
+          "naval_gunboat",
+          "hard"
+        ]
+      },
+      {
+        "rank": 20,
+        "unlocks": [
+          "advanced_maps",
+          "urban_gridlock",
+          "railgun_emplacement"
+        ]
+      },
+      {
+        "rank": 22,
+        "unlocks": [
+          "carrier_strike_group",
+          "hero_cole_rank_unlock"
+        ]
+      },
+      {
+        "rank": 25,
+        "unlocks": [
+          "daily_tactical_challenges",
+          "endless_blitz"
+        ]
+      },
+      {
+        "rank": 27,
+        "unlocks": [
+          "hero_brooks_rank_unlock"
+        ]
+      },
+      {
+        "rank": 30,
+        "unlocks": [
+          "expert_maps",
+          "forward_operating_base",
+          "deflation"
+        ]
+      },
+      {
+        "rank": 32,
+        "unlocks": [
+          "frozen_missile_silo",
+          "hero_mercer_rank_unlock"
+        ]
+      },
+      {
+        "rank": 35,
+        "unlocks": [
+          "stealth_armor_ops"
+        ]
+      },
+      {
+        "rank": 40,
+        "unlocks": [
+          "impoppable (also requires beating Hard on a map in that tier)"
+        ]
+      },
+      {
+        "rank": "45-100",
+        "unlocks": [
+          "cosmetics",
+          "war_credits",
+          "gold_stars"
+        ]
+      }
+    ],
+    "mapTierRule": "Pillar 3 tier-clear rule AND rank floor; later applies (confirm)",
+    "valuesStatus": "placeholder"
+  },
+  "commandPerks": {
+    "rules": {
+      "tierUnlock": "A tier unlocks after buying 2 perks in the previous tier of the same branch",
+      "tierCosts": {
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "totalPointsAvailable": 99,
+      "respec": "Free once per week, then War Credits",
+      "modeGuardrail": "Economy perks adding cash/lives disabled where the mode disables that mechanic (Deflation income, Black Ops lives)"
+    },
+    "branches": [
+      {
+        "id": "infantry_firepower",
+        "name": "Infantry / Firepower",
+        "perks": [
+          {
+            "id": "ext_drills",
+            "tier": 1,
+            "name": "Extended Drills",
+            "effect": "Rifle Squads +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "marksman_school",
+            "tier": 1,
+            "name": "Marksman School",
+            "effect": "Sniper Nests +1 pierce",
+            "cost": 1
+          },
+          {
+            "id": "grenade_pouches",
+            "tier": 1,
+            "name": "Grenade Pouches",
+            "effect": "Rifle Squad grenades +10% radius",
+            "cost": 1
+          },
+          {
+            "id": "big_magazines",
+            "tier": 2,
+            "name": "Big Magazines",
+            "effect": "Rifle Squad Tier 1-2 upgrades -10% cost",
+            "cost": 2
+          },
+          {
+            "id": "spotter_training",
+            "tier": 2,
+            "name": "Spotter Training",
+            "effect": "Sniper Nests gain Stealth detection one tier earlier",
+            "cost": 2
+          },
+          {
+            "id": "fast_hands",
+            "tier": 2,
+            "name": "Fast Hands",
+            "effect": "Bazooka Team reload -5%",
+            "cost": 2
+          },
+          {
+            "id": "frontline_veterans",
+            "tier": 3,
+            "name": "Frontline Veterans",
+            "effect": "Infantry towers +1 damage vs non-armored",
+            "cost": 3
+          },
+          {
+            "id": "rapid_deploy_doctrine",
+            "tier": 3,
+            "name": "Rapid Deployment Doctrine",
+            "effect": "Rifle Squad Rapid Deployment cooldown -15%",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "heavy_tech",
+        "name": "Heavy / Tech",
+        "perks": [
+          {
+            "id": "shaped_charges",
+            "tier": 1,
+            "name": "Shaped Charges",
+            "effect": "Bazooka / Mortar explosions +8% radius",
+            "cost": 1
+          },
+          {
+            "id": "hardened_sentries",
+            "tier": 1,
+            "name": "Hardened Sentries",
+            "effect": "Combat Engineer sentries +15% HP/duration",
+            "cost": 1
+          },
+          {
+            "id": "cold_start",
+            "tier": 1,
+            "name": "Cold Start",
+            "effect": "Cryo / EMP slow +5%",
+            "cost": 1
+          },
+          {
+            "id": "extra_mines",
+            "tier": 2,
+            "name": "Extra Mines",
+            "effect": "Combat Engineer +1 mine per cycle",
+            "cost": 2
+          },
+          {
+            "id": "shield_research",
+            "tier": 2,
+            "name": "Shield Research",
+            "effect": "EMP damage to Energy Shields +15%",
+            "cost": 2
+          },
+          {
+            "id": "bigger_shells",
+            "tier": 2,
+            "name": "Bigger Shells",
+            "effect": "Mortar Battery +1 damage to armored",
+            "cost": 2
+          },
+          {
+            "id": "capacitor_tuning",
+            "tier": 3,
+            "name": "Capacitor Tuning",
+            "effect": "Railgun Emplacement charge time -8%",
+            "cost": 3
+          },
+          {
+            "id": "demolition_permit",
+            "tier": 3,
+            "name": "Demolition Permit",
+            "effect": "Removable obstacles -15% cost",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "air_naval",
+        "name": "Air / Naval",
+        "perks": [
+          {
+            "id": "quick_rearm",
+            "tier": 1,
+            "name": "Quick Rearm",
+            "effect": "Airstrike Hangar rearm -5%",
+            "cost": 1
+          },
+          {
+            "id": "rotor_tuning",
+            "tier": 1,
+            "name": "Rotor Tuning",
+            "effect": "Attack Helicopter +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "deck_crews",
+            "tier": 1,
+            "name": "Deck Crews",
+            "effect": "Naval Gunboat +5% attack speed",
+            "cost": 1
+          },
+          {
+            "id": "radar_horizon",
+            "tier": 2,
+            "name": "Radar Horizon",
+            "effect": "Flak Cannon +8% range",
+            "cost": 2
+          },
+          {
+            "id": "flak_proximity",
+            "tier": 2,
+            "name": "Flak Proximity",
+            "effect": "Flak splash +10%",
+            "cost": 2
+          },
+          {
+            "id": "harbor_fees",
+            "tier": 2,
+            "name": "Harbor Fees",
+            "effect": "Naval Gunboat Path B income +5%",
+            "cost": 2
+          },
+          {
+            "id": "veteran_pilots",
+            "tier": 3,
+            "name": "Veteran Pilots",
+            "effect": "Heli and Airstrike +1 damage vs air",
+            "cost": 3
+          },
+          {
+            "id": "airspace_control",
+            "tier": 3,
+            "name": "Airspace Control",
+            "effect": "Flak Airspace Lockdown cooldown -15%",
+            "cost": 3
+          }
+        ]
+      },
+      {
+        "id": "logistics_economy",
+        "name": "Logistics / Economy",
+        "perks": [
+          {
+            "id": "starting_supplies",
+            "tier": 1,
+            "name": "Starting Supplies",
+            "effect": "+$50 starting Match Cash",
+            "cost": 1
+          },
+          {
+            "id": "better_salvage",
+            "tier": 1,
+            "name": "Better Salvage",
+            "effect": "Sell refund +3%",
+            "cost": 1
+          },
+          {
+            "id": "depot_contracts",
+            "tier": 2,
+            "name": "Depot Contracts",
+            "effect": "Supply Depot income +5%",
+            "cost": 2
+          },
+          {
+            "id": "cheap_foundations",
+            "tier": 2,
+            "name": "Cheap Foundations",
+            "effect": "First tower of each type -5%",
+            "cost": 2
+          },
+          {
+            "id": "crate_spotter",
+            "tier": 2,
+            "name": "Crate Spotter",
+            "effect": "Supply Drop crates claimable +3 s",
+            "cost": 2
+          },
+          {
+            "id": "interest_rates",
+            "tier": 3,
+            "name": "Interest Rates",
+            "effect": "Supply Depot interest cap +10%",
+            "cost": 3
+          },
+          {
+            "id": "bonus_round_pay",
+            "tier": 3,
+            "name": "Bonus Round Pay",
+            "effect": "End-of-round cash +3%",
+            "cost": 3
+          },
+          {
+            "id": "reinforced_base",
+            "tier": 3,
+            "name": "Reinforced Base",
+            "effect": "+10 starting lives (no effect in Black Ops)",
+            "cost": 3
+          }
+        ]
+      }
+    ]
+  },
+  "towerXp": {
+    "rule": "Tower XP = Match Cash spent on that tower (placement + upgrades), BTD5 style",
+    "unlocks": [
+      {
+        "level": 1,
+        "unlocks": "Tiers 1-2 both paths",
+        "xp": 0
+      },
+      {
+        "level": 2,
+        "unlocks": "Tier 3 on first path",
+        "xp": 3000
+      },
+      {
+        "level": 3,
+        "unlocks": "Tier 3 on other path",
+        "xp": 7000
+      },
+      {
+        "level": 4,
+        "unlocks": "Tier 4 on first path",
+        "xp": 14000
+      },
+      {
+        "level": 5,
+        "unlocks": "Tier 4 on second path",
+        "xp": 25000
+      }
+    ],
+    "mvp": "gating off",
+    "valuesStatus": "placeholder"
+  },
+  "achievements": [
+    {
+      "id": "ach_boot_camp",
+      "category": "campaign",
+      "name": "First Deployment",
+      "requirement": "Win any match",
+      "reward": {
+        "warCredits": 100
+      }
+    },
+    {
+      "id": "ach_easy_all",
+      "category": "campaign",
+      "name": "Recruit's Tour",
+      "requirement": "Beat Easy on all 10 maps",
+      "reward": {
+        "warCredits": 1000,
+        "cosmetic": "banner"
+      }
+    },
+    {
+      "id": "ach_medium_all",
+      "category": "campaign",
+      "name": "Seasoned Commander",
+      "requirement": "Beat Medium on all 10 maps",
+      "reward": {
+        "warCredits": 2000
+      }
+    },
+    {
+      "id": "ach_hard_all",
+      "category": "campaign",
+      "name": "Hardened",
+      "requirement": "Beat Hard on all 10 maps",
+      "reward": {
+        "warCredits": 3000,
+        "goldStars": 25
+      }
+    },
+    {
+      "id": "ach_black_ops_all",
+      "category": "campaign",
+      "name": "Ghost Protocol",
+      "requirement": "Beat Black Ops on all 10 maps",
+      "reward": {
+        "warCredits": 5000,
+        "cosmetic": "Black Ops frame"
+      }
+    },
+    {
+      "id": "ach_mode_master",
+      "category": "campaign",
+      "name": "Mode Master",
+      "requirement": "Beat every special mode on any 5 maps",
+      "reward": {
+        "warCredits": 2500
+      }
+    },
+    {
+      "id": "ach_destroy_total",
+      "category": "combat_mastery",
+      "name": "Body Count",
+      "requirement": "Destroy enemies",
+      "reward": {},
+      "tiers": [
+        {
+          "tier": "I",
+          "target": 10000,
+          "reward": {
+            "warCredits": 200
+          }
+        },
+        {
+          "tier": "II",
+          "target": 100000,
+          "reward": {
+            "warCredits": 800
+          }
+        },
+        {
+          "tier": "III",
+          "target": 1000000,
+          "reward": {
+            "warCredits": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "ach_abilities",
+      "category": "combat_mastery",
+      "name": "Call It In",
+      "requirement": "Trigger active abilities",
+      "reward": {},
+      "tiers": [
+        {
+          "tier": "I",
+          "target": 100,
+          "reward": {
+            "warCredits": 200
+          }
+        },
+        {
+          "tier": "II",
+          "target": 1000,
+          "reward": {
+            "warCredits": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "ach_stealth_hunter",
+      "category": "combat_mastery",
+      "name": "Uncloaked",
+      "requirement": "Destroy 2,500 Stealth units",
+      "reward": {
+        "warCredits": 500
+      }
+    },
+    {
+      "id": "ach_armor_breaker",
+      "category": "combat_mastery",
+      "name": "Can Opener",
+      "requirement": "Destroy 1,500 Heavy Armor units",
+      "reward": {
+        "warCredits": 500
+      }
+    },
+    {
+      "id": "ach_sky_clear",
+      "category": "combat_mastery",
+      "name": "Clear Skies",
+      "requirement": "Destroy 5,000 air units",
+      "reward": {
+        "warCredits": 500
+      }
+    },
+    {
+      "id": "ach_bailout",
+      "category": "combat_mastery",
+      "name": "No Survivors",
+      "requirement": "Destroy 1,000 bail-out children within 3 s of parent destruction",
+      "reward": {
+        "warCredits": 800
+      }
+    },
+    {
+      "id": "ach_tower_mvp",
+      "category": "combat_mastery",
+      "name": "MVP Towers",
+      "requirement": "Earn 50 Post-Match MVP awards with a single tower type",
+      "reward": {
+        "cosmetic": "tower skin"
+      }
+    },
+    {
+      "id": "ach_titan",
+      "category": "boss_hunter",
+      "name": "Titan Slayer",
+      "requirement": "Defeat the M1-Titan Heavy Dropship",
+      "reward": {
+        "warCredits": 300
+      }
+    },
+    {
+      "id": "ach_valkyrie_boss",
+      "category": "boss_hunter",
+      "name": "Fortress Breaker",
+      "requirement": "Defeat the Valkyrie Gunship Fortress",
+      "reward": {
+        "warCredits": 600
+      }
+    },
+    {
+      "id": "ach_phantom",
+      "category": "boss_hunter",
+      "name": "Phantom Hunter",
+      "requirement": "Defeat the Phantom Stealth Bomber",
+      "reward": {
+        "warCredits": 800
+      }
+    },
+    {
+      "id": "ach_leviathan",
+      "category": "boss_hunter",
+      "name": "Landship Wrecker",
+      "requirement": "Defeat the Leviathan Mobile Command Landship",
+      "reward": {
+        "warCredits": 1200
+      }
+    },
+    {
+      "id": "ach_boss_rush",
+      "category": "boss_hunter",
+      "name": "Boss Rush",
+      "requirement": "Defeat 100 bosses (any)",
+      "reward": {
+        "warCredits": 2000,
+        "goldStars": 25
+      }
+    },
+    {
+      "id": "ach_no_leak_hard",
+      "category": "tactical_challenges",
+      "name": "Immaculate",
+      "requirement": "Win Hard with zero lives lost",
+      "reward": {
+        "warCredits": 1000
+      }
+    },
+    {
+      "id": "ach_deflation",
+      "category": "tactical_challenges",
+      "name": "Penny Pincher",
+      "requirement": "Win Fixed Budget (Deflation) on any map",
+      "reward": {
+        "warCredits": 600
+      }
+    },
+    {
+      "id": "ach_reverse",
+      "category": "tactical_challenges",
+      "name": "About Face",
+      "requirement": "Win Reverse on 3 maps",
+      "reward": {
+        "warCredits": 600
+      }
+    },
+    {
+      "id": "ach_daily_streak",
+      "category": "tactical_challenges",
+      "name": "Daily Regular",
+      "requirement": "Complete Daily Tactical Challenges",
+      "reward": {},
+      "tiers": [
+        {
+          "tier": "I",
+          "target": 7,
+          "reward": {
+            "warCredits": 500
+          }
+        },
+        {
+          "tier": "II",
+          "target": 30,
+          "reward": {
+            "warCredits": 2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "ach_minimalist",
+      "category": "tactical_challenges",
+      "name": "Skeleton Crew",
+      "requirement": "Win Medium using only 5 towers",
+      "reward": {
+        "warCredits": 800
+      }
+    },
+    {
+      "id": "ach_hero_only_support",
+      "category": "tactical_challenges",
+      "name": "Chain of Command",
+      "requirement": "Win Hard with each of the 5 heroes at least once",
+      "reward": {
+        "warCredits": 1500,
+        "cosmetic": "hero banner"
+      }
+    },
+    {
+      "id": "ach_rank_25",
+      "category": "progression",
+      "name": "Rising Star",
+      "requirement": "Reach Command Rank 25",
+      "reward": {
+        "warCredits": 500
+      }
+    },
+    {
+      "id": "ach_rank_50",
+      "category": "progression",
+      "name": "Captain's Bars",
+      "requirement": "Reach Command Rank 50",
+      "reward": {
+        "warCredits": 1500
+      }
+    },
+    {
+      "id": "ach_rank_100",
+      "category": "progression",
+      "name": "Field Marshal",
+      "requirement": "Reach Command Rank 100",
+      "reward": {
+        "warCredits": 5000,
+        "cosmetic": "Field Marshal frame"
+      }
+    },
+    {
+      "id": "ach_all_heroes",
+      "category": "progression",
+      "name": "Full Staff",
+      "requirement": "Unlock all 5 heroes",
+      "reward": {
+        "warCredits": 1000
+      }
+    },
+    {
+      "id": "ach_tower_xp_max",
+      "category": "progression",
+      "name": "Fully Equipped",
+      "requirement": "Unlock all Tier 4 upgrades on all 14 towers",
+      "reward": {
+        "warCredits": 3000,
+        "goldStars": 25
+      }
+    },
+    {
+      "id": "ach_ace",
+      "category": "progression",
+      "name": "Ace of the Front",
+      "requirement": "Earn Ace Insignia on maps",
+      "reward": {},
+      "tiers": [
+        {
+          "tier": "I",
+          "target": 1,
+          "reward": {
+            "warCredits": 1000
+          }
+        },
+        {
+          "tier": "II",
+          "target": 10,
+          "reward": {
+            "warCredits": 5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "ach_login_streak",
+      "category": "progression",
+      "name": "Loyal Soldier",
+      "requirement": "Reach a 30-day login streak",
+      "reward": {
+        "warCredits": 1500,
+        "cosmetic": "banner"
+      }
+    }
+  ],
+  "menuScreens": {
+    "orientation": "landscape",
+    "statusBar": [
+      "avatar",
+      "commandRankBadge",
+      "rankXpBar",
+      "warCredits",
+      "goldStars",
+      "inbox",
+      "settings"
+    ],
+    "screens": [
+      {
+        "id": "home",
+        "name": "Home / Command Center",
+        "entryPoints": [
+          "app_launch"
+        ],
+        "displays": [
+          "selected hero showcase with skin",
+          "PLAY / Continue button",
+          "Daily Tactical Challenge banner",
+          "Boss Event banner",
+          "shortcut tiles with badge dots",
+          "news ticker"
+        ]
+      },
+      {
+        "id": "map_select",
+        "name": "Play / Map Select",
+        "entryPoints": [
+          "home"
+        ],
+        "displays": [
+          "tier tabs",
+          "map cards with medals, ribbons, Ace, best Freeplay wave",
+          "lock states"
+        ]
+      },
+      {
+        "id": "map_detail",
+        "name": "Map Detail",
+        "entryPoints": [
+          "map_select"
+        ],
+        "displays": [
+          "map summary",
+          "signature challenge",
+          "dynamic features",
+          "difficulty selector: Easy/Medium/Hard/Black Ops",
+          "special modes: Reverse, Endless Blitz, Deflation, Stealth & Armor Ops, Freeplay",
+          "resume saved run"
+        ]
+      },
+      {
+        "id": "briefing",
+        "name": "Pre-Match Briefing",
+        "entryPoints": [
+          "map_detail"
+        ],
+        "displays": [
+          "hero picker",
+          "tower loadout tray (up to 8)",
+          "consumable slots (up to 3)",
+          "match summary",
+          "Deploy"
+        ]
+      },
+      {
+        "id": "match",
+        "name": "Gameplay",
+        "entryPoints": [
+          "briefing"
+        ],
+        "displays": [
+          "in-match HUD (Art & UI spec)"
+        ]
+      },
+      {
+        "id": "debrief",
+        "name": "Post-Match Debrief",
+        "entryPoints": [
+          "match"
+        ],
+        "displays": [
+          "result banner",
+          "MVP tower",
+          "damage breakdown per tower + hero",
+          "bosses defeated",
+          "War Credits, Command XP, Tower XP, Hero Mastery XP",
+          "medal pops",
+          "task/achievement progress",
+          "Retry / Next Map / Change Mode / Home"
+        ]
+      },
+      {
+        "id": "heroes",
+        "name": "Heroes (Barracks)",
+        "entryPoints": [
+          "home",
+          "briefing"
+        ],
+        "displays": [
+          "5 hero portraits",
+          "detail art, role, deploy cost, stats at L1/L10/L20",
+          "1-20 level track",
+          "2 abilities",
+          "synergies",
+          "mastery bar",
+          "skins",
+          "Select / Unlock / Equip"
+        ]
+      },
+      {
+        "id": "armory",
+        "name": "Armory (Towers & Upgrades)",
+        "entryPoints": [
+          "home"
+        ],
+        "displays": [
+          "14 towers by role",
+          "Tower XP bar",
+          "Path A/B tiers 1-4 with lock reasons",
+          "stats",
+          "cosmetics",
+          "lifetime stats"
+        ]
+      },
+      {
+        "id": "shop",
+        "name": "Shop (Quartermaster Store)",
+        "entryPoints": [
+          "home",
+          "currency buttons"
+        ],
+        "displays": [
+          "tabs: Tactical Powers, Heroes & Hero Skins, Tower Skins & Trails, Profile Cosmetics, Bundles",
+          "item cards with price/currency/owned",
+          "purchase confirm",
+          "Restore Purchases"
+        ]
+      },
+      {
+        "id": "daily_ops",
+        "name": "Daily Ops",
+        "entryPoints": [
+          "home",
+          "login popup"
+        ],
+        "displays": [
+          "7-day reward calendar",
+          "streak count",
+          "Streak Shield",
+          "3 daily tasks with reroll",
+          "3 weekly operations",
+          "reset timers",
+          "Claim All"
+        ]
+      },
+      {
+        "id": "profile",
+        "name": "Achievements & Profile",
+        "entryPoints": [
+          "home",
+          "status bar avatar"
+        ],
+        "displays": [
+          "profile header",
+          "stats",
+          "medal case",
+          "achievements by category",
+          "Command Perks tree",
+          "equipped cosmetics"
+        ]
+      },
+      {
+        "id": "codex",
+        "name": "Field Manual / Intel Codex",
+        "entryPoints": [
+          "home",
+          "in-match intel card"
+        ],
+        "displays": [
+          "enemies",
+          "bosses",
+          "traits",
+          "towers",
+          "maps",
+          "heroes",
+          "counters",
+          "discovery state"
+        ]
+      },
+      {
+        "id": "settings",
+        "name": "Settings",
+        "entryPoints": [
+          "home",
+          "pause menu"
+        ],
+        "displays": [
+          "Master/SFX/Music sliders",
+          "Haptics",
+          "Reduced VFX / Thermal Mode",
+          "Left-Handed HUD",
+          "Auto-Start Waves",
+          "Drop & Lock Placement",
+          "Colorblind Trait Badges",
+          "Notifications",
+          "CloudKit Save Sync status",
+          "Credits / Privacy / Restore Purchases",
+          "Reset Tutorial"
+        ]
+      },
+      {
+        "id": "inbox",
+        "name": "Inbox",
+        "entryPoints": [
+          "status bar mail"
+        ],
+        "displays": [
+          "event rewards",
+          "notices",
+          "gifts"
+        ]
+      }
+    ]
+  },
+  "settings": [
+    {
+      "id": "master_volume",
+      "control": "slider",
+      "default": 80
+    },
+    {
+      "id": "sfx_volume",
+      "control": "slider",
+      "default": 80
+    },
+    {
+      "id": "music_volume",
+      "control": "slider",
+      "default": 70
+    },
+    {
+      "id": "haptics",
+      "control": "toggle",
+      "default": true
+    },
+    {
+      "id": "reduced_vfx_thermal",
+      "control": "toggle_auto",
+      "default": "auto"
+    },
+    {
+      "id": "left_handed_hud",
+      "control": "toggle",
+      "default": false
+    },
+    {
+      "id": "auto_start_waves",
+      "control": "toggle",
+      "default": false
+    },
+    {
+      "id": "drop_and_lock",
+      "control": "toggle",
+      "default": true
+    },
+    {
+      "id": "colorblind_trait_badges",
+      "control": "toggle_palette",
+      "default": false,
+      "palettes": [
+        "deuteranopia",
+        "protanopia",
+        "tritanopia"
+      ]
+    },
+    {
+      "id": "notifications",
+      "control": "toggle",
+      "default": false
+    },
+    {
+      "id": "cloudkit_sync",
+      "control": "status_toggle",
+      "default": true,
+      "states": [
+        "synced",
+        "syncing",
+        "offline",
+        "icloud_unavailable"
+      ]
+    },
+    {
+      "id": "restore_purchases",
+      "control": "link"
+    },
+    {
+      "id": "reset_tutorial",
+      "control": "button_confirm"
+    }
+  ],
+  "bonusSystems": {
+    "fieldManual": {
+      "tabs": [
+        "enemies",
+        "bosses",
+        "traits",
+        "towers",
+        "maps",
+        "heroes"
+      ],
+      "discovery": "Silhouetted until first encountered; first discovery pays small War Credits"
+    },
+    "dailyChallengeBanner": {
+      "source": "maps-and-modes.json daily_tactical_challenges",
+      "consumablesDisabled": true,
+      "rewards": [
+        "medal",
+        "commandXp",
+        "warCredits"
+      ]
+    },
+    "bossEvents": "Weekend/seasonal boss rush with tiered cosmetic rewards",
+    "loadoutTray": {
+      "maxFavorites": 8,
+      "presets": 3
+    },
+    "postMatchDebrief": [
+      "result",
+      "mvpTower",
+      "damageBreakdown",
+      "bossesDefeated",
+      "rewards",
+      "medals",
+      "taskProgress",
+      "actions"
+    ]
+  },
+  "openAlignmentItems": [
+    {
+      "id": 1,
+      "item": "Command Credits vs War Credits naming",
+      "proposal": "Use War Credits"
+    },
+    {
+      "id": 2,
+      "item": "Hero nickname Valkyrie vs boss Valkyrie Gunship Fortress",
+      "proposal": "Keep per brief; show Maj. Rostova in tight UI"
+    },
+    {
+      "id": 3,
+      "item": "Pillar 3 Special Agents",
+      "proposal": "Heroes take commander slot; Sapper is earned consumable"
+    },
+    {
+      "id": 4,
+      "item": "Map tier unlock rank gate vs tier clear",
+      "proposal": "Require both"
+    }
+  ]
+}

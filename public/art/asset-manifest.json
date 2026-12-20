@@ -1,0 +1,3564 @@
+{
+  "version": "2.0.0",
+  "scale": "@2x_128px_base",
+  "atlases": {
+    "Towers.atlas": [
+      {
+        "id": "airstrike_hangar_base_a1",
+        "file": "Towers.atlas/airstrike_hangar_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_a2",
+        "file": "Towers.atlas/airstrike_hangar_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_a3",
+        "file": "Towers.atlas/airstrike_hangar_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_a4",
+        "file": "Towers.atlas/airstrike_hangar_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_b1",
+        "file": "Towers.atlas/airstrike_hangar_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_b2",
+        "file": "Towers.atlas/airstrike_hangar_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_b3",
+        "file": "Towers.atlas/airstrike_hangar_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_b4",
+        "file": "Towers.atlas/airstrike_hangar_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_base_t0",
+        "file": "Towers.atlas/airstrike_hangar_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_a1",
+        "file": "Towers.atlas/airstrike_hangar_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_a2",
+        "file": "Towers.atlas/airstrike_hangar_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_a3",
+        "file": "Towers.atlas/airstrike_hangar_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_a4",
+        "file": "Towers.atlas/airstrike_hangar_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_b1",
+        "file": "Towers.atlas/airstrike_hangar_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_b2",
+        "file": "Towers.atlas/airstrike_hangar_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_b3",
+        "file": "Towers.atlas/airstrike_hangar_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_b4",
+        "file": "Towers.atlas/airstrike_hangar_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "airstrike_hangar_turret_t0",
+        "file": "Towers.atlas/airstrike_hangar_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_a1",
+        "file": "Towers.atlas/attack_helicopter_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_a2",
+        "file": "Towers.atlas/attack_helicopter_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_a3",
+        "file": "Towers.atlas/attack_helicopter_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_a4",
+        "file": "Towers.atlas/attack_helicopter_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_b1",
+        "file": "Towers.atlas/attack_helicopter_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_b2",
+        "file": "Towers.atlas/attack_helicopter_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_b3",
+        "file": "Towers.atlas/attack_helicopter_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_b4",
+        "file": "Towers.atlas/attack_helicopter_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_base_t0",
+        "file": "Towers.atlas/attack_helicopter_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_a1",
+        "file": "Towers.atlas/attack_helicopter_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_a2",
+        "file": "Towers.atlas/attack_helicopter_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_a3",
+        "file": "Towers.atlas/attack_helicopter_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_a4",
+        "file": "Towers.atlas/attack_helicopter_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_b1",
+        "file": "Towers.atlas/attack_helicopter_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_b2",
+        "file": "Towers.atlas/attack_helicopter_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_b3",
+        "file": "Towers.atlas/attack_helicopter_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_b4",
+        "file": "Towers.atlas/attack_helicopter_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_helicopter_turret_t0",
+        "file": "Towers.atlas/attack_helicopter_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_a1",
+        "file": "Towers.atlas/bazooka_team_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_a2",
+        "file": "Towers.atlas/bazooka_team_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_a3",
+        "file": "Towers.atlas/bazooka_team_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_a4",
+        "file": "Towers.atlas/bazooka_team_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_b1",
+        "file": "Towers.atlas/bazooka_team_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_b2",
+        "file": "Towers.atlas/bazooka_team_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_b3",
+        "file": "Towers.atlas/bazooka_team_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_b4",
+        "file": "Towers.atlas/bazooka_team_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_base_t0",
+        "file": "Towers.atlas/bazooka_team_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_a1",
+        "file": "Towers.atlas/bazooka_team_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_a2",
+        "file": "Towers.atlas/bazooka_team_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_a3",
+        "file": "Towers.atlas/bazooka_team_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_a4",
+        "file": "Towers.atlas/bazooka_team_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_b1",
+        "file": "Towers.atlas/bazooka_team_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_b2",
+        "file": "Towers.atlas/bazooka_team_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_b3",
+        "file": "Towers.atlas/bazooka_team_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_b4",
+        "file": "Towers.atlas/bazooka_team_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "bazooka_team_turret_t0",
+        "file": "Towers.atlas/bazooka_team_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_a1",
+        "file": "Towers.atlas/combat_engineer_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_a2",
+        "file": "Towers.atlas/combat_engineer_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_a3",
+        "file": "Towers.atlas/combat_engineer_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_a4",
+        "file": "Towers.atlas/combat_engineer_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_b1",
+        "file": "Towers.atlas/combat_engineer_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_b2",
+        "file": "Towers.atlas/combat_engineer_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_b3",
+        "file": "Towers.atlas/combat_engineer_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_b4",
+        "file": "Towers.atlas/combat_engineer_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_base_t0",
+        "file": "Towers.atlas/combat_engineer_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_a1",
+        "file": "Towers.atlas/combat_engineer_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_a2",
+        "file": "Towers.atlas/combat_engineer_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_a3",
+        "file": "Towers.atlas/combat_engineer_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_a4",
+        "file": "Towers.atlas/combat_engineer_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_b1",
+        "file": "Towers.atlas/combat_engineer_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_b2",
+        "file": "Towers.atlas/combat_engineer_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_b3",
+        "file": "Towers.atlas/combat_engineer_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_b4",
+        "file": "Towers.atlas/combat_engineer_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "combat_engineer_turret_t0",
+        "file": "Towers.atlas/combat_engineer_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_a1",
+        "file": "Towers.atlas/cryo_emp_tower_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_a2",
+        "file": "Towers.atlas/cryo_emp_tower_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_a3",
+        "file": "Towers.atlas/cryo_emp_tower_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_a4",
+        "file": "Towers.atlas/cryo_emp_tower_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_b1",
+        "file": "Towers.atlas/cryo_emp_tower_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_b2",
+        "file": "Towers.atlas/cryo_emp_tower_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_b3",
+        "file": "Towers.atlas/cryo_emp_tower_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_b4",
+        "file": "Towers.atlas/cryo_emp_tower_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_base_t0",
+        "file": "Towers.atlas/cryo_emp_tower_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_a1",
+        "file": "Towers.atlas/cryo_emp_tower_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_a2",
+        "file": "Towers.atlas/cryo_emp_tower_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_a3",
+        "file": "Towers.atlas/cryo_emp_tower_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_a4",
+        "file": "Towers.atlas/cryo_emp_tower_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_b1",
+        "file": "Towers.atlas/cryo_emp_tower_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_b2",
+        "file": "Towers.atlas/cryo_emp_tower_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_b3",
+        "file": "Towers.atlas/cryo_emp_tower_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_b4",
+        "file": "Towers.atlas/cryo_emp_tower_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cryo_emp_tower_turret_t0",
+        "file": "Towers.atlas/cryo_emp_tower_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_a1",
+        "file": "Towers.atlas/flak_cannon_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_a2",
+        "file": "Towers.atlas/flak_cannon_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_a3",
+        "file": "Towers.atlas/flak_cannon_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_a4",
+        "file": "Towers.atlas/flak_cannon_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_b1",
+        "file": "Towers.atlas/flak_cannon_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_b2",
+        "file": "Towers.atlas/flak_cannon_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_b3",
+        "file": "Towers.atlas/flak_cannon_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_b4",
+        "file": "Towers.atlas/flak_cannon_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_base_t0",
+        "file": "Towers.atlas/flak_cannon_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_a1",
+        "file": "Towers.atlas/flak_cannon_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_a2",
+        "file": "Towers.atlas/flak_cannon_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_a3",
+        "file": "Towers.atlas/flak_cannon_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_a4",
+        "file": "Towers.atlas/flak_cannon_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_b1",
+        "file": "Towers.atlas/flak_cannon_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_b2",
+        "file": "Towers.atlas/flak_cannon_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_b3",
+        "file": "Towers.atlas/flak_cannon_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_b4",
+        "file": "Towers.atlas/flak_cannon_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flak_cannon_turret_t0",
+        "file": "Towers.atlas/flak_cannon_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_a1",
+        "file": "Towers.atlas/flamethrower_bunker_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_a2",
+        "file": "Towers.atlas/flamethrower_bunker_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_a3",
+        "file": "Towers.atlas/flamethrower_bunker_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_a4",
+        "file": "Towers.atlas/flamethrower_bunker_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_b1",
+        "file": "Towers.atlas/flamethrower_bunker_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_b2",
+        "file": "Towers.atlas/flamethrower_bunker_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_b3",
+        "file": "Towers.atlas/flamethrower_bunker_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_b4",
+        "file": "Towers.atlas/flamethrower_bunker_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_base_t0",
+        "file": "Towers.atlas/flamethrower_bunker_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_a1",
+        "file": "Towers.atlas/flamethrower_bunker_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_a2",
+        "file": "Towers.atlas/flamethrower_bunker_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_a3",
+        "file": "Towers.atlas/flamethrower_bunker_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_a4",
+        "file": "Towers.atlas/flamethrower_bunker_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_b1",
+        "file": "Towers.atlas/flamethrower_bunker_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_b2",
+        "file": "Towers.atlas/flamethrower_bunker_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_b3",
+        "file": "Towers.atlas/flamethrower_bunker_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_b4",
+        "file": "Towers.atlas/flamethrower_bunker_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "flamethrower_bunker_turret_t0",
+        "file": "Towers.atlas/flamethrower_bunker_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_a1",
+        "file": "Towers.atlas/mortar_battery_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_a2",
+        "file": "Towers.atlas/mortar_battery_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_a3",
+        "file": "Towers.atlas/mortar_battery_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_a4",
+        "file": "Towers.atlas/mortar_battery_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_b1",
+        "file": "Towers.atlas/mortar_battery_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_b2",
+        "file": "Towers.atlas/mortar_battery_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_b3",
+        "file": "Towers.atlas/mortar_battery_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_b4",
+        "file": "Towers.atlas/mortar_battery_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_base_t0",
+        "file": "Towers.atlas/mortar_battery_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_a1",
+        "file": "Towers.atlas/mortar_battery_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_a2",
+        "file": "Towers.atlas/mortar_battery_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_a3",
+        "file": "Towers.atlas/mortar_battery_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_a4",
+        "file": "Towers.atlas/mortar_battery_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_b1",
+        "file": "Towers.atlas/mortar_battery_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_b2",
+        "file": "Towers.atlas/mortar_battery_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_b3",
+        "file": "Towers.atlas/mortar_battery_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_b4",
+        "file": "Towers.atlas/mortar_battery_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "mortar_battery_turret_t0",
+        "file": "Towers.atlas/mortar_battery_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_a1",
+        "file": "Towers.atlas/naval_gunboat_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_a2",
+        "file": "Towers.atlas/naval_gunboat_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_a3",
+        "file": "Towers.atlas/naval_gunboat_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_a4",
+        "file": "Towers.atlas/naval_gunboat_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_b1",
+        "file": "Towers.atlas/naval_gunboat_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_b2",
+        "file": "Towers.atlas/naval_gunboat_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_b3",
+        "file": "Towers.atlas/naval_gunboat_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_b4",
+        "file": "Towers.atlas/naval_gunboat_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_base_t0",
+        "file": "Towers.atlas/naval_gunboat_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_a1",
+        "file": "Towers.atlas/naval_gunboat_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_a2",
+        "file": "Towers.atlas/naval_gunboat_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_a3",
+        "file": "Towers.atlas/naval_gunboat_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_a4",
+        "file": "Towers.atlas/naval_gunboat_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_b1",
+        "file": "Towers.atlas/naval_gunboat_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_b2",
+        "file": "Towers.atlas/naval_gunboat_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_b3",
+        "file": "Towers.atlas/naval_gunboat_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_b4",
+        "file": "Towers.atlas/naval_gunboat_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "naval_gunboat_turret_t0",
+        "file": "Towers.atlas/naval_gunboat_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_a1",
+        "file": "Towers.atlas/radar_command_post_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_a2",
+        "file": "Towers.atlas/radar_command_post_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_a3",
+        "file": "Towers.atlas/radar_command_post_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_a4",
+        "file": "Towers.atlas/radar_command_post_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_b1",
+        "file": "Towers.atlas/radar_command_post_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_b2",
+        "file": "Towers.atlas/radar_command_post_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_b3",
+        "file": "Towers.atlas/radar_command_post_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_b4",
+        "file": "Towers.atlas/radar_command_post_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_base_t0",
+        "file": "Towers.atlas/radar_command_post_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_a1",
+        "file": "Towers.atlas/radar_command_post_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_a2",
+        "file": "Towers.atlas/radar_command_post_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_a3",
+        "file": "Towers.atlas/radar_command_post_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_a4",
+        "file": "Towers.atlas/radar_command_post_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_b1",
+        "file": "Towers.atlas/radar_command_post_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_b2",
+        "file": "Towers.atlas/radar_command_post_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_b3",
+        "file": "Towers.atlas/radar_command_post_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_b4",
+        "file": "Towers.atlas/radar_command_post_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "radar_command_post_turret_t0",
+        "file": "Towers.atlas/radar_command_post_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_a1",
+        "file": "Towers.atlas/railgun_emplacement_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_a2",
+        "file": "Towers.atlas/railgun_emplacement_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_a3",
+        "file": "Towers.atlas/railgun_emplacement_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_a4",
+        "file": "Towers.atlas/railgun_emplacement_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_b1",
+        "file": "Towers.atlas/railgun_emplacement_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_b2",
+        "file": "Towers.atlas/railgun_emplacement_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_b3",
+        "file": "Towers.atlas/railgun_emplacement_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_b4",
+        "file": "Towers.atlas/railgun_emplacement_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_base_t0",
+        "file": "Towers.atlas/railgun_emplacement_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_a1",
+        "file": "Towers.atlas/railgun_emplacement_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_a2",
+        "file": "Towers.atlas/railgun_emplacement_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_a3",
+        "file": "Towers.atlas/railgun_emplacement_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_a4",
+        "file": "Towers.atlas/railgun_emplacement_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_b1",
+        "file": "Towers.atlas/railgun_emplacement_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_b2",
+        "file": "Towers.atlas/railgun_emplacement_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_b3",
+        "file": "Towers.atlas/railgun_emplacement_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_b4",
+        "file": "Towers.atlas/railgun_emplacement_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "railgun_emplacement_turret_t0",
+        "file": "Towers.atlas/railgun_emplacement_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_a1",
+        "file": "Towers.atlas/rifle_squad_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_a2",
+        "file": "Towers.atlas/rifle_squad_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_a3",
+        "file": "Towers.atlas/rifle_squad_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_a4",
+        "file": "Towers.atlas/rifle_squad_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_b1",
+        "file": "Towers.atlas/rifle_squad_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_b2",
+        "file": "Towers.atlas/rifle_squad_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_b3",
+        "file": "Towers.atlas/rifle_squad_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_b4",
+        "file": "Towers.atlas/rifle_squad_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_base_t0",
+        "file": "Towers.atlas/rifle_squad_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_a1",
+        "file": "Towers.atlas/rifle_squad_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_a2",
+        "file": "Towers.atlas/rifle_squad_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_a3",
+        "file": "Towers.atlas/rifle_squad_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_a4",
+        "file": "Towers.atlas/rifle_squad_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_b1",
+        "file": "Towers.atlas/rifle_squad_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_b2",
+        "file": "Towers.atlas/rifle_squad_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_b3",
+        "file": "Towers.atlas/rifle_squad_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_b4",
+        "file": "Towers.atlas/rifle_squad_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifle_squad_turret_t0",
+        "file": "Towers.atlas/rifle_squad_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_a1",
+        "file": "Towers.atlas/sniper_nest_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_a2",
+        "file": "Towers.atlas/sniper_nest_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_a3",
+        "file": "Towers.atlas/sniper_nest_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_a4",
+        "file": "Towers.atlas/sniper_nest_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_b1",
+        "file": "Towers.atlas/sniper_nest_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_b2",
+        "file": "Towers.atlas/sniper_nest_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_b3",
+        "file": "Towers.atlas/sniper_nest_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_b4",
+        "file": "Towers.atlas/sniper_nest_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_base_t0",
+        "file": "Towers.atlas/sniper_nest_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_a1",
+        "file": "Towers.atlas/sniper_nest_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_a2",
+        "file": "Towers.atlas/sniper_nest_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_a3",
+        "file": "Towers.atlas/sniper_nest_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_a4",
+        "file": "Towers.atlas/sniper_nest_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_b1",
+        "file": "Towers.atlas/sniper_nest_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_b2",
+        "file": "Towers.atlas/sniper_nest_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_b3",
+        "file": "Towers.atlas/sniper_nest_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_b4",
+        "file": "Towers.atlas/sniper_nest_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "sniper_nest_turret_t0",
+        "file": "Towers.atlas/sniper_nest_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_a1",
+        "file": "Towers.atlas/supply_depot_base_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_a2",
+        "file": "Towers.atlas/supply_depot_base_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_a3",
+        "file": "Towers.atlas/supply_depot_base_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_a4",
+        "file": "Towers.atlas/supply_depot_base_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_b1",
+        "file": "Towers.atlas/supply_depot_base_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_b2",
+        "file": "Towers.atlas/supply_depot_base_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_b3",
+        "file": "Towers.atlas/supply_depot_base_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_b4",
+        "file": "Towers.atlas/supply_depot_base_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_base_t0",
+        "file": "Towers.atlas/supply_depot_base_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_a1",
+        "file": "Towers.atlas/supply_depot_turret_a1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_a2",
+        "file": "Towers.atlas/supply_depot_turret_a2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_a3",
+        "file": "Towers.atlas/supply_depot_turret_a3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_a4",
+        "file": "Towers.atlas/supply_depot_turret_a4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_b1",
+        "file": "Towers.atlas/supply_depot_turret_b1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_b2",
+        "file": "Towers.atlas/supply_depot_turret_b2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_b3",
+        "file": "Towers.atlas/supply_depot_turret_b3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_b4",
+        "file": "Towers.atlas/supply_depot_turret_b4.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "supply_depot_turret_t0",
+        "file": "Towers.atlas/supply_depot_turret_t0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "Enemies.atlas": [
+      {
+        "id": "armored_apc",
+        "file": "Enemies.atlas/armored_apc.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "armored_crew",
+        "file": "Enemies.atlas/armored_crew.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "attack_chopper",
+        "file": "Enemies.atlas/attack_chopper.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "cargo_transport",
+        "file": "Enemies.atlas/cargo_transport.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "field_medic",
+        "file": "Enemies.atlas/field_medic.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ghillie_stealth_scout",
+        "file": "Enemies.atlas/ghillie_stealth_scout.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "leviathan_mobile_command_landship",
+        "file": "Enemies.atlas/leviathan_mobile_command_landship.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "leviathan_mobile_command_landship_dmg25",
+        "file": "Enemies.atlas/leviathan_mobile_command_landship_dmg25.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "leviathan_mobile_command_landship_dmg50",
+        "file": "Enemies.atlas/leviathan_mobile_command_landship_dmg50.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "leviathan_mobile_command_landship_dmg75",
+        "file": "Enemies.atlas/leviathan_mobile_command_landship_dmg75.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "m1_titan_heavy_dropship",
+        "file": "Enemies.atlas/m1_titan_heavy_dropship.png",
+        "width": 192,
+        "height": 192,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "m1_titan_heavy_dropship_dmg25",
+        "file": "Enemies.atlas/m1_titan_heavy_dropship_dmg25.png",
+        "width": 192,
+        "height": 192,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "m1_titan_heavy_dropship_dmg50",
+        "file": "Enemies.atlas/m1_titan_heavy_dropship_dmg50.png",
+        "width": 192,
+        "height": 192,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "m1_titan_heavy_dropship_dmg75",
+        "file": "Enemies.atlas/m1_titan_heavy_dropship_dmg75.png",
+        "width": 192,
+        "height": 192,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "main_battle_tank",
+        "file": "Enemies.atlas/main_battle_tank.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "phantom_stealth_bomber",
+        "file": "Enemies.atlas/phantom_stealth_bomber.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "phantom_stealth_bomber_dmg25",
+        "file": "Enemies.atlas/phantom_stealth_bomber_dmg25.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "phantom_stealth_bomber_dmg50",
+        "file": "Enemies.atlas/phantom_stealth_bomber_dmg50.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "phantom_stealth_bomber_dmg75",
+        "file": "Enemies.atlas/phantom_stealth_bomber_dmg75.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "reactive_armor_tank",
+        "file": "Enemies.atlas/reactive_armor_tank.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "recon_drone",
+        "file": "Enemies.atlas/recon_drone.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "recon_humvee",
+        "file": "Enemies.atlas/recon_humvee.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rifleman",
+        "file": "Enemies.atlas/rifleman.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "rocket_buggy",
+        "file": "Enemies.atlas/rocket_buggy.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shielded_siege_walker",
+        "file": "Enemies.atlas/shielded_siege_walker.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shock_trooper",
+        "file": "Enemies.atlas/shock_trooper.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "valkyrie_gunship_fortress",
+        "file": "Enemies.atlas/valkyrie_gunship_fortress.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "valkyrie_gunship_fortress_dmg25",
+        "file": "Enemies.atlas/valkyrie_gunship_fortress_dmg25.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "valkyrie_gunship_fortress_dmg50",
+        "file": "Enemies.atlas/valkyrie_gunship_fortress_dmg50.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "valkyrie_gunship_fortress_dmg75",
+        "file": "Enemies.atlas/valkyrie_gunship_fortress_dmg75.png",
+        "width": 224,
+        "height": 224,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "VFX.atlas": [
+      {
+        "id": "proj_bullet_tracer",
+        "file": "VFX.atlas/proj_bullet_tracer.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "proj_flak_shell",
+        "file": "VFX.atlas/proj_flak_shell.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "proj_mortar_shell",
+        "file": "VFX.atlas/proj_mortar_shell.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "proj_rocket",
+        "file": "VFX.atlas/proj_rocket.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "proj_sniper_ap",
+        "file": "VFX.atlas/proj_sniper_ap.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "prop_sandbag_light_cleared",
+        "file": "VFX.atlas/prop_sandbag_light_cleared.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "prop_sandbag_light_intact",
+        "file": "VFX.atlas/prop_sandbag_light_intact.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_crater_decal",
+        "file": "VFX.atlas/vfx_crater_decal.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_explosion_0",
+        "file": "VFX.atlas/vfx_explosion_0.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_explosion_1",
+        "file": "VFX.atlas/vfx_explosion_1.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_explosion_2",
+        "file": "VFX.atlas/vfx_explosion_2.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_explosion_3",
+        "file": "VFX.atlas/vfx_explosion_3.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_flak_burst",
+        "file": "VFX.atlas/vfx_flak_burst.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_hatch_open_0",
+        "file": "VFX.atlas/vfx_hatch_open_0.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_hatch_open_1",
+        "file": "VFX.atlas/vfx_hatch_open_1.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_hatch_open_2",
+        "file": "VFX.atlas/vfx_hatch_open_2.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_muzzle_flash",
+        "file": "VFX.atlas/vfx_muzzle_flash.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_parachute_drop_0",
+        "file": "VFX.atlas/vfx_parachute_drop_0.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_parachute_drop_1",
+        "file": "VFX.atlas/vfx_parachute_drop_1.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_parachute_drop_2",
+        "file": "VFX.atlas/vfx_parachute_drop_2.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_parachute_drop_3",
+        "file": "VFX.atlas/vfx_parachute_drop_3.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_radar_pulse",
+        "file": "VFX.atlas/vfx_radar_pulse.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "vfx_stealth_strip",
+        "file": "VFX.atlas/vfx_stealth_strip.png",
+        "width": 96,
+        "height": 96,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "UI.atlas": [
+      {
+        "id": "badge_air",
+        "file": "UI.atlas/badge_air.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_energy_shield",
+        "file": "UI.atlas/badge_energy_shield.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_era_armor",
+        "file": "UI.atlas/badge_era_armor.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_field_repair",
+        "file": "UI.atlas/badge_field_repair.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_heavy_armor",
+        "file": "UI.atlas/badge_heavy_armor.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_light_armor",
+        "file": "UI.atlas/badge_light_armor.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "badge_stealth",
+        "file": "UI.atlas/badge_stealth.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_cancel_x",
+        "file": "UI.atlas/ui_cancel_x.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_confirm_check",
+        "file": "UI.atlas/ui_confirm_check.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_gold_star",
+        "file": "UI.atlas/ui_gold_star.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_range_invalid",
+        "file": "UI.atlas/ui_range_invalid.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_range_valid",
+        "file": "UI.atlas/ui_range_valid.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_streak_shield",
+        "file": "UI.atlas/ui_streak_shield.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "ui_war_credit",
+        "file": "UI.atlas/ui_war_credit.png",
+        "width": 64,
+        "height": 64,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "Maps.atlas": [
+      "boot_camp_proving_grounds_bg.png"
+    ],
+    "Shop.atlas": [
+      {
+        "id": "shop_gold_stars_100",
+        "file": "Shop.atlas/shop_gold_stars_100.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_recruit_starter_pack",
+        "file": "Shop.atlas/shop_recruit_starter_pack.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_gold_stars_550",
+        "file": "Shop.atlas/shop_gold_stars_550.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_gold_stars_1200",
+        "file": "Shop.atlas/shop_gold_stars_1200.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_supporter_pack",
+        "file": "Shop.atlas/shop_supporter_pack.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_gold_stars_2500",
+        "file": "Shop.atlas/shop_gold_stars_2500.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "shop_goldstars_tier5",
+        "file": "Shop.atlas/shop_goldstars_tier5.png",
+        "width": 360,
+        "height": 220,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "Heroes.atlas": [
+      {
+        "id": "portrait_capt_marcus_voltaic_cole",
+        "file": "Heroes.atlas/portrait_capt_marcus_voltaic_cole.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "portrait_col_ghost_mercer",
+        "file": "Heroes.atlas/portrait_col_ghost_mercer.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "portrait_gen_quartermaster_brooks",
+        "file": "Heroes.atlas/portrait_gen_quartermaster_brooks.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "portrait_maj_elena_valkyrie_rostova",
+        "file": "Heroes.atlas/portrait_maj_elena_valkyrie_rostova.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "portrait_sgt_vance_ironclad",
+        "file": "Heroes.atlas/portrait_sgt_vance_ironclad.png",
+        "width": 256,
+        "height": 256,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_common",
+        "file": "Heroes.atlas/skin_capt_marcus_voltaic_cole_common.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_default",
+        "file": "Heroes.atlas/skin_capt_marcus_voltaic_cole_default.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_mastery",
+        "file": "Heroes.atlas/skin_capt_marcus_voltaic_cole_mastery.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_capt_marcus_voltaic_cole_winter",
+        "file": "Heroes.atlas/skin_capt_marcus_voltaic_cole_winter.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_col_ghost_mercer_common",
+        "file": "Heroes.atlas/skin_col_ghost_mercer_common.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_col_ghost_mercer_default",
+        "file": "Heroes.atlas/skin_col_ghost_mercer_default.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_col_ghost_mercer_mastery",
+        "file": "Heroes.atlas/skin_col_ghost_mercer_mastery.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_col_ghost_mercer_winter",
+        "file": "Heroes.atlas/skin_col_ghost_mercer_winter.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_common",
+        "file": "Heroes.atlas/skin_gen_quartermaster_brooks_common.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_default",
+        "file": "Heroes.atlas/skin_gen_quartermaster_brooks_default.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_mastery",
+        "file": "Heroes.atlas/skin_gen_quartermaster_brooks_mastery.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_gen_quartermaster_brooks_winter",
+        "file": "Heroes.atlas/skin_gen_quartermaster_brooks_winter.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_common",
+        "file": "Heroes.atlas/skin_maj_elena_valkyrie_rostova_common.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_default",
+        "file": "Heroes.atlas/skin_maj_elena_valkyrie_rostova_default.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_mastery",
+        "file": "Heroes.atlas/skin_maj_elena_valkyrie_rostova_mastery.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_maj_elena_valkyrie_rostova_winter",
+        "file": "Heroes.atlas/skin_maj_elena_valkyrie_rostova_winter.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_sgt_vance_ironclad_common",
+        "file": "Heroes.atlas/skin_sgt_vance_ironclad_common.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_sgt_vance_ironclad_default",
+        "file": "Heroes.atlas/skin_sgt_vance_ironclad_default.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_sgt_vance_ironclad_mastery",
+        "file": "Heroes.atlas/skin_sgt_vance_ironclad_mastery.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "id": "skin_sgt_vance_ironclad_winter",
+        "file": "Heroes.atlas/skin_sgt_vance_ironclad_winter.png",
+        "width": 128,
+        "height": 128,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ]
+  },
+  "heroSkins": {
+    "sgt_vance_ironclad": [
+      "skin_sgt_vance_ironclad_default",
+      "skin_sgt_vance_ironclad_common",
+      "skin_sgt_vance_ironclad_winter",
+      "skin_sgt_vance_ironclad_mastery"
+    ],
+    "maj_elena_valkyrie_rostova": [
+      "skin_maj_elena_valkyrie_rostova_default",
+      "skin_maj_elena_valkyrie_rostova_common",
+      "skin_maj_elena_valkyrie_rostova_winter",
+      "skin_maj_elena_valkyrie_rostova_mastery"
+    ],
+    "capt_marcus_voltaic_cole": [
+      "skin_capt_marcus_voltaic_cole_default",
+      "skin_capt_marcus_voltaic_cole_common",
+      "skin_capt_marcus_voltaic_cole_winter",
+      "skin_capt_marcus_voltaic_cole_mastery"
+    ],
+    "gen_quartermaster_brooks": [
+      "skin_gen_quartermaster_brooks_default",
+      "skin_gen_quartermaster_brooks_common",
+      "skin_gen_quartermaster_brooks_winter",
+      "skin_gen_quartermaster_brooks_mastery"
+    ],
+    "col_ghost_mercer": [
+      "skin_col_ghost_mercer_default",
+      "skin_col_ghost_mercer_common",
+      "skin_col_ghost_mercer_winter",
+      "skin_col_ghost_mercer_mastery"
+    ]
+  },
+  "appIcon": "AppIcon.appiconset/AppIcon-1024.png"
+}

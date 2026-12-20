@@ -1,0 +1,590 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  canUpgrade,
+  designTowerById,
+  difficultyById,
+  heroById,
+  MVP_TOWERS,
+  normalizeDifficulty,
+  towerById,
+  upgradeCost,
+  priceOf,
+} from "../game/catalog";
+import { artUrl, loadArt } from "../game/assets";
+import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
+import { MatchSim } from "../game/sim";
+import { setAudioEnabled } from "../game/audio";
+import type { MatchSnapshot } from "../game/types";
+import type { SaveData } from "../meta/save";
+import type { PendingMatch } from "../App";
+
+const RADIO = [
+  {
+    id: "w1",
+    text: "Recruit, drag a Rifle Squad from the armory onto the field, then tap ✓ to confirm.",
+  },
+  {
+    id: "w3",
+    text: "Tap your tower to open upgrades. Pick a path.",
+  },
+  {
+    id: "w12",
+    text: "Stealth contacts incoming — they'll slip past towers that can't see them. Deploy a Radar & Command Post, or use Mortar zone fire.",
+  },
+  {
+    id: "w40",
+    text: "M1-Titan Dropship inbound! Heavy Armor — bring explosives or AP rounds, and be ready for what bails out.",
+  },
+] as const;
+
+function abilityShort(name: string) {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length === 1) return name.slice(0, 7);
+  return words.map((w) => w[0]).join("").slice(0, 4);
+}
+
+const SHOP = [
+  { id: "rifle_squad", short: "Rifle" },
+  { id: "sniper_nest", short: "Sniper" },
+  { id: "bazooka_team", short: "Bazooka" },
+  { id: "flak_cannon", short: "Flak" },
+  { id: "mortar_battery", short: "Mortar" },
+  { id: "radar_command_post", short: "Radar" },
+];
+
+export function MatchScreen({
+  save,
+  pending,
+  onSave,
+  onExit,
+  onFinished,
+}: {
+  save: SaveData;
+  pending: PendingMatch;
+  onSave: (s: SaveData) => void;
+  onExit: () => void;
+  onFinished: (result: ReturnType<MatchSim["result"]>, discovered: string[]) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const simRef = useRef<MatchSim | null>(null);
+  const [hud, setHud] = useState<MatchSnapshot | null>(null);
+  const [pauseMenu, setPauseMenu] = useState(false);
+  const finished = useRef(false);
+  const dragging = useRef(false);
+  const [confirmPos, setConfirmPos] = useState<{ x: number; y: number } | null>(null);
+  const [radio, setRadio] = useState<(typeof RADIO)[number] | null>(null);
+  const [sellAsk, setSellAsk] = useState(false);
+  const seenRef = useRef<string[]>([...(save.radioSeen ?? [])]);
+  const radioUntil = useRef(0);
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  function markRadio(id: string) {
+    if (seenRef.current.includes(id)) return;
+    seenRef.current = [...seenRef.current, id];
+    onSaveRef.current({ ...saveRef.current, radioSeen: seenRef.current });
+  }
+
+  function dismissRadio() {
+    if (!radio) return;
+    markRadio(radio.id);
+    setRadio(null);
+  }
+
+  useEffect(() => {
+    setAudioEnabled(save.settings.sound);
+    void loadArt();
+    const sim = new MatchSim({
+      difficulty: pending.difficulty,
+      heroId: pending.heroId,
+      heroSkin: pending.heroId ? save.skinsEquipped[pending.heroId] ?? "" : "",
+      consumables: pending.consumables,
+      perks: save.perks,
+      autoStart: save.settings.autoStart,
+      reducedVfx: save.settings.reducedVfx,
+      sound: save.settings.sound,
+    });
+    simRef.current = sim;
+    setHud(sim.snapshot());
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      sim.update(dt);
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) renderMatch(ctx, sim, canvas.clientWidth, canvas.clientHeight);
+      }
+      if (now - sim.lastHud > 80) {
+        sim.lastHud = now;
+        const snap = sim.snapshot();
+        setHud(snap);
+        const placed = sim.towers.some((t) => !t.isHero);
+        const upgraded = sim.towers.some((t) => t.pathA + t.pathB > 0) || Boolean(sim.selected() && !sim.selected()?.isHero);
+        const detecting = sim.towers.some(
+          (t) => t.typeId === "radar_command_post" || t.typeId === "mortar_battery" || t.pathB >= 1,
+        );
+        const queue: (typeof RADIO)[number][] = [];
+        if (!seenRef.current.includes("w1") && !placed) queue.push(RADIO[0]);
+        if (!seenRef.current.includes("w3") && snap.wave === 2 && !snap.waveActive && !upgraded) queue.push(RADIO[1]);
+        if (!seenRef.current.includes("w12") && snap.wave === 11 && !snap.waveActive && !detecting) queue.push(RADIO[2]);
+        if (!seenRef.current.includes("w40") && (snap.bossIncoming || snap.wave >= 40 || Boolean(snap.siren))) queue.push(RADIO[3]);
+        if (placed) markRadio("w1");
+        if (upgraded) markRadio("w3");
+        if (detecting || snap.wave >= 12) markRadio("w12");
+        setRadio((cur) => {
+          const finishedEarly =
+            (cur?.id === "w1" && placed) ||
+            (cur?.id === "w3" && upgraded) ||
+            (cur?.id === "w12" && (detecting || snap.wave >= 12));
+          if (cur && !finishedEarly && now < radioUntil.current) return cur;
+          if (cur) markRadio(cur.id);
+          const next = queue.find((c) => !seenRef.current.includes(c.id)) ?? null;
+          if (next) radioUntil.current = now + 6000;
+          return next;
+        });
+      }
+      if ((sim.victory || sim.defeat) && !finished.current) {
+        finished.current = true;
+        setTimeout(() => onFinishedRef.current(sim.result(), [...sim.discovered]), 700);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const onResize = () => fitCanvas(canvasRef.current);
+    onResize();
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    const canvas = canvasRef.current;
+    const blockScroll = (event: TouchEvent) => {
+      if (sim.placingType || dragging.current) event.preventDefault();
+    };
+    canvas?.addEventListener("touchmove", blockScroll, { passive: false });
+    canvas?.addEventListener("touchstart", blockScroll, { passive: false });
+    document.addEventListener("touchmove", blockScroll, { passive: false });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      canvas?.removeEventListener("touchmove", blockScroll);
+      canvas?.removeEventListener("touchstart", blockScroll);
+      document.removeEventListener("touchmove", blockScroll);
+    };
+    // Match is created once per deploy.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
+
+  const sim = simRef.current;
+  const selected = sim?.selected() ?? null;
+  useEffect(() => {
+    setSellAsk(false);
+  }, [hud?.selectedTowerId]);
+  const difficulty = normalizeDifficulty(pending.difficulty);
+  const diff = difficultyById[difficulty];
+
+  function fitCanvas(canvas: HTMLCanvasElement | null) {
+    if (!canvas) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  }
+
+  function worldFromClient(clientX: number, clientY: number, pointerType: string, liftFinger = false) {
+    const canvas = canvasRef.current!;
+    const lift = liftFinger && pointerType !== "mouse" ? 56 : 0;
+    return canvasToWorld(canvas, clientX, clientY - lift);
+  }
+
+  function worldFromEvent(e: React.PointerEvent<HTMLCanvasElement>, liftFinger = false) {
+    return worldFromClient(e.clientX, e.clientY, e.pointerType, liftFinger);
+  }
+
+  function ghostFromClient(clientX: number, clientY: number, pointerType: string) {
+    const s = simRef.current;
+    const canvas = canvasRef.current;
+    if (!s?.placingType || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return;
+    const g = worldFromClient(clientX, clientY, pointerType, true);
+    s.moveGhost(g.x, g.y, false);
+    updateConfirm(s);
+  }
+
+  function beginShopDrag(typeId: string, e: React.PointerEvent<HTMLButtonElement>) {
+    const s = simRef.current;
+    if (!s) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    s.beginPlace(typeId);
+    dragging.current = true;
+    setHud(s.snapshot());
+  }
+
+  function updateConfirm(s: MatchSim) {
+    const canvas = canvasRef.current;
+    if (!canvas || !s.ghost) {
+      setConfirmPos(null);
+      return;
+    }
+    const pt = worldToClient(canvas, s.ghost.x, s.ghost.y);
+    const x = Math.max(56, Math.min(window.innerWidth - 56, pt.x));
+    const y = Math.max(96, pt.y - 28);
+    setConfirmPos({ x, y });
+    setHud(s.snapshot());
+  }
+
+  return (
+    <div className={`match-root ${hud?.paused ? "paused" : ""}`}>
+      <div className="match-top">
+        <div className="hud-chip cash">${hud?.cash ?? 0}</div>
+        <div className="hud-chip lives">♥ {hud?.lives ?? 0}</div>
+        <div className="hud-chip wave">
+          WAVE {hud?.wave ?? 0}/{hud?.endWave ?? diff.end_wave}
+          {hud?.bossIncoming && <img className="boss-pip" src={artUrl("Enemies.atlas/m1_titan_heavy_dropship.png")} alt="" />}
+        </div>
+        <button className="hud-btn" onClick={() => simRef.current?.toggleSpeed()}>
+          {hud?.speed ?? 1}x
+        </button>
+        <button
+          className="hud-btn"
+          onClick={() => {
+            simRef.current?.setPaused(true);
+            setPauseMenu(true);
+          }}
+        >
+          II
+        </button>
+      </div>
+      {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
+      {hud?.boss && (
+        <div className="boss-bar">
+          <span>
+            {hud.boss.name.toUpperCase().includes("TITAN") ? "M1-TITAN" : hud.boss.name} · {Math.ceil(hud.boss.hp)} HP
+          </span>
+          <div className="boss-track segmented">
+            {[0, 1, 2, 3].map((i) => {
+              const ratio = hud.boss!.hp / hud.boss!.maxHp;
+              const fill = Math.max(0, Math.min(1, ratio * 4 - i));
+              return (
+                <i key={i}>
+                  <b style={{ width: `${fill * 100}%` }} />
+                </i>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {radio && (
+        <button className="radio-callout" onClick={dismissRadio}>
+          <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId ?? "sgt_vance_ironclad"}.png`)} alt="" />
+          <span>{radio.text}</span>
+        </button>
+      )}
+      {hud?.message && <div className="match-toast">{hud.message}</div>}
+      {hud?.pendingObstacle && (
+        <div className="obstacle-pop">
+          <b>Clear Sandbags — ${hud.pendingObstacle.cost}</b>
+          <div>
+            <button
+              onClick={() => {
+                simRef.current?.confirmClearObstacle();
+                setHud(simRef.current?.snapshot() ?? null);
+              }}
+            >
+              Confirm
+            </button>
+            <button
+              onClick={() => {
+                simRef.current?.cancelClearObstacle();
+                setHud(simRef.current?.snapshot() ?? null);
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      <canvas
+        ref={canvasRef}
+        className="match-canvas"
+        onPointerDown={(e) => {
+          const s = simRef.current;
+          if (!s) return;
+          e.preventDefault();
+          (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+          const p = worldFromEvent(e);
+          if (s.tapCrate(p.x, p.y)) return;
+          if (s.targetingAbility) {
+            s.confirmAbilityTarget(p.x, p.y);
+            return;
+          }
+          if (s.placingType) {
+            dragging.current = true;
+            const g = worldFromEvent(e, true);
+            s.moveGhost(g.x, g.y, false);
+            updateConfirm(s);
+            return;
+          }
+          s.selectAt(p.x, p.y);
+        }}
+        onPointerMove={(e) => {
+          const s = simRef.current;
+          if (!s || !s.placingType || !dragging.current) return;
+          e.preventDefault();
+          const g = worldFromEvent(e, true);
+          s.moveGhost(g.x, g.y, false);
+          updateConfirm(s);
+        }}
+        onPointerCancel={() => {
+          dragging.current = false;
+        }}
+        onPointerUp={(e) => {
+          const s = simRef.current;
+          if (!s) return;
+          const p = worldFromEvent(e);
+          if (s.placingType) {
+            const g = worldFromEvent(e, true);
+            s.moveGhost(g.x, g.y, false);
+            dragging.current = false;
+            updateConfirm(s);
+            return;
+          }
+          if (s.selected()?.typeId === "mortar_battery") s.setMortarZone(p.x, p.y);
+        }}
+      />
+      {hud?.ghost && hud.placingType && confirmPos && (
+        <div className="confirm-pair" style={{ left: confirmPos.x, top: confirmPos.y }}>
+          <button
+            className="ok"
+            onClick={() => {
+              simRef.current?.confirmPlace();
+              setConfirmPos(null);
+            }}
+          >
+            <img src={artUrl("UI.atlas/ui_confirm_check.png")} alt="Confirm" />
+          </button>
+          <button
+            className="no"
+            onClick={() => {
+              simRef.current?.cancelPlace();
+              setConfirmPos(null);
+            }}
+          >
+            <img src={artUrl("UI.atlas/ui_cancel_x.png")} alt="Cancel" />
+          </button>
+        </div>
+      )}
+      <div className="ability-bar">
+        {(hud?.abilities ?? []).map((ab) => (
+          <button
+            key={ab.id}
+            className={`ability-btn ${ab.ready ? "ready" : ""} ${ab.locked ? "locked" : ""}`}
+            title={ab.hint}
+            onClick={() => simRef.current?.fireAbility(ab.id)}
+          >
+            <span>{abilityShort(ab.name)}</span>
+            {!ab.ready && !ab.locked && <i style={{ height: `${(ab.cooldown / Math.max(0.01, ab.maxCooldown)) * 100}%` }} />}
+          </button>
+        ))}
+      </div>
+      <div className="shop-rail">
+        {SHOP.map((t) => {
+          const cost = simRef.current?.placeCost(t.id) ?? towerById[t.id].base.cost;
+          return (
+            <button
+              key={t.id}
+              className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
+              onPointerDown={(e) => beginShopDrag(t.id, e)}
+              onPointerMove={(e) => {
+                if (!dragging.current) return;
+                e.preventDefault();
+                ghostFromClient(e.clientX, e.clientY, e.pointerType);
+              }}
+              onPointerUp={() => {
+                dragging.current = false;
+              }}
+              onPointerCancel={() => {
+                dragging.current = false;
+              }}
+              onClick={() => simRef.current?.beginPlace(t.id)}
+            >
+              <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
+              <b>{t.short}</b>
+              <em>${cost}</em>
+            </button>
+          );
+        })}
+        {pending.heroId && !sim?.towers.some((tw) => tw.isHero) && (
+          <button
+            className="shop-card hero"
+            onPointerDown={(e) => beginShopDrag("hero", e)}
+            onPointerMove={(e) => {
+              if (!dragging.current) return;
+              e.preventDefault();
+              ghostFromClient(e.clientX, e.clientY, e.pointerType);
+            }}
+            onPointerUp={() => {
+              dragging.current = false;
+            }}
+            onPointerCancel={() => {
+              dragging.current = false;
+            }}
+            onClick={() => simRef.current?.beginPlace("hero")}
+          >
+            <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId}.png`)} alt="" />
+            <b>Hero</b>
+            <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
+          </button>
+        )}
+      </div>
+      <div className="match-bottom">
+        {selected && !selected.isHero && (
+          <UpgradeDrawer
+            sim={sim!}
+            difficulty={difficulty}
+            cash={hud?.cash ?? 0}
+            sellAsk={sellAsk}
+            onSellAsk={setSellAsk}
+          />
+        )}
+        {selected?.isHero && (
+          <div className="upgrade-drawer hero-drawer">
+            <strong>
+              {heroById[selected.heroId ?? ""]?.name} · Lv {hud?.heroLevel}
+            </strong>
+            <span>
+              XP {Math.floor(hud?.heroXp ?? 0)} / {hud?.heroXpNext}
+            </span>
+          </div>
+        )}
+        <div className="start-row">
+          <label className="auto-toggle">
+            <input
+              type="checkbox"
+              checked={hud?.autoStart ?? false}
+              onChange={(e) => simRef.current?.setAutoStart(e.target.checked)}
+            />
+            Auto
+          </label>
+          <button className="start-wave" disabled={!hud?.canStartWave} onClick={() => simRef.current?.startWave()}>
+            {hud?.waveActive ? "WAVE IN PROGRESS" : hud && hud.wave >= hud.endWave ? "COMPLETE" : "START WAVE"}
+          </button>
+        </div>
+      </div>
+      {pauseMenu && (
+        <div className="modal-back">
+          <div className="modal">
+            <h2>Paused</h2>
+            <button
+              onClick={() => {
+                simRef.current?.setPaused(false);
+                setPauseMenu(false);
+              }}
+            >
+              Resume
+            </button>
+            <button onClick={onExit}>Quit to HQ</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UpgradeDrawer({
+  sim,
+  difficulty,
+  cash,
+  sellAsk,
+  onSellAsk,
+}: {
+  sim: MatchSim;
+  difficulty: PendingMatch["difficulty"];
+  cash: number;
+  sellAsk: boolean;
+  onSellAsk: (v: boolean) => void;
+}) {
+  const t = sim.selected();
+  if (!t) return null;
+  const design = designTowerById[t.typeId];
+  const nextA = t.pathA + 1;
+  const nextB = t.pathB + 1;
+  const aOk = canUpgrade(t.pathA, t.pathB, "A");
+  const bOk = canUpgrade(t.pathA, t.pathB, "B");
+  const costA = nextA <= 4 ? priceOf(upgradeCost(t.typeId, "A", nextA), difficulty) : 0;
+  const costB = nextB <= 4 ? priceOf(upgradeCost(t.typeId, "B", nextB), difficulty) : 0;
+  const refund = Math.floor(t.spent * sim.sellRatio);
+  const lockA = !aOk && nextA <= 4 ? `Locked: Path B is Tier ${t.pathB} — the other path caps at Tier 2 (4/2 rule).` : "";
+  const lockB = !bOk && nextB <= 4 ? `Locked: Path A is Tier ${t.pathA} — the other path caps at Tier 2 (4/2 rule).` : "";
+  return (
+    <div className="upgrade-drawer">
+      <div className="drawer-head">
+        <div>
+          <strong>{design?.name}</strong>
+          <span>
+            {t.pathA}/{t.pathB}
+          </span>
+        </div>
+        {t.typeId !== "radar_command_post" && (
+          <button onClick={() => sim.cycleTargeting()}>{t.targeting.replace("_", " ").toUpperCase()}</button>
+        )}
+        <button
+          className="sell"
+          onClick={() => {
+            if (!sellAsk) onSellAsk(true);
+            else {
+              sim.sellSelected();
+              onSellAsk(false);
+            }
+          }}
+        >
+          {sellAsk ? `Sell for $${refund}?` : `SELL $${refund}`}
+        </button>
+      </div>
+      <div className="paths">
+        <button
+          className={!aOk && nextA <= 4 ? "locked" : ""}
+          disabled={nextA > 4}
+          onClick={() => {
+            if (!aOk) {
+              sim.note(lockA || "4/2 lock");
+              return;
+            }
+            sim.upgrade("A");
+          }}
+        >
+          <small>PATH A {nextA <= 4 ? `T${nextA}` : "MAX"}</small>
+          <b>{nextA <= 4 ? design?.pathA[nextA - 1]?.name : "Maxed"}</b>
+          <em className={cash < costA ? "poor" : ""}>{nextA <= 4 ? `$${costA}` : "—"}</em>
+          {lockA && <i>{lockA}</i>}
+        </button>
+        <button
+          className={!bOk && nextB <= 4 ? "locked" : ""}
+          disabled={nextB > 4}
+          onClick={() => {
+            if (!bOk) {
+              sim.note(lockB || "4/2 lock");
+              return;
+            }
+            sim.upgrade("B");
+          }}
+        >
+          <small>PATH B {nextB <= 4 ? `T${nextB}` : "MAX"}</small>
+          <b>{nextB <= 4 ? design?.pathB[nextB - 1]?.name : "Maxed"}</b>
+          <em className={cash < costB ? "poor" : ""}>{nextB <= 4 ? `$${costB}` : "—"}</em>
+          {nextB === 4 && <i>Unlocks: {towerById[t.typeId].active_ability?.name ?? "ability"}</i>}
+          {lockB && <i>{lockB}</i>}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+void MVP_TOWERS;

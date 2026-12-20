@@ -1,0 +1,3092 @@
+{
+  "schema_version": "1.0.0",
+  "game": "Iron Front TD",
+  "starting_cash": 650,
+  "end_of_wave_bonus_formula": "99 + wave",
+  "pop_cash_scaling_tiers": [
+    {
+      "waves": "1-50",
+      "multiplier": 1
+    },
+    {
+      "waves": "51-60",
+      "multiplier": 0.5
+    },
+    {
+      "waves": "61-85",
+      "multiplier": 0.2
+    },
+    {
+      "waves": "86+ (Freeplay)",
+      "multiplier": 0.1
+    }
+  ],
+  "freeplay_scaling_formula": {
+    "start_wave": 86,
+    "hp_multiplier": "1.08^(wave - 85) for W86-110; 1.08^25 * 1.12^(wave - 110) for W111+",
+    "speed_multiplier": "min(1.60, 1.00 + 0.02 * (wave - 85))",
+    "boss_frequency": "Boss wave every 5 waves; Phantoms from W90+; Leviathan every 10 waves; Fortified (+50% HP) from W100+",
+    "simultaneous_enemy_cap": 600
+  },
+  "enemies": [
+    {
+      "id": "rifleman",
+      "name": "Rifleman",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [],
+      "hp": 1,
+      "speed_tiles_per_sec": 1.45,
+      "speed_tier": "medium",
+      "layer_pop_cash": 1,
+      "total_pop_cash_100pct": 1,
+      "total_rbe": 1,
+      "leak_damage": 1,
+      "total_leak_value": 1,
+      "first_appearance_wave": 1,
+      "children_on_destroy": []
+    },
+    {
+      "id": "shock_trooper",
+      "name": "Shock Trooper",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [],
+      "hp": 4,
+      "speed_tiles_per_sec": 2.05,
+      "speed_tier": "fast",
+      "layer_pop_cash": 4,
+      "total_pop_cash_100pct": 4,
+      "total_rbe": 4,
+      "leak_damage": 3,
+      "total_leak_value": 3,
+      "first_appearance_wave": 6,
+      "children_on_destroy": []
+    },
+    {
+      "id": "ghillie_stealth_scout",
+      "name": "Ghillie Stealth Scout",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [
+        "stealth"
+      ],
+      "hp": 3,
+      "speed_tiles_per_sec": 1.45,
+      "speed_tier": "medium",
+      "layer_pop_cash": 4,
+      "total_pop_cash_100pct": 4,
+      "total_rbe": 3,
+      "leak_damage": 2,
+      "total_leak_value": 2,
+      "first_appearance_wave": 12,
+      "children_on_destroy": []
+    },
+    {
+      "id": "field_medic",
+      "name": "Field Medic",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [
+        "field_repair"
+      ],
+      "hp": 5,
+      "speed_tiles_per_sec": 1.45,
+      "speed_tier": "medium",
+      "layer_pop_cash": 6,
+      "total_pop_cash_100pct": 7,
+      "total_rbe": 6,
+      "leak_damage": 3,
+      "total_leak_value": 4,
+      "first_appearance_wave": 18,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "armored_crew",
+      "name": "Armored Crew",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [],
+      "hp": 3,
+      "speed_tiles_per_sec": 1.45,
+      "speed_tier": "medium",
+      "layer_pop_cash": 3,
+      "total_pop_cash_100pct": 3,
+      "total_rbe": 3,
+      "leak_damage": 3,
+      "total_leak_value": 3,
+      "first_appearance_wave": 24,
+      "children_on_destroy": []
+    },
+    {
+      "id": "recon_humvee",
+      "name": "Recon Humvee",
+      "class": "light_vehicle",
+      "domain": "ground",
+      "traits": [],
+      "hp": 8,
+      "speed_tiles_per_sec": 2.05,
+      "speed_tier": "fast",
+      "layer_pop_cash": 10,
+      "total_pop_cash_100pct": 12,
+      "total_rbe": 10,
+      "leak_damage": 2,
+      "total_leak_value": 4,
+      "first_appearance_wave": 9,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "rocket_buggy",
+      "name": "Rocket Buggy",
+      "class": "light_vehicle",
+      "domain": "ground",
+      "traits": [
+        "light_armor"
+      ],
+      "hp": 6,
+      "speed_tiles_per_sec": 2.65,
+      "speed_tier": "very_fast",
+      "layer_pop_cash": 8,
+      "total_pop_cash_100pct": 9,
+      "total_rbe": 7,
+      "leak_damage": 2,
+      "total_leak_value": 3,
+      "first_appearance_wave": 15,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "armored_apc",
+      "name": "Armored APC",
+      "class": "light_vehicle",
+      "domain": "ground",
+      "traits": [
+        "light_armor"
+      ],
+      "hp": 20,
+      "speed_tiles_per_sec": 1.45,
+      "speed_tier": "medium",
+      "layer_pop_cash": 22,
+      "total_pop_cash_100pct": 26,
+      "total_rbe": 24,
+      "leak_damage": 4,
+      "total_leak_value": 8,
+      "first_appearance_wave": 17,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "main_battle_tank",
+      "name": "Main Battle Tank",
+      "class": "heavy_armor",
+      "domain": "ground",
+      "traits": [
+        "heavy_armor"
+      ],
+      "hp": 60,
+      "speed_tiles_per_sec": 1.05,
+      "speed_tier": "slow",
+      "layer_pop_cash": 55,
+      "total_pop_cash_100pct": 61,
+      "total_rbe": 66,
+      "leak_damage": 8,
+      "total_leak_value": 14,
+      "first_appearance_wave": 24,
+      "children_on_destroy": [
+        {
+          "enemyId": "armored_crew",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "reactive_armor_tank",
+      "name": "Reactive-Armor Tank",
+      "class": "heavy_armor",
+      "domain": "ground",
+      "traits": [
+        "era_armor"
+      ],
+      "hp": 75,
+      "speed_tiles_per_sec": 1.05,
+      "speed_tier": "slow",
+      "layer_pop_cash": 75,
+      "total_pop_cash_100pct": 81,
+      "total_rbe": 81,
+      "leak_damage": 10,
+      "total_leak_value": 16,
+      "first_appearance_wave": 33,
+      "children_on_destroy": [
+        {
+          "enemyId": "armored_crew",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "shielded_siege_walker",
+      "name": "Shielded Siege Walker",
+      "class": "heavy_armor",
+      "domain": "ground",
+      "traits": [
+        "energy_shield",
+        "heavy_armor"
+      ],
+      "hp": 120,
+      "speed_tiles_per_sec": 0.75,
+      "speed_tier": "very_slow",
+      "layer_pop_cash": 110,
+      "total_pop_cash_100pct": 121,
+      "total_rbe": 131,
+      "leak_damage": 14,
+      "total_leak_value": 23,
+      "first_appearance_wave": 36,
+      "children_on_destroy": [
+        {
+          "enemyId": "shock_trooper",
+          "count": 2
+        },
+        {
+          "enemyId": "armored_crew",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "recon_drone",
+      "name": "Recon Drone",
+      "class": "air",
+      "domain": "air",
+      "traits": [
+        "stealth",
+        "air"
+      ],
+      "hp": 4,
+      "speed_tiles_per_sec": 2.05,
+      "speed_tier": "fast",
+      "layer_pop_cash": 6,
+      "total_pop_cash_100pct": 6,
+      "total_rbe": 4,
+      "leak_damage": 3,
+      "total_leak_value": 3,
+      "first_appearance_wave": 28,
+      "children_on_destroy": []
+    },
+    {
+      "id": "attack_chopper",
+      "name": "Attack Chopper",
+      "class": "air",
+      "domain": "air",
+      "traits": [
+        "air",
+        "light_armor"
+      ],
+      "hp": 30,
+      "speed_tiles_per_sec": 2.05,
+      "speed_tier": "fast",
+      "layer_pop_cash": 32,
+      "total_pop_cash_100pct": 36,
+      "total_rbe": 34,
+      "leak_damage": 6,
+      "total_leak_value": 9,
+      "first_appearance_wave": 22,
+      "children_on_destroy": [
+        {
+          "enemyId": "shock_trooper",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "cargo_transport",
+      "name": "Cargo Transport",
+      "class": "air",
+      "domain": "air",
+      "traits": [
+        "air"
+      ],
+      "hp": 80,
+      "speed_tiles_per_sec": 1.05,
+      "speed_tier": "slow",
+      "layer_pop_cash": 65,
+      "total_pop_cash_100pct": 80,
+      "total_rbe": 93,
+      "leak_damage": 8,
+      "total_leak_value": 15,
+      "first_appearance_wave": 30,
+      "children_on_destroy": [
+        {
+          "enemyId": "recon_humvee",
+          "count": 1
+        },
+        {
+          "enemyId": "rifleman",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "m1_titan_heavy_dropship",
+      "name": "M1-Titan Heavy Dropship",
+      "class": "boss",
+      "domain": "air",
+      "traits": [
+        "air",
+        "heavy_armor"
+      ],
+      "hp": 800,
+      "speed_tiles_per_sec": 1.05,
+      "speed_tier": "slow",
+      "layer_pop_cash": 350,
+      "total_pop_cash_100pct": 524,
+      "total_rbe": 980,
+      "leak_damage": 40,
+      "total_leak_value": 84,
+      "first_appearance_wave": 40,
+      "children_on_destroy": [
+        {
+          "enemyId": "armored_apc",
+          "count": 2
+        },
+        {
+          "enemyId": "main_battle_tank",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "valkyrie_gunship_fortress",
+      "name": "Valkyrie Gunship Fortress",
+      "class": "boss",
+      "domain": "air",
+      "traits": [
+        "air",
+        "heavy_armor"
+      ],
+      "hp": 3500,
+      "speed_tiles_per_sec": 0.75,
+      "speed_tier": "very_slow",
+      "layer_pop_cash": 900,
+      "total_pop_cash_100pct": 2996,
+      "total_rbe": 7420,
+      "leak_damage": 150,
+      "total_leak_value": 486,
+      "first_appearance_wave": 60,
+      "children_on_destroy": [
+        {
+          "enemyId": "m1_titan_heavy_dropship",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "phantom_stealth_bomber",
+      "name": "Phantom Stealth Bomber",
+      "class": "boss",
+      "domain": "air",
+      "traits": [
+        "air",
+        "stealth",
+        "heavy_armor"
+      ],
+      "hp": 1200,
+      "speed_tiles_per_sec": 3.3,
+      "speed_tier": "extreme",
+      "layer_pop_cash": 550,
+      "total_pop_cash_100pct": 584,
+      "total_rbe": 1228,
+      "leak_damage": 40,
+      "total_leak_value": 61,
+      "first_appearance_wave": 70,
+      "children_on_destroy": [
+        {
+          "enemyId": "recon_drone",
+          "count": 3
+        },
+        {
+          "enemyId": "shock_trooper",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "leviathan_mobile_command_landship",
+      "name": "Leviathan Mobile Command Landship",
+      "class": "boss",
+      "domain": "ground",
+      "traits": [
+        "heavy_armor",
+        "era_armor"
+      ],
+      "hp": 16000,
+      "speed_tiles_per_sec": 0.75,
+      "speed_tier": "very_slow",
+      "layer_pop_cash": 2500,
+      "total_pop_cash_100pct": 14484,
+      "total_rbe": 45680,
+      "leak_damage": 600,
+      "total_leak_value": 2544,
+      "first_appearance_wave": 80,
+      "children_on_destroy": [
+        {
+          "enemyId": "valkyrie_gunship_fortress",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "waves": [
+    {
+      "wave": 1,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 20,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 0
+        }
+      ],
+      "total_rbe": 20,
+      "pop_cash": 20,
+      "end_of_wave_bonus": 100,
+      "total_wave_cash": 120,
+      "cumulative_cash": 770,
+      "milestone_note": "Debut: Rifleman (basic infantry)"
+    },
+    {
+      "wave": 2,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 32,
+          "spacing_sec": 0.65,
+          "start_delay_sec": 0
+        }
+      ],
+      "total_rbe": 32,
+      "pop_cash": 32,
+      "end_of_wave_bonus": 101,
+      "total_wave_cash": 133,
+      "cumulative_cash": 903,
+      "milestone_note": null
+    },
+    {
+      "wave": 3,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 42,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 0
+        }
+      ],
+      "total_rbe": 42,
+      "pop_cash": 42,
+      "end_of_wave_bonus": 102,
+      "total_wave_cash": 144,
+      "cumulative_cash": 1047,
+      "milestone_note": null
+    },
+    {
+      "wave": 4,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 55,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 0
+        }
+      ],
+      "total_rbe": 55,
+      "pop_cash": 55,
+      "end_of_wave_bonus": 103,
+      "total_wave_cash": 158,
+      "cumulative_cash": 1205,
+      "milestone_note": null
+    },
+    {
+      "wave": 5,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 70,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 0
+        }
+      ],
+      "total_rbe": 70,
+      "pop_cash": 70,
+      "end_of_wave_bonus": 104,
+      "total_wave_cash": 174,
+      "cumulative_cash": 1379,
+      "milestone_note": null
+    },
+    {
+      "wave": 6,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 30,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_trooper",
+          "count": 8,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 62,
+      "pop_cash": 62,
+      "end_of_wave_bonus": 105,
+      "total_wave_cash": 167,
+      "cumulative_cash": 1546,
+      "milestone_note": "Debut: Shock Trooper (fast 4 HP infantry)"
+    },
+    {
+      "wave": 7,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 40,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_trooper",
+          "count": 14,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 3
+        }
+      ],
+      "total_rbe": 96,
+      "pop_cash": 96,
+      "end_of_wave_bonus": 106,
+      "total_wave_cash": 202,
+      "cumulative_cash": 1748,
+      "milestone_note": null
+    },
+    {
+      "wave": 8,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 50,
+          "spacing_sec": 0.35,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_trooper",
+          "count": 20,
+          "spacing_sec": 0.65,
+          "start_delay_sec": 3
+        }
+      ],
+      "total_rbe": 130,
+      "pop_cash": 130,
+      "end_of_wave_bonus": 107,
+      "total_wave_cash": 237,
+      "cumulative_cash": 1985,
+      "milestone_note": null
+    },
+    {
+      "wave": 9,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 25,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_humvee",
+          "count": 6,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 85,
+      "pop_cash": 97,
+      "end_of_wave_bonus": 108,
+      "total_wave_cash": 205,
+      "cumulative_cash": 2190,
+      "milestone_note": "Debut: Recon Humvee (first vehicle & bail-out layer)"
+    },
+    {
+      "wave": 10,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shock_trooper",
+          "count": 24,
+          "spacing_sec": 0.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_humvee",
+          "count": 10,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 196,
+      "pop_cash": 216,
+      "end_of_wave_bonus": 109,
+      "total_wave_cash": 325,
+      "cumulative_cash": 2515,
+      "milestone_note": null
+    },
+    {
+      "wave": 11,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rifleman",
+          "count": 60,
+          "spacing_sec": 0.28,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_humvee",
+          "count": 12,
+          "spacing_sec": 1,
+          "start_delay_sec": 3
+        }
+      ],
+      "total_rbe": 180,
+      "pop_cash": 204,
+      "end_of_wave_bonus": 110,
+      "total_wave_cash": 314,
+      "cumulative_cash": 2829,
+      "milestone_note": null
+    },
+    {
+      "wave": 12,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shock_trooper",
+          "count": 18,
+          "spacing_sec": 0.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 12,
+          "spacing_sec": 0.8,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 108,
+      "pop_cash": 120,
+      "end_of_wave_bonus": 111,
+      "total_wave_cash": 231,
+      "cumulative_cash": 3060,
+      "milestone_note": "MILESTONE: First Stealth (Ghillie Stealth Scout)"
+    },
+    {
+      "wave": 13,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "recon_humvee",
+          "count": 15,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 14,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 192,
+      "pop_cash": 236,
+      "end_of_wave_bonus": 112,
+      "total_wave_cash": 348,
+      "cumulative_cash": 3408,
+      "milestone_note": null
+    },
+    {
+      "wave": 14,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shock_trooper",
+          "count": 35,
+          "spacing_sec": 0.35,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_humvee",
+          "count": 14,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 10,
+          "spacing_sec": 0.65,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 310,
+      "pop_cash": 348,
+      "end_of_wave_bonus": 113,
+      "total_wave_cash": 461,
+      "cumulative_cash": 3869,
+      "milestone_note": null
+    },
+    {
+      "wave": 15,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rocket_buggy",
+          "count": 14,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_trooper",
+          "count": 24,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 194,
+      "pop_cash": 222,
+      "end_of_wave_bonus": 114,
+      "total_wave_cash": 336,
+      "cumulative_cash": 4205,
+      "milestone_note": "Debut: Rocket Buggy (fast Light Armor)"
+    },
+    {
+      "wave": 16,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "recon_humvee",
+          "count": 18,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "rocket_buggy",
+          "count": 16,
+          "spacing_sec": 0.65,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 292,
+      "pop_cash": 360,
+      "end_of_wave_bonus": 115,
+      "total_wave_cash": 475,
+      "cumulative_cash": 4680,
+      "milestone_note": null
+    },
+    {
+      "wave": 17,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "armored_apc",
+          "count": 8,
+          "spacing_sec": 1.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 16,
+          "spacing_sec": 0.6,
+          "start_delay_sec": 6
+        }
+      ],
+      "total_rbe": 240,
+      "pop_cash": 272,
+      "end_of_wave_bonus": 116,
+      "total_wave_cash": 388,
+      "cumulative_cash": 5068,
+      "milestone_note": "Debut: Armored APC (Light Armor, bails out 4 Riflemen)"
+    },
+    {
+      "wave": 18,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "field_medic",
+          "count": 14,
+          "spacing_sec": 0.8,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 9,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 300,
+      "pop_cash": 332,
+      "end_of_wave_bonus": 117,
+      "total_wave_cash": 449,
+      "cumulative_cash": 5517,
+      "milestone_note": "Debut: Field Medic (Field-Repair / Regrow)"
+    },
+    {
+      "wave": 19,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "rocket_buggy",
+          "count": 22,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 10,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 12,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 466,
+      "pop_cash": 542,
+      "end_of_wave_bonus": 118,
+      "total_wave_cash": 660,
+      "cumulative_cash": 6177,
+      "milestone_note": null
+    },
+    {
+      "wave": 20,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "armored_apc",
+          "count": 14,
+          "spacing_sec": 1,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 22,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "rocket_buggy",
+          "count": 16,
+          "spacing_sec": 0.5,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 514,
+      "pop_cash": 596,
+      "end_of_wave_bonus": 119,
+      "total_wave_cash": 715,
+      "cumulative_cash": 6892,
+      "milestone_note": null
+    },
+    {
+      "wave": 21,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shock_trooper",
+          "count": 45,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 14,
+          "spacing_sec": 0.95,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 16,
+          "spacing_sec": 0.6,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 612,
+      "pop_cash": 656,
+      "end_of_wave_bonus": 120,
+      "total_wave_cash": 776,
+      "cumulative_cash": 7668,
+      "milestone_note": null
+    },
+    {
+      "wave": 22,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "attack_chopper",
+          "count": 6,
+          "spacing_sec": 1.6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_humvee",
+          "count": 18,
+          "spacing_sec": 0.6,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 384,
+      "pop_cash": 432,
+      "end_of_wave_bonus": 121,
+      "total_wave_cash": 553,
+      "cumulative_cash": 8221,
+      "milestone_note": "MILESTONE: First Air (Attack Chopper)"
+    },
+    {
+      "wave": 23,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "attack_chopper",
+          "count": 9,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 18,
+          "spacing_sec": 0.5,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 696,
+      "pop_cash": 760,
+      "end_of_wave_bonus": 122,
+      "total_wave_cash": 882,
+      "cumulative_cash": 9103,
+      "milestone_note": null
+    },
+    {
+      "wave": 24,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 5,
+          "spacing_sec": 2,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 10,
+          "spacing_sec": 1,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 570,
+      "pop_cash": 565,
+      "end_of_wave_bonus": 123,
+      "total_wave_cash": 688,
+      "cumulative_cash": 9791,
+      "milestone_note": "MILESTONE: First Heavy Armor (Main Battle Tank + Armored Crew)"
+    },
+    {
+      "wave": 25,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 7,
+          "spacing_sec": 1.7,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 10,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "rocket_buggy",
+          "count": 20,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 942,
+      "pop_cash": 967,
+      "end_of_wave_bonus": 124,
+      "total_wave_cash": 1091,
+      "cumulative_cash": 10882,
+      "milestone_note": null
+    },
+    {
+      "wave": 26,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "field_medic",
+          "count": 38,
+          "spacing_sec": 0.35,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "armored_apc",
+          "count": 12,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 6
+        }
+      ],
+      "total_rbe": 516,
+      "pop_cash": 578,
+      "end_of_wave_bonus": 125,
+      "total_wave_cash": 703,
+      "cumulative_cash": 11585,
+      "milestone_note": "MILESTONE: Field-Repair Rush (high burst/thermal/cryo check)"
+    },
+    {
+      "wave": 27,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 9,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 12,
+          "spacing_sec": 1,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 24,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 1074,
+      "pop_cash": 1077,
+      "end_of_wave_bonus": 126,
+      "total_wave_cash": 1203,
+      "cumulative_cash": 12788,
+      "milestone_note": null
+    },
+    {
+      "wave": 28,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "recon_drone",
+          "count": 24,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 8,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 624,
+      "pop_cash": 632,
+      "end_of_wave_bonus": 127,
+      "total_wave_cash": 759,
+      "cumulative_cash": 13547,
+      "milestone_note": "MILESTONE: Stealth Air (Recon Drone)"
+    },
+    {
+      "wave": 29,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "attack_chopper",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 20,
+          "spacing_sec": 0.45,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 10,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 1216,
+      "pop_cash": 1234,
+      "end_of_wave_bonus": 128,
+      "total_wave_cash": 1362,
+      "cumulative_cash": 14909,
+      "milestone_note": null
+    },
+    {
+      "wave": 30,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "cargo_transport",
+          "count": 5,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 10,
+          "spacing_sec": 1,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 805,
+      "pop_cash": 760,
+      "end_of_wave_bonus": 129,
+      "total_wave_cash": 889,
+      "cumulative_cash": 15798,
+      "milestone_note": "Debut: Cargo Transport (heavy Air bail-out)"
+    },
+    {
+      "wave": 31,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "cargo_transport",
+          "count": 6,
+          "spacing_sec": 1.9,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 12,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 22,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 1438,
+      "pop_cash": 1344,
+      "end_of_wave_bonus": 130,
+      "total_wave_cash": 1474,
+      "cumulative_cash": 17272,
+      "milestone_note": "Deflation Mode Start Wave (W31)"
+    },
+    {
+      "wave": 32,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "armored_apc",
+          "count": 24,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 7,
+          "spacing_sec": 1.7,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 24,
+          "spacing_sec": 0.4,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 1371,
+      "pop_cash": 1352,
+      "end_of_wave_bonus": 131,
+      "total_wave_cash": 1483,
+      "cumulative_cash": 18755,
+      "milestone_note": null
+    },
+    {
+      "wave": 33,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 7,
+          "spacing_sec": 1.8,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 8,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 6
+        }
+      ],
+      "total_rbe": 1095,
+      "pop_cash": 1055,
+      "end_of_wave_bonus": 132,
+      "total_wave_cash": 1187,
+      "cumulative_cash": 19942,
+      "milestone_note": "MILESTONE: First ERA Armor (Reactive-Armor Tank — resists Explosive)"
+    },
+    {
+      "wave": 34,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 9,
+          "spacing_sec": 1.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 16,
+          "spacing_sec": 0.8,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 24,
+          "spacing_sec": 0.35,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 1369,
+      "pop_cash": 1449,
+      "end_of_wave_bonus": 133,
+      "total_wave_cash": 1582,
+      "cumulative_cash": 21524,
+      "milestone_note": null
+    },
+    {
+      "wave": 35,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "cargo_transport",
+          "count": 9,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 10,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "ghillie_stealth_scout",
+          "count": 30,
+          "spacing_sec": 0.3,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 1737,
+      "pop_cash": 1650,
+      "end_of_wave_bonus": 134,
+      "total_wave_cash": 1784,
+      "cumulative_cash": 23308,
+      "milestone_note": null
+    },
+    {
+      "wave": 36,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 5,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 10,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 6
+        }
+      ],
+      "total_rbe": 1315,
+      "pop_cash": 1215,
+      "end_of_wave_bonus": 135,
+      "total_wave_cash": 1350,
+      "cumulative_cash": 24658,
+      "milestone_note": "MILESTONE: First Energy Shield (Shielded Siege Walker)"
+    },
+    {
+      "wave": 37,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 6,
+          "spacing_sec": 1.9,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 10,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 16,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 2140,
+      "pop_cash": 2112,
+      "end_of_wave_bonus": 136,
+      "total_wave_cash": 2248,
+      "cumulative_cash": 26906,
+      "milestone_note": null
+    },
+    {
+      "wave": 38,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "cargo_transport",
+          "count": 11,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 7,
+          "spacing_sec": 1.7,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 30,
+          "spacing_sec": 0.3,
+          "start_delay_sec": 9
+        }
+      ],
+      "total_rbe": 2060,
+      "pop_cash": 1907,
+      "end_of_wave_bonus": 137,
+      "total_wave_cash": 2044,
+      "cumulative_cash": 28950,
+      "milestone_note": null
+    },
+    {
+      "wave": 39,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "main_battle_tank",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 10,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 7,
+          "spacing_sec": 1.5,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 14,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 11
+        }
+      ],
+      "total_rbe": 3127,
+      "pop_cash": 3015,
+      "end_of_wave_bonus": 138,
+      "total_wave_cash": 3153,
+      "cumulative_cash": 32103,
+      "milestone_note": "Boss Lead-In Rush"
+    },
+    {
+      "wave": 40,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 6,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 1184,
+      "pop_cash": 740,
+      "end_of_wave_bonus": 139,
+      "total_wave_cash": 879,
+      "cumulative_cash": 32982,
+      "milestone_note": "BOSS #1: M1-Titan Heavy Dropship (Air + Heavy Armor, 980 RBE) — MVP Finale"
+    },
+    {
+      "wave": 41,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 7,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 12,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 12,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 2297,
+      "pop_cash": 2251,
+      "end_of_wave_bonus": 140,
+      "total_wave_cash": 2391,
+      "cumulative_cash": 35373,
+      "milestone_note": null
+    },
+    {
+      "wave": 42,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 8,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 14,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 3484,
+      "pop_cash": 3222,
+      "end_of_wave_bonus": 141,
+      "total_wave_cash": 3363,
+      "cumulative_cash": 38736,
+      "milestone_note": null
+    },
+    {
+      "wave": 43,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 1,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 9,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 16,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 16,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 31,
+          "spacing_sec": 0.3,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 4123,
+      "pop_cash": 3671,
+      "end_of_wave_bonus": 142,
+      "total_wave_cash": 3813,
+      "cumulative_cash": 42549,
+      "milestone_note": null
+    },
+    {
+      "wave": 44,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 1,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 10,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 18,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 18,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 5422,
+      "pop_cash": 4632,
+      "end_of_wave_bonus": 143,
+      "total_wave_cash": 4775,
+      "cumulative_cash": 47324,
+      "milestone_note": null
+    },
+    {
+      "wave": 45,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 1,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 11,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 20,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 20,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 4721,
+      "pop_cash": 4195,
+      "end_of_wave_bonus": 144,
+      "total_wave_cash": 4339,
+      "cumulative_cash": 51663,
+      "milestone_note": null
+    },
+    {
+      "wave": 46,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 12,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 22,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 22,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 37,
+          "spacing_sec": 0.3,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 7508,
+      "pop_cash": 6264,
+      "end_of_wave_bonus": 145,
+      "total_wave_cash": 6409,
+      "cumulative_cash": 58072,
+      "milestone_note": null
+    },
+    {
+      "wave": 47,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 13,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 24,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 24,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 6423,
+      "pop_cash": 5429,
+      "end_of_wave_bonus": 146,
+      "total_wave_cash": 5575,
+      "cumulative_cash": 63647,
+      "milestone_note": null
+    },
+    {
+      "wave": 48,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 14,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 26,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 26,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 8318,
+      "pop_cash": 6928,
+      "end_of_wave_bonus": 147,
+      "total_wave_cash": 7075,
+      "cumulative_cash": 70722,
+      "milestone_note": null
+    },
+    {
+      "wave": 49,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 15,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 28,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 28,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 43,
+          "spacing_sec": 0.3,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 7317,
+      "pop_cash": 6397,
+      "end_of_wave_bonus": 148,
+      "total_wave_cash": 6545,
+      "cumulative_cash": 77267,
+      "milestone_note": null
+    },
+    {
+      "wave": 50,
+      "pop_cash_multiplier": 1,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 10,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 10,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 4200,
+      "pop_cash": 3058,
+      "end_of_wave_bonus": 149,
+      "total_wave_cash": 3207,
+      "cumulative_cash": 80474,
+      "milestone_note": "EASY FINALE (W50): Twin M1-Titan Assault"
+    },
+    {
+      "wave": 51,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 12,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 16,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 11,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 33,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 6049,
+      "pop_cash": 2454,
+      "end_of_wave_bonus": 150,
+      "total_wave_cash": 2604,
+      "cumulative_cash": 83078,
+      "milestone_note": "Economy Step-Down: Pop cash scales to 50% (W51–60)"
+    },
+    {
+      "wave": 52,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 2,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 18,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 12,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 6368,
+      "pop_cash": 2580,
+      "end_of_wave_bonus": 151,
+      "total_wave_cash": 2731,
+      "cumulative_cash": 85809,
+      "milestone_note": null
+    },
+    {
+      "wave": 53,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 3,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 16,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 20,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 13,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 39,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 8099,
+      "pop_cash": 3221,
+      "end_of_wave_bonus": 152,
+      "total_wave_cash": 3373,
+      "cumulative_cash": 89182,
+      "milestone_note": null
+    },
+    {
+      "wave": 54,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 3,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 18,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 22,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 14,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 8382,
+      "pop_cash": 3326,
+      "end_of_wave_bonus": 153,
+      "total_wave_cash": 3479,
+      "cumulative_cash": 92661,
+      "milestone_note": null
+    },
+    {
+      "wave": 55,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 3,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 20,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 24,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 15,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 45,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 9169,
+      "pop_cash": 3726,
+      "end_of_wave_bonus": 154,
+      "total_wave_cash": 3880,
+      "cumulative_cash": 96541,
+      "milestone_note": null
+    },
+    {
+      "wave": 56,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 22,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 26,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 16,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 10396,
+      "pop_cash": 4072,
+      "end_of_wave_bonus": 155,
+      "total_wave_cash": 4227,
+      "cumulative_cash": 100768,
+      "milestone_note": null
+    },
+    {
+      "wave": 57,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 24,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 28,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 17,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 51,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 11219,
+      "pop_cash": 4493,
+      "end_of_wave_bonus": 156,
+      "total_wave_cash": 4649,
+      "cumulative_cash": 105417,
+      "milestone_note": null
+    },
+    {
+      "wave": 58,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 26,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 30,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 18,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 11430,
+      "pop_cash": 4556,
+      "end_of_wave_bonus": 157,
+      "total_wave_cash": 4713,
+      "cumulative_cash": 110130,
+      "milestone_note": null
+    },
+    {
+      "wave": 59,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 5,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 28,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 32,
+          "spacing_sec": 0.75,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "cargo_transport",
+          "count": 19,
+          "spacing_sec": 0.85,
+          "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "field_medic",
+          "count": 57,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 10
+        }
+      ],
+      "total_rbe": 13269,
+      "pop_cash": 5260,
+      "end_of_wave_bonus": 158,
+      "total_wave_cash": 5418,
+      "cumulative_cash": 115548,
+      "milestone_note": null
+    },
+    {
+      "wave": 60,
+      "pop_cash_multiplier": 0.5,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "attack_chopper",
+          "count": 16,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 4
+        }
+      ],
+      "total_rbe": 7964,
+      "pop_cash": 1786,
+      "end_of_wave_bonus": 159,
+      "total_wave_cash": 1945,
+      "cumulative_cash": 117493,
+      "milestone_note": "BOSS #2: Valkyrie Gunship Fortress (Air + Heavy Armor, 7,420 RBE) — Deflation & Stealth/Armor Ops Finale"
+    },
+    {
+      "wave": 61,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 1,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 3,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 18,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 35,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 12858,
+      "pop_cash": 1391,
+      "end_of_wave_bonus": 160,
+      "total_wave_cash": 1551,
+      "cumulative_cash": 119044,
+      "milestone_note": "Economy Step-Down: Pop cash scales to 20% (W61–85)"
+    },
+    {
+      "wave": 62,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 1,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 20,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 38,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 14112,
+      "pop_cash": 1548,
+      "end_of_wave_bonus": 161,
+      "total_wave_cash": 1709,
+      "cumulative_cash": 120753,
+      "milestone_note": null
+    },
+    {
+      "wave": 63,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 1,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 22,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 41,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 14386,
+      "pop_cash": 1600,
+      "end_of_wave_bonus": 162,
+      "total_wave_cash": 1762,
+      "cumulative_cash": 122515,
+      "milestone_note": null
+    },
+    {
+      "wave": 64,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 1,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 5,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 24,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 44,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 15640,
+      "pop_cash": 1757,
+      "end_of_wave_bonus": 163,
+      "total_wave_cash": 1920,
+      "cumulative_cash": 124435,
+      "milestone_note": null
+    },
+    {
+      "wave": 65,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 8,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 3,
+          "spacing_sec": 3.5,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 14,
+          "spacing_sec": 0.9,
+          "start_delay_sec": 6
+        }
+      ],
+      "total_rbe": 19614,
+      "pop_cash": 1852,
+      "end_of_wave_bonus": 164,
+      "total_wave_cash": 2016,
+      "cumulative_cash": 126451,
+      "milestone_note": "MEDIUM FINALE (W65): Dual Valkyrie + M1-Titan Armada"
+    },
+    {
+      "wave": 66,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 6,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 28,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 50,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 24588,
+      "pop_cash": 2565,
+      "end_of_wave_bonus": 165,
+      "total_wave_cash": 2730,
+      "cumulative_cash": 129181,
+      "milestone_note": null
+    },
+    {
+      "wave": 67,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 6,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 30,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 53,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 24862,
+      "pop_cash": 2617,
+      "end_of_wave_bonus": 166,
+      "total_wave_cash": 2783,
+      "cumulative_cash": 131964,
+      "milestone_note": null
+    },
+    {
+      "wave": 68,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 7,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 32,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 56,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 26116,
+      "pop_cash": 2774,
+      "end_of_wave_bonus": 167,
+      "total_wave_cash": 2941,
+      "cumulative_cash": 134905,
+      "milestone_note": null
+    },
+    {
+      "wave": 69,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 7.5,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 7,
+          "spacing_sec": 3,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 34,
+          "spacing_sec": 0.7,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 59,
+          "spacing_sec": 0.25,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 26390,
+      "pop_cash": 2826,
+      "end_of_wave_bonus": 168,
+      "total_wave_cash": 2994,
+      "cumulative_cash": 137899,
+      "milestone_note": null
+    },
+    {
+      "wave": 70,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 2,
+          "spacing_sec": 4,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "recon_drone",
+          "count": 40,
+          "spacing_sec": 0.22,
+          "start_delay_sec": 2
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 4,
+          "spacing_sec": 3,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 6536,
+      "pop_cash": 701,
+      "end_of_wave_bonus": 169,
+      "total_wave_cash": 870,
+      "cumulative_cash": 138769,
+      "milestone_note": "BOSS #3: Phantom Stealth Bomber (Extreme-speed Air + Stealth + Heavy Armor)"
+    },
+    {
+      "wave": 71,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 2,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 6,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 24,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 25120,
+      "pop_cash": 2450,
+      "end_of_wave_bonus": 170,
+      "total_wave_cash": 2620,
+      "cumulative_cash": 141389,
+      "milestone_note": null
+    },
+    {
+      "wave": 72,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 2,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 7,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 26,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 26262,
+      "pop_cash": 2587,
+      "end_of_wave_bonus": 171,
+      "total_wave_cash": 2758,
+      "cumulative_cash": 144147,
+      "milestone_note": null
+    },
+    {
+      "wave": 73,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 3,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 3,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 8,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 28,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 36052,
+      "pop_cash": 3440,
+      "end_of_wave_bonus": 172,
+      "total_wave_cash": 3612,
+      "cumulative_cash": 147759,
+      "milestone_note": null
+    },
+    {
+      "wave": 74,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 3,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 3,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 9,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 30,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 37194,
+      "pop_cash": 3577,
+      "end_of_wave_bonus": 173,
+      "total_wave_cash": 3750,
+      "cumulative_cash": 151509,
+      "milestone_note": null
+    },
+    {
+      "wave": 75,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 3,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 3,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 10,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 32,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 38336,
+      "pop_cash": 3714,
+      "end_of_wave_bonus": 174,
+      "total_wave_cash": 3888,
+      "cumulative_cash": 155397,
+      "milestone_note": null
+    },
+    {
+      "wave": 76,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 4,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 4,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 11,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 34,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 48126,
+      "pop_cash": 4568,
+      "end_of_wave_bonus": 175,
+      "total_wave_cash": 4743,
+      "cumulative_cash": 160140,
+      "milestone_note": null
+    },
+    {
+      "wave": 77,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 4,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 4,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 12,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 36,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 49268,
+      "pop_cash": 4705,
+      "end_of_wave_bonus": 176,
+      "total_wave_cash": 4881,
+      "cumulative_cash": 165021,
+      "milestone_note": null
+    },
+    {
+      "wave": 78,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 4,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 4,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 13,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 38,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 50410,
+      "pop_cash": 4842,
+      "end_of_wave_bonus": 177,
+      "total_wave_cash": 5019,
+      "cumulative_cash": 170040,
+      "milestone_note": null
+    },
+    {
+      "wave": 79,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 5,
+          "spacing_sec": 6,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 5,
+          "spacing_sec": 3.2,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "m1_titan_heavy_dropship",
+          "count": 14,
+          "spacing_sec": 2.2,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "reactive_armor_tank",
+          "count": 40,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 7
+        }
+      ],
+      "total_rbe": 60200,
+      "pop_cash": 5695,
+      "end_of_wave_bonus": 178,
+      "total_wave_cash": 5873,
+      "cumulative_cash": 175913,
+      "milestone_note": null
+    },
+    {
+      "wave": 80,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 2,
+          "spacing_sec": 4.5,
+          "start_delay_sec": 5
+        }
+      ],
+      "total_rbe": 48136,
+      "pop_cash": 3130,
+      "end_of_wave_bonus": 179,
+      "total_wave_cash": 3309,
+      "cumulative_cash": 179222,
+      "milestone_note": "BOSS #4: Leviathan Mobile Command Landship (Ground Heavy + ERA, 45,680 RBE)"
+    },
+    {
+      "wave": 81,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 4,
+          "spacing_sec": 2.5,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 24,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 68576,
+      "pop_cash": 5143,
+      "end_of_wave_bonus": 180,
+      "total_wave_cash": 5323,
+      "cumulative_cash": 184545,
+      "milestone_note": null
+    },
+    {
+      "wave": 82,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 3,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 5,
+          "spacing_sec": 2.5,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 28,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 77748,
+      "pop_cash": 5956,
+      "end_of_wave_bonus": 181,
+      "total_wave_cash": 6137,
+      "cumulative_cash": 190682,
+      "milestone_note": null
+    },
+    {
+      "wave": 83,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 3,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 6,
+          "spacing_sec": 2.5,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 32,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 79500,
+      "pop_cash": 6170,
+      "end_of_wave_bonus": 182,
+      "total_wave_cash": 6352,
+      "cumulative_cash": 197034,
+      "milestone_note": null
+    },
+    {
+      "wave": 84,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 1,
+          "spacing_sec": 0,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 4,
+          "spacing_sec": 5.5,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 7,
+          "spacing_sec": 2.5,
+          "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "shielded_siege_walker",
+          "count": 36,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 88672,
+      "pop_cash": 6982,
+      "end_of_wave_bonus": 183,
+      "total_wave_cash": 7165,
+      "cumulative_cash": 204199,
+      "milestone_note": null
+    },
+    {
+      "wave": 85,
+      "pop_cash_multiplier": 0.2,
+      "groups": [
+        {
+          "enemy_id": "leviathan_mobile_command_landship",
+          "count": 2,
+          "spacing_sec": 12,
+          "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "valkyrie_gunship_fortress",
+          "count": 2,
+          "spacing_sec": 6,
+          "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "phantom_stealth_bomber",
+          "count": 4,
+          "spacing_sec": 2.5,
+          "start_delay_sec": 8
+        }
+      ],
+      "total_rbe": 111112,
+      "pop_cash": 7459,
+      "end_of_wave_bonus": 184,
+      "total_wave_cash": 7643,
+      "cumulative_cash": 211842,
+      "milestone_note": "HARD FINALE (W85): Twin Leviathans + Valkyrie & Phantom Escort"
+    }
+  ]
+}

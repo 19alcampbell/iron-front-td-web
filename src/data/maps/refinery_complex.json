@@ -1,0 +1,1662 @@
+{
+  "schemaVersion": 1,
+  "game": "Iron Front TD",
+  "mapId": "refinery_complex",
+  "name": "Refinery Complex",
+  "tier": "intermediate",
+  "source": {
+    "design": "design/03-maps-and-game-modes.md §4 (ASCII sketch + description)",
+    "mapData": "design/maps-and-modes.json maps[refinery_complex]",
+    "schemaReference": "design/bootcamp-map-coords.json"
+  },
+  "theme": "Dusk oil refinery with pipes, storage tanks and catwalks",
+  "signatureChallenge": "Most removable hazards; clearing Heavy obstacles near fuel tanks triggers a chain blast that hurts enemies but stuns nearby friendly towers.",
+  "coordinateSystem": {
+    "tiles": "x grows right from 0 to 32, y grows DOWN from 0 to 18 (screen convention). Waypoints are road centreline points; integer values fall on tile boundaries, x.5 on tile centres.",
+    "normalized": "nx = x / 32, ny = y / 18, both in 0.0–1.0 inside the playfield. Spawn/exit sit just outside the edge (n < 0 or n > 1) so units walk in/out.",
+    "units": "1 tile = playfield width / 32 = playfield height / 18.",
+    "rectConvention": "x,y = top-left corner; w,h = size in tiles",
+    "arcLength": "s = cumulative distance from spawn along the centreline, in tiles",
+    "spriteKit": "Use flipY: y_sprite = 18 - y_tile (TrackLaneLUT.fromMapCoords(..., flipY: true))."
+  },
+  "grid": {
+    "cols": 32,
+    "rows": 18,
+    "aspect": "16:9",
+    "safePlayAreaCols": [
+      2,
+      30
+    ],
+    "safePlayAreaNote": "Columns 0–2 and 30–32 are HUD side strips on notched 19.5:9 phones. Spawning/exiting units may cross them, but no tower placement, obstacle tap target or road choke should rely on them."
+  },
+  "laneWidthTiles": 1.5,
+  "roadHalfWidthTiles": 0.75,
+  "laneWidthNote": "Pillar 3 §1: standard lanes 1.5 tiles wide; Expert lanes 1 tile wide.",
+  "cornerRadiusTiles": 1.5,
+  "pathLengthTiles": 47.0968,
+  "pathLengthNote": "Longest primary ground lane (detour lanes excluded). Pillar 3 sketch estimates are rough; these are measured centrelines.",
+  "groundPath": [
+    {
+      "x": -0.5,
+      "y": 2.0,
+      "nx": -0.0156,
+      "ny": 0.1111,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 9.0,
+      "y": 2.0,
+      "nx": 0.2812,
+      "ny": 0.1111,
+      "s": 9.5,
+      "kind": "path"
+    },
+    {
+      "x": 9.3882,
+      "y": 2.0511,
+      "nx": 0.2934,
+      "ny": 0.114,
+      "s": 9.8916,
+      "kind": "path"
+    },
+    {
+      "x": 9.75,
+      "y": 2.201,
+      "nx": 0.3047,
+      "ny": 0.1223,
+      "s": 10.2832,
+      "kind": "path"
+    },
+    {
+      "x": 10.0607,
+      "y": 2.4393,
+      "nx": 0.3144,
+      "ny": 0.1355,
+      "s": 10.6747,
+      "kind": "path"
+    },
+    {
+      "x": 10.299,
+      "y": 2.75,
+      "nx": 0.3218,
+      "ny": 0.1528,
+      "s": 11.0663,
+      "kind": "path"
+    },
+    {
+      "x": 10.4489,
+      "y": 3.1118,
+      "nx": 0.3265,
+      "ny": 0.1729,
+      "s": 11.4579,
+      "kind": "path"
+    },
+    {
+      "x": 10.5,
+      "y": 3.5,
+      "nx": 0.3281,
+      "ny": 0.1944,
+      "s": 11.8495,
+      "kind": "path"
+    },
+    {
+      "x": 10.5,
+      "y": 6.5,
+      "nx": 0.3281,
+      "ny": 0.3611,
+      "s": 14.8495,
+      "kind": "path"
+    },
+    {
+      "x": 10.5511,
+      "y": 6.8882,
+      "nx": 0.3297,
+      "ny": 0.3827,
+      "s": 15.2411,
+      "kind": "path"
+    },
+    {
+      "x": 10.701,
+      "y": 7.25,
+      "nx": 0.3344,
+      "ny": 0.4028,
+      "s": 15.6326,
+      "kind": "path"
+    },
+    {
+      "x": 10.9393,
+      "y": 7.5607,
+      "nx": 0.3419,
+      "ny": 0.42,
+      "s": 16.0242,
+      "kind": "path"
+    },
+    {
+      "x": 11.25,
+      "y": 7.799,
+      "nx": 0.3516,
+      "ny": 0.4333,
+      "s": 16.4158,
+      "kind": "path"
+    },
+    {
+      "x": 11.6118,
+      "y": 7.9489,
+      "nx": 0.3629,
+      "ny": 0.4416,
+      "s": 16.8074,
+      "kind": "path"
+    },
+    {
+      "x": 12.0,
+      "y": 8.0,
+      "nx": 0.375,
+      "ny": 0.4444,
+      "s": 17.1989,
+      "kind": "path"
+    },
+    {
+      "x": 15.0,
+      "y": 8.0,
+      "nx": 0.4688,
+      "ny": 0.4444,
+      "s": 20.1989,
+      "kind": "path"
+    },
+    {
+      "x": 15.3882,
+      "y": 8.0511,
+      "nx": 0.4809,
+      "ny": 0.4473,
+      "s": 20.5905,
+      "kind": "path"
+    },
+    {
+      "x": 15.75,
+      "y": 8.201,
+      "nx": 0.4922,
+      "ny": 0.4556,
+      "s": 20.9821,
+      "kind": "path"
+    },
+    {
+      "x": 16.0607,
+      "y": 8.4393,
+      "nx": 0.5019,
+      "ny": 0.4689,
+      "s": 21.3737,
+      "kind": "path"
+    },
+    {
+      "x": 16.299,
+      "y": 8.75,
+      "nx": 0.5093,
+      "ny": 0.4861,
+      "s": 21.7653,
+      "kind": "path"
+    },
+    {
+      "x": 16.4489,
+      "y": 9.1118,
+      "nx": 0.514,
+      "ny": 0.5062,
+      "s": 22.1568,
+      "kind": "path"
+    },
+    {
+      "x": 16.5,
+      "y": 9.5,
+      "nx": 0.5156,
+      "ny": 0.5278,
+      "s": 22.5484,
+      "kind": "path"
+    },
+    {
+      "x": 16.5,
+      "y": 12.5,
+      "nx": 0.5156,
+      "ny": 0.6944,
+      "s": 25.5484,
+      "kind": "path"
+    },
+    {
+      "x": 16.5511,
+      "y": 12.8882,
+      "nx": 0.5172,
+      "ny": 0.716,
+      "s": 25.94,
+      "kind": "path"
+    },
+    {
+      "x": 16.701,
+      "y": 13.25,
+      "nx": 0.5219,
+      "ny": 0.7361,
+      "s": 26.3316,
+      "kind": "path"
+    },
+    {
+      "x": 16.9393,
+      "y": 13.5607,
+      "nx": 0.5294,
+      "ny": 0.7534,
+      "s": 26.7232,
+      "kind": "path"
+    },
+    {
+      "x": 17.25,
+      "y": 13.799,
+      "nx": 0.5391,
+      "ny": 0.7666,
+      "s": 27.1147,
+      "kind": "path"
+    },
+    {
+      "x": 17.6118,
+      "y": 13.9489,
+      "nx": 0.5504,
+      "ny": 0.7749,
+      "s": 27.5063,
+      "kind": "path"
+    },
+    {
+      "x": 18.0,
+      "y": 14.0,
+      "nx": 0.5625,
+      "ny": 0.7778,
+      "s": 27.8979,
+      "kind": "path"
+    },
+    {
+      "x": 20.0,
+      "y": 14.0,
+      "nx": 0.625,
+      "ny": 0.7778,
+      "s": 29.8979,
+      "kind": "path"
+    },
+    {
+      "x": 20.3882,
+      "y": 13.9489,
+      "nx": 0.6371,
+      "ny": 0.7749,
+      "s": 30.2895,
+      "kind": "path"
+    },
+    {
+      "x": 20.75,
+      "y": 13.799,
+      "nx": 0.6484,
+      "ny": 0.7666,
+      "s": 30.681,
+      "kind": "path"
+    },
+    {
+      "x": 21.0607,
+      "y": 13.5607,
+      "nx": 0.6581,
+      "ny": 0.7534,
+      "s": 31.0726,
+      "kind": "path"
+    },
+    {
+      "x": 21.299,
+      "y": 13.25,
+      "nx": 0.6656,
+      "ny": 0.7361,
+      "s": 31.4642,
+      "kind": "path"
+    },
+    {
+      "x": 21.4489,
+      "y": 12.8882,
+      "nx": 0.6703,
+      "ny": 0.716,
+      "s": 31.8558,
+      "kind": "path"
+    },
+    {
+      "x": 21.5,
+      "y": 12.5,
+      "nx": 0.6719,
+      "ny": 0.6944,
+      "s": 32.2474,
+      "kind": "path"
+    },
+    {
+      "x": 21.5,
+      "y": 9.5,
+      "nx": 0.6719,
+      "ny": 0.5278,
+      "s": 35.2474,
+      "kind": "path"
+    },
+    {
+      "x": 21.5511,
+      "y": 9.1118,
+      "nx": 0.6735,
+      "ny": 0.5062,
+      "s": 35.6389,
+      "kind": "path"
+    },
+    {
+      "x": 21.701,
+      "y": 8.75,
+      "nx": 0.6782,
+      "ny": 0.4861,
+      "s": 36.0305,
+      "kind": "path"
+    },
+    {
+      "x": 21.9393,
+      "y": 8.4393,
+      "nx": 0.6856,
+      "ny": 0.4689,
+      "s": 36.4221,
+      "kind": "path"
+    },
+    {
+      "x": 22.25,
+      "y": 8.201,
+      "nx": 0.6953,
+      "ny": 0.4556,
+      "s": 36.8137,
+      "kind": "path"
+    },
+    {
+      "x": 22.6118,
+      "y": 8.0511,
+      "nx": 0.7066,
+      "ny": 0.4473,
+      "s": 37.2053,
+      "kind": "path"
+    },
+    {
+      "x": 23.0,
+      "y": 8.0,
+      "nx": 0.7188,
+      "ny": 0.4444,
+      "s": 37.5968,
+      "kind": "path"
+    },
+    {
+      "x": 32.5,
+      "y": 8.0,
+      "nx": 1.0156,
+      "ny": 0.4444,
+      "s": 47.0968,
+      "kind": "exit"
+    }
+  ],
+  "groundPaths": [
+    {
+      "id": "north_lane",
+      "label": "Top-left entry -> refinery grid -> merge loop -> single right exit",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 2.0,
+        "nx": -0.0156,
+        "ny": 0.1111
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 8.0,
+        "nx": 1.0156,
+        "ny": 0.4444
+      },
+      "roadHalfWidthTiles": 0.75,
+      "laneWidthTiles": 1.5,
+      "totalLengthTiles": 47.0968,
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 2.0,
+          "nx": -0.0156,
+          "ny": 0.1111
+        },
+        {
+          "x": 10.5,
+          "y": 2.0,
+          "nx": 0.3281,
+          "ny": 0.1111
+        },
+        {
+          "x": 10.5,
+          "y": 8.0,
+          "nx": 0.3281,
+          "ny": 0.4444
+        },
+        {
+          "x": 16.5,
+          "y": 8.0,
+          "nx": 0.5156,
+          "ny": 0.4444
+        },
+        {
+          "x": 16.5,
+          "y": 14.0,
+          "nx": 0.5156,
+          "ny": 0.7778
+        },
+        {
+          "x": 21.5,
+          "y": 14.0,
+          "nx": 0.6719,
+          "ny": 0.7778
+        },
+        {
+          "x": 21.5,
+          "y": 8.0,
+          "nx": 0.6719,
+          "ny": 0.4444
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 2.0,
+          "nx": -0.0156,
+          "ny": 0.1111,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 9.0,
+          "y": 2.0,
+          "nx": 0.2812,
+          "ny": 0.1111,
+          "s": 9.5,
+          "kind": "path"
+        },
+        {
+          "x": 9.3882,
+          "y": 2.0511,
+          "nx": 0.2934,
+          "ny": 0.114,
+          "s": 9.8916,
+          "kind": "path"
+        },
+        {
+          "x": 9.75,
+          "y": 2.201,
+          "nx": 0.3047,
+          "ny": 0.1223,
+          "s": 10.2832,
+          "kind": "path"
+        },
+        {
+          "x": 10.0607,
+          "y": 2.4393,
+          "nx": 0.3144,
+          "ny": 0.1355,
+          "s": 10.6747,
+          "kind": "path"
+        },
+        {
+          "x": 10.299,
+          "y": 2.75,
+          "nx": 0.3218,
+          "ny": 0.1528,
+          "s": 11.0663,
+          "kind": "path"
+        },
+        {
+          "x": 10.4489,
+          "y": 3.1118,
+          "nx": 0.3265,
+          "ny": 0.1729,
+          "s": 11.4579,
+          "kind": "path"
+        },
+        {
+          "x": 10.5,
+          "y": 3.5,
+          "nx": 0.3281,
+          "ny": 0.1944,
+          "s": 11.8495,
+          "kind": "path"
+        },
+        {
+          "x": 10.5,
+          "y": 6.5,
+          "nx": 0.3281,
+          "ny": 0.3611,
+          "s": 14.8495,
+          "kind": "path"
+        },
+        {
+          "x": 10.5511,
+          "y": 6.8882,
+          "nx": 0.3297,
+          "ny": 0.3827,
+          "s": 15.2411,
+          "kind": "path"
+        },
+        {
+          "x": 10.701,
+          "y": 7.25,
+          "nx": 0.3344,
+          "ny": 0.4028,
+          "s": 15.6326,
+          "kind": "path"
+        },
+        {
+          "x": 10.9393,
+          "y": 7.5607,
+          "nx": 0.3419,
+          "ny": 0.42,
+          "s": 16.0242,
+          "kind": "path"
+        },
+        {
+          "x": 11.25,
+          "y": 7.799,
+          "nx": 0.3516,
+          "ny": 0.4333,
+          "s": 16.4158,
+          "kind": "path"
+        },
+        {
+          "x": 11.6118,
+          "y": 7.9489,
+          "nx": 0.3629,
+          "ny": 0.4416,
+          "s": 16.8074,
+          "kind": "path"
+        },
+        {
+          "x": 12.0,
+          "y": 8.0,
+          "nx": 0.375,
+          "ny": 0.4444,
+          "s": 17.1989,
+          "kind": "path"
+        },
+        {
+          "x": 15.0,
+          "y": 8.0,
+          "nx": 0.4688,
+          "ny": 0.4444,
+          "s": 20.1989,
+          "kind": "path"
+        },
+        {
+          "x": 15.3882,
+          "y": 8.0511,
+          "nx": 0.4809,
+          "ny": 0.4473,
+          "s": 20.5905,
+          "kind": "path"
+        },
+        {
+          "x": 15.75,
+          "y": 8.201,
+          "nx": 0.4922,
+          "ny": 0.4556,
+          "s": 20.9821,
+          "kind": "path"
+        },
+        {
+          "x": 16.0607,
+          "y": 8.4393,
+          "nx": 0.5019,
+          "ny": 0.4689,
+          "s": 21.3737,
+          "kind": "path"
+        },
+        {
+          "x": 16.299,
+          "y": 8.75,
+          "nx": 0.5093,
+          "ny": 0.4861,
+          "s": 21.7653,
+          "kind": "path"
+        },
+        {
+          "x": 16.4489,
+          "y": 9.1118,
+          "nx": 0.514,
+          "ny": 0.5062,
+          "s": 22.1568,
+          "kind": "path"
+        },
+        {
+          "x": 16.5,
+          "y": 9.5,
+          "nx": 0.5156,
+          "ny": 0.5278,
+          "s": 22.5484,
+          "kind": "path"
+        },
+        {
+          "x": 16.5,
+          "y": 12.5,
+          "nx": 0.5156,
+          "ny": 0.6944,
+          "s": 25.5484,
+          "kind": "path"
+        },
+        {
+          "x": 16.5511,
+          "y": 12.8882,
+          "nx": 0.5172,
+          "ny": 0.716,
+          "s": 25.94,
+          "kind": "path"
+        },
+        {
+          "x": 16.701,
+          "y": 13.25,
+          "nx": 0.5219,
+          "ny": 0.7361,
+          "s": 26.3316,
+          "kind": "path"
+        },
+        {
+          "x": 16.9393,
+          "y": 13.5607,
+          "nx": 0.5294,
+          "ny": 0.7534,
+          "s": 26.7232,
+          "kind": "path"
+        },
+        {
+          "x": 17.25,
+          "y": 13.799,
+          "nx": 0.5391,
+          "ny": 0.7666,
+          "s": 27.1147,
+          "kind": "path"
+        },
+        {
+          "x": 17.6118,
+          "y": 13.9489,
+          "nx": 0.5504,
+          "ny": 0.7749,
+          "s": 27.5063,
+          "kind": "path"
+        },
+        {
+          "x": 18.0,
+          "y": 14.0,
+          "nx": 0.5625,
+          "ny": 0.7778,
+          "s": 27.8979,
+          "kind": "path"
+        },
+        {
+          "x": 20.0,
+          "y": 14.0,
+          "nx": 0.625,
+          "ny": 0.7778,
+          "s": 29.8979,
+          "kind": "path"
+        },
+        {
+          "x": 20.3882,
+          "y": 13.9489,
+          "nx": 0.6371,
+          "ny": 0.7749,
+          "s": 30.2895,
+          "kind": "path"
+        },
+        {
+          "x": 20.75,
+          "y": 13.799,
+          "nx": 0.6484,
+          "ny": 0.7666,
+          "s": 30.681,
+          "kind": "path"
+        },
+        {
+          "x": 21.0607,
+          "y": 13.5607,
+          "nx": 0.6581,
+          "ny": 0.7534,
+          "s": 31.0726,
+          "kind": "path"
+        },
+        {
+          "x": 21.299,
+          "y": 13.25,
+          "nx": 0.6656,
+          "ny": 0.7361,
+          "s": 31.4642,
+          "kind": "path"
+        },
+        {
+          "x": 21.4489,
+          "y": 12.8882,
+          "nx": 0.6703,
+          "ny": 0.716,
+          "s": 31.8558,
+          "kind": "path"
+        },
+        {
+          "x": 21.5,
+          "y": 12.5,
+          "nx": 0.6719,
+          "ny": 0.6944,
+          "s": 32.2474,
+          "kind": "path"
+        },
+        {
+          "x": 21.5,
+          "y": 9.5,
+          "nx": 0.6719,
+          "ny": 0.5278,
+          "s": 35.2474,
+          "kind": "path"
+        },
+        {
+          "x": 21.5511,
+          "y": 9.1118,
+          "nx": 0.6735,
+          "ny": 0.5062,
+          "s": 35.6389,
+          "kind": "path"
+        },
+        {
+          "x": 21.701,
+          "y": 8.75,
+          "nx": 0.6782,
+          "ny": 0.4861,
+          "s": 36.0305,
+          "kind": "path"
+        },
+        {
+          "x": 21.9393,
+          "y": 8.4393,
+          "nx": 0.6856,
+          "ny": 0.4689,
+          "s": 36.4221,
+          "kind": "path"
+        },
+        {
+          "x": 22.25,
+          "y": 8.201,
+          "nx": 0.6953,
+          "ny": 0.4556,
+          "s": 36.8137,
+          "kind": "path"
+        },
+        {
+          "x": 22.6118,
+          "y": 8.0511,
+          "nx": 0.7066,
+          "ny": 0.4473,
+          "s": 37.2053,
+          "kind": "path"
+        },
+        {
+          "x": 23.0,
+          "y": 8.0,
+          "nx": 0.7188,
+          "ny": 0.4444,
+          "s": 37.5968,
+          "kind": "path"
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444,
+          "s": 47.0968,
+          "kind": "exit"
+        }
+      ]
+    },
+    {
+      "id": "south_lane",
+      "label": "Bottom-left entry -> refinery grid -> merge loop -> single right exit",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 15.5,
+        "nx": -0.0156,
+        "ny": 0.8611
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 8.0,
+        "nx": 1.0156,
+        "ny": 0.4444
+      },
+      "roadHalfWidthTiles": 0.75,
+      "laneWidthTiles": 1.5,
+      "totalLengthTiles": 38.5484,
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 15.5,
+          "nx": -0.0156,
+          "ny": 0.8611
+        },
+        {
+          "x": 10.5,
+          "y": 15.5,
+          "nx": 0.3281,
+          "ny": 0.8611
+        },
+        {
+          "x": 10.5,
+          "y": 14.0,
+          "nx": 0.3281,
+          "ny": 0.7778
+        },
+        {
+          "x": 16.5,
+          "y": 14.0,
+          "nx": 0.5156,
+          "ny": 0.7778
+        },
+        {
+          "x": 16.5,
+          "y": 8.0,
+          "nx": 0.5156,
+          "ny": 0.4444
+        },
+        {
+          "x": 21.5,
+          "y": 8.0,
+          "nx": 0.6719,
+          "ny": 0.4444
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 15.5,
+          "nx": -0.0156,
+          "ny": 0.8611,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 9.75,
+          "y": 15.5,
+          "nx": 0.3047,
+          "ny": 0.8611,
+          "s": 10.25,
+          "kind": "path"
+        },
+        {
+          "x": 9.9441,
+          "y": 15.4744,
+          "nx": 0.3108,
+          "ny": 0.8597,
+          "s": 10.4458,
+          "kind": "path"
+        },
+        {
+          "x": 10.125,
+          "y": 15.3995,
+          "nx": 0.3164,
+          "ny": 0.8555,
+          "s": 10.6416,
+          "kind": "path"
+        },
+        {
+          "x": 10.2803,
+          "y": 15.2803,
+          "nx": 0.3213,
+          "ny": 0.8489,
+          "s": 10.8374,
+          "kind": "path"
+        },
+        {
+          "x": 10.3995,
+          "y": 15.125,
+          "nx": 0.325,
+          "ny": 0.8403,
+          "s": 11.0332,
+          "kind": "path"
+        },
+        {
+          "x": 10.4744,
+          "y": 14.9441,
+          "nx": 0.3273,
+          "ny": 0.8302,
+          "s": 11.2289,
+          "kind": "path"
+        },
+        {
+          "x": 10.5,
+          "y": 14.75,
+          "nx": 0.3281,
+          "ny": 0.8194,
+          "s": 11.4247,
+          "kind": "path"
+        },
+        {
+          "x": 10.5256,
+          "y": 14.5559,
+          "nx": 0.3289,
+          "ny": 0.8087,
+          "s": 11.6205,
+          "kind": "path"
+        },
+        {
+          "x": 10.6005,
+          "y": 14.375,
+          "nx": 0.3313,
+          "ny": 0.7986,
+          "s": 11.8163,
+          "kind": "path"
+        },
+        {
+          "x": 10.7197,
+          "y": 14.2197,
+          "nx": 0.335,
+          "ny": 0.79,
+          "s": 12.0121,
+          "kind": "path"
+        },
+        {
+          "x": 10.875,
+          "y": 14.1005,
+          "nx": 0.3398,
+          "ny": 0.7834,
+          "s": 12.2079,
+          "kind": "path"
+        },
+        {
+          "x": 11.0559,
+          "y": 14.0256,
+          "nx": 0.3455,
+          "ny": 0.7792,
+          "s": 12.4037,
+          "kind": "path"
+        },
+        {
+          "x": 11.25,
+          "y": 14.0,
+          "nx": 0.3516,
+          "ny": 0.7778,
+          "s": 12.5995,
+          "kind": "path"
+        },
+        {
+          "x": 15.0,
+          "y": 14.0,
+          "nx": 0.4688,
+          "ny": 0.7778,
+          "s": 16.3495,
+          "kind": "path"
+        },
+        {
+          "x": 15.3882,
+          "y": 13.9489,
+          "nx": 0.4809,
+          "ny": 0.7749,
+          "s": 16.7411,
+          "kind": "path"
+        },
+        {
+          "x": 15.75,
+          "y": 13.799,
+          "nx": 0.4922,
+          "ny": 0.7666,
+          "s": 17.1326,
+          "kind": "path"
+        },
+        {
+          "x": 16.0607,
+          "y": 13.5607,
+          "nx": 0.5019,
+          "ny": 0.7534,
+          "s": 17.5242,
+          "kind": "path"
+        },
+        {
+          "x": 16.299,
+          "y": 13.25,
+          "nx": 0.5093,
+          "ny": 0.7361,
+          "s": 17.9158,
+          "kind": "path"
+        },
+        {
+          "x": 16.4489,
+          "y": 12.8882,
+          "nx": 0.514,
+          "ny": 0.716,
+          "s": 18.3074,
+          "kind": "path"
+        },
+        {
+          "x": 16.5,
+          "y": 12.5,
+          "nx": 0.5156,
+          "ny": 0.6944,
+          "s": 18.6989,
+          "kind": "path"
+        },
+        {
+          "x": 16.5,
+          "y": 9.5,
+          "nx": 0.5156,
+          "ny": 0.5278,
+          "s": 21.6989,
+          "kind": "path"
+        },
+        {
+          "x": 16.5511,
+          "y": 9.1118,
+          "nx": 0.5172,
+          "ny": 0.5062,
+          "s": 22.0905,
+          "kind": "path"
+        },
+        {
+          "x": 16.701,
+          "y": 8.75,
+          "nx": 0.5219,
+          "ny": 0.4861,
+          "s": 22.4821,
+          "kind": "path"
+        },
+        {
+          "x": 16.9393,
+          "y": 8.4393,
+          "nx": 0.5294,
+          "ny": 0.4689,
+          "s": 22.8737,
+          "kind": "path"
+        },
+        {
+          "x": 17.25,
+          "y": 8.201,
+          "nx": 0.5391,
+          "ny": 0.4556,
+          "s": 23.2653,
+          "kind": "path"
+        },
+        {
+          "x": 17.6118,
+          "y": 8.0511,
+          "nx": 0.5504,
+          "ny": 0.4473,
+          "s": 23.6568,
+          "kind": "path"
+        },
+        {
+          "x": 18.0,
+          "y": 8.0,
+          "nx": 0.5625,
+          "ny": 0.4444,
+          "s": 24.0484,
+          "kind": "path"
+        },
+        {
+          "x": 21.5,
+          "y": 8.0,
+          "nx": 0.6719,
+          "ny": 0.4444,
+          "s": 27.5484,
+          "kind": "path"
+        },
+        {
+          "x": 32.5,
+          "y": 8.0,
+          "nx": 1.0156,
+          "ny": 0.4444,
+          "s": 38.5484,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airPath": [
+    {
+      "x": 14.5,
+      "y": -0.5,
+      "nx": 0.4531,
+      "ny": -0.0278,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 14.5,
+      "y": 18.5,
+      "nx": 0.4531,
+      "ny": 1.0278,
+      "s": 19.0,
+      "kind": "exit"
+    }
+  ],
+  "airPaths": [
+    {
+      "id": "air_corridor_main",
+      "label": "Air Corridor A -> a, top to bottom through the centre, crossing both lanes",
+      "spawnPoint": {
+        "x": 14.5,
+        "y": -0.5,
+        "nx": 0.4531,
+        "ny": -0.0278
+      },
+      "exitPoint": {
+        "x": 14.5,
+        "y": 18.5,
+        "nx": 0.4531,
+        "ny": 1.0278
+      },
+      "corridorHalfWidthTiles": 0.75,
+      "totalLengthTiles": 19.0,
+      "sharpControlPoints": [
+        {
+          "x": 14.5,
+          "y": -0.5,
+          "nx": 0.4531,
+          "ny": -0.0278
+        },
+        {
+          "x": 14.5,
+          "y": 18.5,
+          "nx": 0.4531,
+          "ny": 1.0278
+        }
+      ],
+      "waypoints": [
+        {
+          "x": 14.5,
+          "y": -0.5,
+          "nx": 0.4531,
+          "ny": -0.0278,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 14.5,
+          "y": 18.5,
+          "nx": 0.4531,
+          "ny": 1.0278,
+          "s": 19.0,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airMovement": "corridor",
+  "airPathNote": "Intermediate+ rule (Pillar 3 §2.5): dedicated Air Corridor(s); some air waves from W20, mixed ground/air split from W45. Air bosses destroyed over a corridor drop ground children on the nearest GROUND road point.",
+  "spawnPoints": [
+    {
+      "x": -0.5,
+      "y": 2.0,
+      "nx": -0.0156,
+      "ny": 0.1111,
+      "laneId": "north_lane",
+      "edge": "left"
+    },
+    {
+      "x": -0.5,
+      "y": 15.5,
+      "nx": -0.0156,
+      "ny": 0.8611,
+      "laneId": "south_lane",
+      "edge": "left"
+    }
+  ],
+  "exitPoints": [
+    {
+      "x": 32.5,
+      "y": 8.0,
+      "nx": 1.0156,
+      "ny": 0.4444,
+      "laneId": "north_lane",
+      "edge": "right"
+    },
+    {
+      "x": 32.5,
+      "y": 8.0,
+      "nx": 1.0156,
+      "ny": 0.4444,
+      "laneId": "south_lane",
+      "edge": "right"
+    }
+  ],
+  "spawnPoint": {
+    "x": -0.5,
+    "y": 2.0,
+    "nx": -0.0156,
+    "ny": 0.1111,
+    "laneId": "north_lane",
+    "edge": "left"
+  },
+  "exitPoint": {
+    "x": 32.5,
+    "y": 8.0,
+    "nx": 1.0156,
+    "ny": 0.4444,
+    "laneId": "north_lane",
+    "edge": "right"
+  },
+  "speed": {
+    "recommendedSpeedScale": 1.1804,
+    "referenceGroundLaneTiles": 47.0968,
+    "tierTargetCrossingSec": 38.0,
+    "enemySpeedModifier": 1.0,
+    "formula": "recommendedSpeedScale = referenceGroundLaneTiles / (1.05 * enemySpeedModifier * tierTargetCrossingSec)",
+    "resultingGroundCrossingSec": 38.0,
+    "bossPathReference": "longest_air_corridor",
+    "bossPathLengthTiles": 19.0,
+    "bossCrossingSecAtRecommendedScale": 15.3301,
+    "speedScaleForBossBenchmark": 0.4762,
+    "note": "M1-Titan base speed 1.05 tiles/s. Benchmarks: Beginner ~44 s (Boot Camp 80.53 tiles x1.75), Intermediate ~38 s, Advanced ~32 s, Expert ~26 s. recommendedSpeedScale paces the GROUND lane to the tier benchmark; speedScaleForBossBenchmark paces the M1-Titan's own path (air corridor on Intermediate+). Balance picks one knob.",
+    "groundLaneCrossingsSec": {
+      "north_lane": 38.0,
+      "south_lane": 31.1027
+    },
+    "airPathCrossingsSec": {
+      "air_corridor_main": 15.3301
+    }
+  },
+  "recommendedSpeedScale": 1.1804,
+  "chokePoints": [
+    {
+      "id": "choke_merge_loop",
+      "label": "Merge loop (cols 16-21): both lanes pass twice",
+      "centerTiles": {
+        "x": 19.0,
+        "y": 11.0,
+        "nx": 0.5938,
+        "ny": 0.6111
+      }
+    },
+    {
+      "id": "choke_north_fuel",
+      "label": "North fuel tank pocket",
+      "centerTiles": {
+        "x": 19.0,
+        "y": 3.5,
+        "nx": 0.5938,
+        "ny": 0.1944
+      }
+    },
+    {
+      "id": "choke_air_corridor_cross",
+      "label": "Where the vertical air corridor crosses the lanes",
+      "centerTiles": {
+        "x": 14.5,
+        "y": 9.5,
+        "nx": 0.4531,
+        "ny": 0.5278
+      }
+    }
+  ],
+  "removableObstacles": [
+    {
+      "id": "refinery_crates_nw",
+      "label": "Crates",
+      "tier": "light",
+      "cost": 150,
+      "costByDifficulty": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "impoppable": 180
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 3.5,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.1094,
+      "ny": 0.2222,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_crates_sw",
+      "label": "Crates",
+      "tier": "light",
+      "cost": 150,
+      "costByDifficulty": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "impoppable": 180
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 5.5,
+      "y": 10.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.1719,
+      "ny": 0.5556,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_barrels_ne",
+      "label": "Barrels",
+      "tier": "light",
+      "cost": 150,
+      "costByDifficulty": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "impoppable": 180
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 24.5,
+      "y": 4.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.7656,
+      "ny": 0.2222,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_shed_se",
+      "label": "Storage Shed",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 24.5,
+      "y": 10.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.7656,
+      "ny": 0.5556,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_wreck_west",
+      "label": "Wrecked Tanker",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 3.5,
+      "y": 8.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.1094,
+      "ny": 0.4722,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_shed_east",
+      "label": "Storage Shed",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 26.5,
+      "y": 13.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.8281,
+      "ny": 0.75,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_fuel_tank_north",
+      "label": "Fuel Tank (north)",
+      "tier": "heavy",
+      "cost": 600,
+      "costByDifficulty": {
+        "easy": 510,
+        "medium": 600,
+        "hard": 650,
+        "impoppable": 720
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "explosive": true,
+      "fuelTankId": "refinery_fuel_F_north",
+      "x": 17.5,
+      "y": 2.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.5469,
+      "ny": 0.1389,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "refinery_fuel_tank_south",
+      "label": "Fuel Tank (south)",
+      "tier": "heavy",
+      "cost": 600,
+      "costByDifficulty": {
+        "easy": 510,
+        "medium": 600,
+        "hard": 650,
+        "impoppable": 720
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "explosive": true,
+      "fuelTankId": "refinery_fuel_F_south",
+      "x": 18.5,
+      "y": 10.7,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.5781,
+      "ny": 0.5944,
+      "nw": 0.0625,
+      "nh": 0.1111
+    }
+  ],
+  "highGroundZones": [
+    {
+      "id": "refinery_catwalk_north",
+      "label": "North Catwalk",
+      "shape": "rect",
+      "x": 13.0,
+      "y": 4.2,
+      "w": 2.0,
+      "h": 3.0,
+      "nx": 0.4062,
+      "ny": 0.2333,
+      "nw": 0.0625,
+      "nh": 0.1667,
+      "rangeBonus": {
+        "default": 0.15,
+        "upgraded": 0.2,
+        "appliesTo": [
+          "sniper_nest",
+          "rifle_squad",
+          "flak_cannon"
+        ]
+      },
+      "allowsMortar": false
+    },
+    {
+      "id": "refinery_catwalk_mid",
+      "label": "Mid Catwalk",
+      "shape": "rect",
+      "x": 13.0,
+      "y": 8.8,
+      "w": 2.0,
+      "h": 3.0,
+      "nx": 0.4062,
+      "ny": 0.4889,
+      "nw": 0.0625,
+      "nh": 0.1667,
+      "rangeBonus": {
+        "default": 0.15,
+        "upgraded": 0.2,
+        "appliesTo": [
+          "sniper_nest",
+          "rifle_squad",
+          "flak_cannon"
+        ]
+      },
+      "allowsMortar": false,
+      "note": "Second catwalk patch added between lanes to honour '2 small patches' (sketch shows one)."
+    }
+  ],
+  "waterZones": [],
+  "airfieldPads": [],
+  "pads": [],
+  "dynamicFeatures": [
+    {
+      "id": "refinery_fuel_F_north",
+      "type": "fuel_tank_chain_blast",
+      "label": "Fuel Tank",
+      "position": {
+        "x": 18.5,
+        "y": 3.5,
+        "nx": 0.5781,
+        "ny": 0.1944
+      },
+      "linkedObstacleId": "refinery_fuel_tank_north",
+      "trigger": "player clears the linked Heavy obstacle (paid)",
+      "states": [
+        "armed",
+        "telegraph",
+        "detonated",
+        "spent"
+      ],
+      "initialState": "armed",
+      "telegraphSec": 3,
+      "blast": {
+        "enemyDamageRadiusTiles": 3.0,
+        "burnDurationSec": 5,
+        "damage": "Balance to set (proposal: 4 damage, ignores armor)"
+      },
+      "friendlyStun": {
+        "radiusTiles": 2.0,
+        "durationSec": 3
+      },
+      "transitions": [
+        {
+          "from": "armed",
+          "to": "telegraph",
+          "trigger": "obstacle clear purchased"
+        },
+        {
+          "from": "telegraph",
+          "to": "detonated",
+          "trigger": "clear completes (2 s) + telegraph"
+        },
+        {
+          "from": "detonated",
+          "to": "spent",
+          "trigger": "burn ends; tank stays as scenery, no repeat blast"
+        }
+      ]
+    },
+    {
+      "id": "refinery_fuel_F_south",
+      "type": "fuel_tank_chain_blast",
+      "label": "Fuel Tank",
+      "position": {
+        "x": 19.5,
+        "y": 11.7,
+        "nx": 0.6094,
+        "ny": 0.65
+      },
+      "linkedObstacleId": "refinery_fuel_tank_south",
+      "trigger": "player clears the linked Heavy obstacle (paid)",
+      "states": [
+        "armed",
+        "telegraph",
+        "detonated",
+        "spent"
+      ],
+      "initialState": "armed",
+      "telegraphSec": 3,
+      "blast": {
+        "enemyDamageRadiusTiles": 3.0,
+        "burnDurationSec": 5,
+        "damage": "Balance to set (proposal: 4 damage, ignores armor)"
+      },
+      "friendlyStun": {
+        "radiusTiles": 2.0,
+        "durationSec": 3
+      },
+      "transitions": [
+        {
+          "from": "armed",
+          "to": "telegraph",
+          "trigger": "obstacle clear purchased"
+        },
+        {
+          "from": "telegraph",
+          "to": "detonated",
+          "trigger": "clear completes (2 s) + telegraph"
+        },
+        {
+          "from": "detonated",
+          "to": "spent",
+          "trigger": "burn ends; tank stays as scenery, no repeat blast"
+        }
+      ]
+    },
+    {
+      "id": "supply_drop",
+      "type": "supply_drop",
+      "label": "Supply Drop Crate",
+      "schedule": "every 10 waves",
+      "claimWindowSec": 8,
+      "reward": 300,
+      "disabledInModes": [
+        "deflation"
+      ],
+      "blocksPlacementUntilClaimedOrExpired": true,
+      "spawnTiles": "seeded from valid Land tiles not on road/obstacles (engine picks)",
+      "minWaveForMediumPlus": 10
+    }
+  ],
+  "startingCash": 650,
+  "startingLives": {
+    "easy": 200,
+    "medium": 150,
+    "hard": 100,
+    "impoppable": 1
+  },
+  "laneCount": 2,
+  "entries": 2,
+  "exits": 1,
+  "pathType": "parallel_lanes_merge"
+}

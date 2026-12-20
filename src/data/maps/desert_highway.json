@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 1,
+  "game": "Iron Front TD",
+  "mapId": "desert_highway",
+  "name": "Desert Highway",
+  "tier": "beginner",
+  "source": {
+    "design": "design/03-maps-and-game-modes.md §4 (ASCII sketch + description)",
+    "mapData": "design/maps-and-modes.json maps[desert_highway]",
+    "schemaReference": "design/bootcamp-map-coords.json"
+  },
+  "theme": "Arid supply route with dunes, rock outcrops and burned-out convoys",
+  "signatureChallenge": "Fast enemies (+10% speed) on long straights reward pierce, splash and dune-mounted Snipers.",
+  "coordinateSystem": {
+    "tiles": "x grows right from 0 to 32, y grows DOWN from 0 to 18 (screen convention). Waypoints are road centreline points; integer values fall on tile boundaries, x.5 on tile centres.",
+    "normalized": "nx = x / 32, ny = y / 18, both in 0.0–1.0 inside the playfield. Spawn/exit sit just outside the edge (n < 0 or n > 1) so units walk in/out.",
+    "units": "1 tile = playfield width / 32 = playfield height / 18.",
+    "rectConvention": "x,y = top-left corner; w,h = size in tiles",
+    "arcLength": "s = cumulative distance from spawn along the centreline, in tiles",
+    "spriteKit": "Use flipY: y_sprite = 18 - y_tile (TrackLaneLUT.fromMapCoords(..., flipY: true))."
+  },
+  "grid": {
+    "cols": 32,
+    "rows": 18,
+    "aspect": "16:9",
+    "safePlayAreaCols": [
+      2,
+      30
+    ],
+    "safePlayAreaNote": "Columns 0–2 and 30–32 are HUD side strips on notched 19.5:9 phones. Spawning/exiting units may cross them, but no tower placement, obstacle tap target or road choke should rely on them."
+  },
+  "laneWidthTiles": 1.5,
+  "roadHalfWidthTiles": 0.75,
+  "laneWidthNote": "Pillar 3 §1: standard lanes 1.5 tiles wide; Expert lanes 1 tile wide.",
+  "cornerRadiusTiles": 2.0,
+  "pathLengthTiles": 38.7653,
+  "pathLengthNote": "Longest primary ground lane (detour lanes excluded). Pillar 3 sketch estimates are rough; these are measured centrelines.",
+  "groundPath": [
+    {
+      "x": -0.5,
+      "y": 5.0,
+      "nx": -0.0156,
+      "ny": 0.2778,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 16.5,
+      "y": 5.0,
+      "nx": 0.5156,
+      "ny": 0.2778,
+      "s": 17.0,
+      "kind": "path"
+    },
+    {
+      "x": 17.0176,
+      "y": 5.0681,
+      "nx": 0.5318,
+      "ny": 0.2816,
+      "s": 17.5221,
+      "kind": "path"
+    },
+    {
+      "x": 17.5,
+      "y": 5.2679,
+      "nx": 0.5469,
+      "ny": 0.2927,
+      "s": 18.0442,
+      "kind": "path"
+    },
+    {
+      "x": 17.9142,
+      "y": 5.5858,
+      "nx": 0.5598,
+      "ny": 0.3103,
+      "s": 18.5663,
+      "kind": "path"
+    },
+    {
+      "x": 18.2321,
+      "y": 6.0,
+      "nx": 0.5698,
+      "ny": 0.3333,
+      "s": 19.0884,
+      "kind": "path"
+    },
+    {
+      "x": 18.4319,
+      "y": 6.4824,
+      "nx": 0.576,
+      "ny": 0.3601,
+      "s": 19.6105,
+      "kind": "path"
+    },
+    {
+      "x": 18.5,
+      "y": 7.0,
+      "nx": 0.5781,
+      "ny": 0.3889,
+      "s": 20.1326,
+      "kind": "path"
+    },
+    {
+      "x": 18.5,
+      "y": 10.5,
+      "nx": 0.5781,
+      "ny": 0.5833,
+      "s": 23.6326,
+      "kind": "path"
+    },
+    {
+      "x": 18.5681,
+      "y": 11.0176,
+      "nx": 0.5803,
+      "ny": 0.6121,
+      "s": 24.1547,
+      "kind": "path"
+    },
+    {
+      "x": 18.7679,
+      "y": 11.5,
+      "nx": 0.5865,
+      "ny": 0.6389,
+      "s": 24.6768,
+      "kind": "path"
+    },
+    {
+      "x": 19.0858,
+      "y": 11.9142,
+      "nx": 0.5964,
+      "ny": 0.6619,
+      "s": 25.1989,
+      "kind": "path"
+    },
+    {
+      "x": 19.5,
+      "y": 12.2321,
+      "nx": 0.6094,
+      "ny": 0.6796,
+      "s": 25.721,
+      "kind": "path"
+    },
+    {
+      "x": 19.9824,
+      "y": 12.4319,
+      "nx": 0.6244,
+      "ny": 0.6907,
+      "s": 26.2432,
+      "kind": "path"
+    },
+    {
+      "x": 20.5,
+      "y": 12.5,
+      "nx": 0.6406,
+      "ny": 0.6944,
+      "s": 26.7653,
+      "kind": "path"
+    },
+    {
+      "x": 32.5,
+      "y": 12.5,
+      "nx": 1.0156,
+      "ny": 0.6944,
+      "s": 38.7653,
+      "kind": "exit"
+    }
+  ],
+  "groundPaths": [
+    {
+      "id": "main",
+      "label": "Highway: left entry, long east straight, south drop, east straight to right exit",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 5.0,
+        "nx": -0.0156,
+        "ny": 0.2778
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 12.5,
+        "nx": 1.0156,
+        "ny": 0.6944
+      },
+      "roadHalfWidthTiles": 0.75,
+      "laneWidthTiles": 1.5,
+      "totalLengthTiles": 38.7653,
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 5.0,
+          "nx": -0.0156,
+          "ny": 0.2778
+        },
+        {
+          "x": 18.5,
+          "y": 5.0,
+          "nx": 0.5781,
+          "ny": 0.2778
+        },
+        {
+          "x": 18.5,
+          "y": 12.5,
+          "nx": 0.5781,
+          "ny": 0.6944
+        },
+        {
+          "x": 32.5,
+          "y": 12.5,
+          "nx": 1.0156,
+          "ny": 0.6944
+        }
+      ],
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 5.0,
+          "nx": -0.0156,
+          "ny": 0.2778,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 16.5,
+          "y": 5.0,
+          "nx": 0.5156,
+          "ny": 0.2778,
+          "s": 17.0,
+          "kind": "path"
+        },
+        {
+          "x": 17.0176,
+          "y": 5.0681,
+          "nx": 0.5318,
+          "ny": 0.2816,
+          "s": 17.5221,
+          "kind": "path"
+        },
+        {
+          "x": 17.5,
+          "y": 5.2679,
+          "nx": 0.5469,
+          "ny": 0.2927,
+          "s": 18.0442,
+          "kind": "path"
+        },
+        {
+          "x": 17.9142,
+          "y": 5.5858,
+          "nx": 0.5598,
+          "ny": 0.3103,
+          "s": 18.5663,
+          "kind": "path"
+        },
+        {
+          "x": 18.2321,
+          "y": 6.0,
+          "nx": 0.5698,
+          "ny": 0.3333,
+          "s": 19.0884,
+          "kind": "path"
+        },
+        {
+          "x": 18.4319,
+          "y": 6.4824,
+          "nx": 0.576,
+          "ny": 0.3601,
+          "s": 19.6105,
+          "kind": "path"
+        },
+        {
+          "x": 18.5,
+          "y": 7.0,
+          "nx": 0.5781,
+          "ny": 0.3889,
+          "s": 20.1326,
+          "kind": "path"
+        },
+        {
+          "x": 18.5,
+          "y": 10.5,
+          "nx": 0.5781,
+          "ny": 0.5833,
+          "s": 23.6326,
+          "kind": "path"
+        },
+        {
+          "x": 18.5681,
+          "y": 11.0176,
+          "nx": 0.5803,
+          "ny": 0.6121,
+          "s": 24.1547,
+          "kind": "path"
+        },
+        {
+          "x": 18.7679,
+          "y": 11.5,
+          "nx": 0.5865,
+          "ny": 0.6389,
+          "s": 24.6768,
+          "kind": "path"
+        },
+        {
+          "x": 19.0858,
+          "y": 11.9142,
+          "nx": 0.5964,
+          "ny": 0.6619,
+          "s": 25.1989,
+          "kind": "path"
+        },
+        {
+          "x": 19.5,
+          "y": 12.2321,
+          "nx": 0.6094,
+          "ny": 0.6796,
+          "s": 25.721,
+          "kind": "path"
+        },
+        {
+          "x": 19.9824,
+          "y": 12.4319,
+          "nx": 0.6244,
+          "ny": 0.6907,
+          "s": 26.2432,
+          "kind": "path"
+        },
+        {
+          "x": 20.5,
+          "y": 12.5,
+          "nx": 0.6406,
+          "ny": 0.6944,
+          "s": 26.7653,
+          "kind": "path"
+        },
+        {
+          "x": 32.5,
+          "y": 12.5,
+          "nx": 1.0156,
+          "ny": 0.6944,
+          "s": 38.7653,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airPath": [
+    {
+      "x": -0.5,
+      "y": 5.0,
+      "nx": -0.0156,
+      "ny": 0.2778,
+      "s": 0.0,
+      "kind": "spawn"
+    },
+    {
+      "x": 16.5,
+      "y": 5.0,
+      "nx": 0.5156,
+      "ny": 0.2778,
+      "s": 17.0,
+      "kind": "path"
+    },
+    {
+      "x": 17.0176,
+      "y": 5.0681,
+      "nx": 0.5318,
+      "ny": 0.2816,
+      "s": 17.5221,
+      "kind": "path"
+    },
+    {
+      "x": 17.5,
+      "y": 5.2679,
+      "nx": 0.5469,
+      "ny": 0.2927,
+      "s": 18.0442,
+      "kind": "path"
+    },
+    {
+      "x": 17.9142,
+      "y": 5.5858,
+      "nx": 0.5598,
+      "ny": 0.3103,
+      "s": 18.5663,
+      "kind": "path"
+    },
+    {
+      "x": 18.2321,
+      "y": 6.0,
+      "nx": 0.5698,
+      "ny": 0.3333,
+      "s": 19.0884,
+      "kind": "path"
+    },
+    {
+      "x": 18.4319,
+      "y": 6.4824,
+      "nx": 0.576,
+      "ny": 0.3601,
+      "s": 19.6105,
+      "kind": "path"
+    },
+    {
+      "x": 18.5,
+      "y": 7.0,
+      "nx": 0.5781,
+      "ny": 0.3889,
+      "s": 20.1326,
+      "kind": "path"
+    },
+    {
+      "x": 18.5,
+      "y": 10.5,
+      "nx": 0.5781,
+      "ny": 0.5833,
+      "s": 23.6326,
+      "kind": "path"
+    },
+    {
+      "x": 18.5681,
+      "y": 11.0176,
+      "nx": 0.5803,
+      "ny": 0.6121,
+      "s": 24.1547,
+      "kind": "path"
+    },
+    {
+      "x": 18.7679,
+      "y": 11.5,
+      "nx": 0.5865,
+      "ny": 0.6389,
+      "s": 24.6768,
+      "kind": "path"
+    },
+    {
+      "x": 19.0858,
+      "y": 11.9142,
+      "nx": 0.5964,
+      "ny": 0.6619,
+      "s": 25.1989,
+      "kind": "path"
+    },
+    {
+      "x": 19.5,
+      "y": 12.2321,
+      "nx": 0.6094,
+      "ny": 0.6796,
+      "s": 25.721,
+      "kind": "path"
+    },
+    {
+      "x": 19.9824,
+      "y": 12.4319,
+      "nx": 0.6244,
+      "ny": 0.6907,
+      "s": 26.2432,
+      "kind": "path"
+    },
+    {
+      "x": 20.5,
+      "y": 12.5,
+      "nx": 0.6406,
+      "ny": 0.6944,
+      "s": 26.7653,
+      "kind": "path"
+    },
+    {
+      "x": 32.5,
+      "y": 12.5,
+      "nx": 1.0156,
+      "ny": 0.6944,
+      "s": 38.7653,
+      "kind": "exit"
+    }
+  ],
+  "airPaths": [
+    {
+      "id": "main_air",
+      "label": "Air follows ground lane main",
+      "spawnPoint": {
+        "x": -0.5,
+        "y": 5.0,
+        "nx": -0.0156,
+        "ny": 0.2778
+      },
+      "exitPoint": {
+        "x": 32.5,
+        "y": 12.5,
+        "nx": 1.0156,
+        "ny": 0.6944
+      },
+      "totalLengthTiles": 38.7653,
+      "sharpControlPoints": [
+        {
+          "x": -0.5,
+          "y": 5.0,
+          "nx": -0.0156,
+          "ny": 0.2778
+        },
+        {
+          "x": 18.5,
+          "y": 5.0,
+          "nx": 0.5781,
+          "ny": 0.2778
+        },
+        {
+          "x": 18.5,
+          "y": 12.5,
+          "nx": 0.5781,
+          "ny": 0.6944
+        },
+        {
+          "x": 32.5,
+          "y": 12.5,
+          "nx": 1.0156,
+          "ny": 0.6944
+        }
+      ],
+      "followsGroundLane": "main",
+      "waypoints": [
+        {
+          "x": -0.5,
+          "y": 5.0,
+          "nx": -0.0156,
+          "ny": 0.2778,
+          "s": 0.0,
+          "kind": "spawn"
+        },
+        {
+          "x": 16.5,
+          "y": 5.0,
+          "nx": 0.5156,
+          "ny": 0.2778,
+          "s": 17.0,
+          "kind": "path"
+        },
+        {
+          "x": 17.0176,
+          "y": 5.0681,
+          "nx": 0.5318,
+          "ny": 0.2816,
+          "s": 17.5221,
+          "kind": "path"
+        },
+        {
+          "x": 17.5,
+          "y": 5.2679,
+          "nx": 0.5469,
+          "ny": 0.2927,
+          "s": 18.0442,
+          "kind": "path"
+        },
+        {
+          "x": 17.9142,
+          "y": 5.5858,
+          "nx": 0.5598,
+          "ny": 0.3103,
+          "s": 18.5663,
+          "kind": "path"
+        },
+        {
+          "x": 18.2321,
+          "y": 6.0,
+          "nx": 0.5698,
+          "ny": 0.3333,
+          "s": 19.0884,
+          "kind": "path"
+        },
+        {
+          "x": 18.4319,
+          "y": 6.4824,
+          "nx": 0.576,
+          "ny": 0.3601,
+          "s": 19.6105,
+          "kind": "path"
+        },
+        {
+          "x": 18.5,
+          "y": 7.0,
+          "nx": 0.5781,
+          "ny": 0.3889,
+          "s": 20.1326,
+          "kind": "path"
+        },
+        {
+          "x": 18.5,
+          "y": 10.5,
+          "nx": 0.5781,
+          "ny": 0.5833,
+          "s": 23.6326,
+          "kind": "path"
+        },
+        {
+          "x": 18.5681,
+          "y": 11.0176,
+          "nx": 0.5803,
+          "ny": 0.6121,
+          "s": 24.1547,
+          "kind": "path"
+        },
+        {
+          "x": 18.7679,
+          "y": 11.5,
+          "nx": 0.5865,
+          "ny": 0.6389,
+          "s": 24.6768,
+          "kind": "path"
+        },
+        {
+          "x": 19.0858,
+          "y": 11.9142,
+          "nx": 0.5964,
+          "ny": 0.6619,
+          "s": 25.1989,
+          "kind": "path"
+        },
+        {
+          "x": 19.5,
+          "y": 12.2321,
+          "nx": 0.6094,
+          "ny": 0.6796,
+          "s": 25.721,
+          "kind": "path"
+        },
+        {
+          "x": 19.9824,
+          "y": 12.4319,
+          "nx": 0.6244,
+          "ny": 0.6907,
+          "s": 26.2432,
+          "kind": "path"
+        },
+        {
+          "x": 20.5,
+          "y": 12.5,
+          "nx": 0.6406,
+          "ny": 0.6944,
+          "s": 26.7653,
+          "kind": "path"
+        },
+        {
+          "x": 32.5,
+          "y": 12.5,
+          "nx": 1.0156,
+          "ny": 0.6944,
+          "s": 38.7653,
+          "kind": "exit"
+        }
+      ]
+    }
+  ],
+  "airMovement": "main_road",
+  "airPathNote": "Beginner rule (Pillar 3 §2.5): air units follow the main road exactly.",
+  "spawnPoints": [
+    {
+      "x": -0.5,
+      "y": 5.0,
+      "nx": -0.0156,
+      "ny": 0.2778,
+      "laneId": "main",
+      "edge": "left"
+    }
+  ],
+  "exitPoints": [
+    {
+      "x": 32.5,
+      "y": 12.5,
+      "nx": 1.0156,
+      "ny": 0.6944,
+      "laneId": "main",
+      "edge": "right"
+    }
+  ],
+  "spawnPoint": {
+    "x": -0.5,
+    "y": 5.0,
+    "nx": -0.0156,
+    "ny": 0.2778,
+    "laneId": "main",
+    "edge": "left"
+  },
+  "exitPoint": {
+    "x": 32.5,
+    "y": 12.5,
+    "nx": 1.0156,
+    "ny": 0.6944,
+    "laneId": "main",
+    "edge": "right"
+  },
+  "speed": {
+    "recommendedSpeedScale": 0.7628,
+    "referenceGroundLaneTiles": 38.7653,
+    "tierTargetCrossingSec": 44.0,
+    "enemySpeedModifier": 1.1,
+    "formula": "recommendedSpeedScale = referenceGroundLaneTiles / (1.05 * enemySpeedModifier * tierTargetCrossingSec)",
+    "resultingGroundCrossingSec": 44.0,
+    "bossPathReference": "ground_main_lane (air follows road)",
+    "bossPathLengthTiles": 38.7653,
+    "bossCrossingSecAtRecommendedScale": 48.4,
+    "speedScaleForBossBenchmark": 0.8391,
+    "note": "M1-Titan base speed 1.05 tiles/s. Benchmarks: Beginner ~44 s (Boot Camp 80.53 tiles x1.75), Intermediate ~38 s, Advanced ~32 s, Expert ~26 s. recommendedSpeedScale paces the GROUND lane to the tier benchmark; speedScaleForBossBenchmark paces the M1-Titan's own path (air corridor on Intermediate+). Balance picks one knob.",
+    "groundLaneCrossingsSec": {
+      "main": 44.0
+    },
+    "airPathCrossingsSec": {
+      "main_air": 48.4
+    }
+  },
+  "recommendedSpeedScale": 0.7628,
+  "chokePoints": [
+    {
+      "id": "choke_south_bend",
+      "label": "South bend beside the burned-out convoy",
+      "centerTiles": {
+        "x": 20.5,
+        "y": 11.0,
+        "nx": 0.6406,
+        "ny": 0.6111
+      }
+    },
+    {
+      "id": "choke_north_straight",
+      "label": "Long north straight under the north dune",
+      "centerTiles": {
+        "x": 10.5,
+        "y": 5.0,
+        "nx": 0.3281,
+        "ny": 0.2778
+      }
+    }
+  ],
+  "removableObstacles": [
+    {
+      "id": "desert_barrels_north",
+      "label": "Fuel Barrels",
+      "tier": "light",
+      "cost": 150,
+      "costByDifficulty": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "impoppable": 180
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 12.5,
+      "y": 7.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.3906,
+      "ny": 0.3889,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "desert_barrels_south",
+      "label": "Fuel Barrels",
+      "tier": "light",
+      "cost": 150,
+      "costByDifficulty": {
+        "easy": 130,
+        "medium": 150,
+        "hard": 160,
+        "impoppable": 180
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "x": 9.5,
+      "y": 13.0,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.2969,
+      "ny": 0.7222,
+      "nw": 0.0625,
+      "nh": 0.1111
+    },
+    {
+      "id": "desert_burned_convoy",
+      "label": "Burned-Out Convoy",
+      "tier": "medium",
+      "cost": 300,
+      "costByDifficulty": {
+        "easy": 255,
+        "medium": 300,
+        "hard": 325,
+        "impoppable": 360
+      },
+      "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
+      "clearedBecomes": "land",
+      "clearTimeSec": 2,
+      "note": "At the second bend; clearing opens a crossfire slot.",
+      "x": 21.5,
+      "y": 8.5,
+      "w": 2.0,
+      "h": 2.0,
+      "nx": 0.6719,
+      "ny": 0.4722,
+      "nw": 0.0625,
+      "nh": 0.1111
+    }
+  ],
+  "highGroundZones": [
+    {
+      "id": "desert_dune_north",
+      "label": "North Dune",
+      "shape": "ellipse",
+      "x": 5.0,
+      "y": 0.0,
+      "w": 5.0,
+      "h": 4.0,
+      "nx": 0.1562,
+      "ny": 0.0,
+      "nw": 0.1562,
+      "nh": 0.2222,
+      "rangeBonus": {
+        "default": 0.15,
+        "upgraded": 0.2,
+        "appliesTo": [
+          "sniper_nest",
+          "rifle_squad",
+          "flak_cannon"
+        ]
+      },
+      "allowsMortar": false
+    },
+    {
+      "id": "desert_dune_south",
+      "label": "South Dune",
+      "shape": "ellipse",
+      "x": 19.0,
+      "y": 14.75,
+      "w": 6.0,
+      "h": 3.0,
+      "nx": 0.5938,
+      "ny": 0.8194,
+      "nw": 0.1875,
+      "nh": 0.1667,
+      "rangeBonus": {
+        "default": 0.15,
+        "upgraded": 0.2,
+        "appliesTo": [
+          "sniper_nest",
+          "rifle_squad",
+          "flak_cannon"
+        ]
+      },
+      "allowsMortar": false
+    }
+  ],
+  "waterZones": [],
+  "airfieldPads": [],
+  "pads": [],
+  "dynamicFeatures": [],
+  "startingCash": 650,
+  "startingLives": {
+    "easy": 200,
+    "medium": 150,
+    "hard": 100,
+    "impoppable": 1
+  },
+  "laneCount": 1,
+  "entries": 1,
+  "exits": 1,
+  "pathType": "long_straight_with_bends"
+}
