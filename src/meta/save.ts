@@ -29,6 +29,8 @@ export interface TaskState {
 export interface SaveData {
   warCredits: number;
   goldStars: number;
+  commandStars: number;
+  towerMastery: Record<string, string[]>;
   commandXp: number;
   rank: number;
   perkPoints: number;
@@ -93,6 +95,8 @@ function defaultSave(): SaveData {
   return {
     warCredits: 400,
     goldStars: 20,
+    commandStars: 30,
+    towerMastery: {},
     commandXp: 0,
     rank: 1,
     perkPoints: 0,
@@ -169,6 +173,8 @@ export function loadSave(): SaveData {
     }
     const parsed = { ...defaultSave(), ...JSON.parse(raw) } as SaveData;
     if (!Array.isArray(parsed.radioSeen)) parsed.radioSeen = [];
+    if (typeof parsed.commandStars !== "number") parsed.commandStars = 30;
+    if (!parsed.towerMastery || typeof parsed.towerMastery !== "object") parsed.towerMastery = {};
     if (parsed.lastMatch) {
       parsed.lastMatch = { ...parsed.lastMatch, difficulty: normalizeDifficulty(parsed.lastMatch.difficulty) };
     }
@@ -185,6 +191,22 @@ export function loadSave(): SaveData {
 
 export function persist(save: SaveData): void {
   localStorage.setItem(KEY, JSON.stringify(save));
+}
+
+export function awardCommandStars(save: SaveData, amount: number): number {
+  if (amount <= 0) return 0;
+  save.commandStars += amount;
+  persist(save);
+  return amount;
+}
+
+export function buyTowerMastery(save: SaveData, towerId: string, upgradeId: string, cost: number): boolean {
+  const owned = save.towerMastery[towerId] ?? [];
+  if (owned.includes(upgradeId) || save.commandStars < cost) return false;
+  save.commandStars -= cost;
+  save.towerMastery[towerId] = [...owned, upgradeId];
+  persist(save);
+  return true;
 }
 
 function refreshLogin(save: SaveData): void {
@@ -346,7 +368,7 @@ export function unlockPerk(save: SaveData, perkId: string, cost: number, branchI
   return true;
 }
 
-export function applyMatchResult(save: SaveData, result: MatchResult): { warCredits: number; commandXp: number; notes: string[] } {
+export function applyMatchResult(save: SaveData, result: MatchResult): { warCredits: number; commandXp: number; commandStars: number; notes: string[] } {
   const notes: string[] = [];
   save.stats.matchesPlayed += 1;
   if (result.victory) save.stats.matchesWon += 1;
@@ -386,11 +408,18 @@ export function applyMatchResult(save: SaveData, result: MatchResult): { warCred
   if (result.victory) xp += difficultyValue(meta.commandRank.xpSources.winBonus, difficulty, 200);
   notes.push(...addXp(save, xp));
 
+  let stars = 0;
+  if (result.victory) {
+    stars += 5;
+    notes.push("Victory bonus: +5 Command Stars");
+  }
+  save.commandStars += stars;
+
   bumpTasks(save.dailyTasks, result, wavesCleared);
   bumpTasks(save.weeklyTasks, result, wavesCleared);
   evaluateAchievements(save);
   persist(save);
-  return { warCredits: wc, commandXp: xp, notes };
+  return { warCredits: wc, commandXp: xp, commandStars: stars, notes };
 }
 
 function bumpTasks(tasks: TaskState[], result: MatchResult, wavesCleared: number): void {

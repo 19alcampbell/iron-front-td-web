@@ -6,6 +6,11 @@ export function artUrl(path: string): string {
   return `${import.meta.env.BASE_URL}art/${clean}`;
 }
 
+export function publicUrl(path: string): string {
+  const clean = path.replace(/^\/+/, "");
+  return `${import.meta.env.BASE_URL}${clean}`;
+}
+
 export function getArt(path: string): HTMLImageElement | null {
   const img = cache.get(path);
   if (img && img.complete && img.naturalWidth > 0) return img;

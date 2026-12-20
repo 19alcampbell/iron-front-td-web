@@ -174,6 +174,7 @@ export interface MatchConfig {
   autoStart: boolean;
   reducedVfx: boolean;
   sound: boolean;
+  towerMastery?: Record<string, string[]>;
 }
 
 export interface MatchSnapshot {

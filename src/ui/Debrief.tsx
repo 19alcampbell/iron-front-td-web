@@ -8,7 +8,7 @@ export function Debrief({
   onRetry,
 }: {
   result: MatchResult;
-  payout: { warCredits: number; commandXp: number; notes: string[] };
+  payout: { warCredits: number; commandXp: number; commandStars: number; notes: string[] };
   onHome: () => void;
   onRetry: () => void;
 }) {
@@ -31,6 +31,10 @@ export function Debrief({
             <b>+{payout.commandXp}</b>
           </div>
           <div>
+            <span>Command Stars</span>
+            <b>+{payout.commandStars}</b>
+          </div>
+          <div>
             <span>Destroyed</span>
             <b>{result.enemiesDestroyed}</b>
           </div>
@@ -51,7 +55,7 @@ export function Debrief({
         <div className="debrief-actions">
           <button onClick={onRetry}>Retry</button>
           <button className="primary" onClick={onHome}>
-            Command HQ
+            Home
           </button>
         </div>
       </div>

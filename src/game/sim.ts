@@ -25,6 +25,8 @@ import {
   canUpgrade,
   waveDef,
 } from "./catalog";
+import { applyTowerMastery, masteryAbilityCooldown } from "../meta/mastery";
+import type { ActiveRunSave } from "../meta/runSave";
 import {
   BOOT_PATH,
   makeObstacles,
@@ -56,10 +58,6 @@ import type {
 
 const STEP = 1 / 60;
 
-function uidFactory() {
-  let n = 1;
-  return () => n++;
-}
 
 function hasTrait(e: Enemy, t: TraitId): boolean {
   return e.traits.includes(t);
@@ -95,7 +93,7 @@ export class MatchSim {
   sirenText: string | null = null;
   bossIncoming = false;
   spawnQueue: { at: number; typeId: string; stealthInherit: boolean }[] = [];
-  nextId = uidFactory();
+  idSeq = 1;
   heroXp = 0;
   heroLevel = 1;
   message: string | null = null;
@@ -154,6 +152,12 @@ export class MatchSim {
     this.obstacles = makeObstacles(light);
     for (const c of config.consumables) this.consumableUses[c] = 0;
     this.startedAt = performance.now();
+  }
+
+  allocId(): number {
+    const id = this.idSeq;
+    this.idSeq += 1;
+    return id;
   }
 
   snapshot(): MatchSnapshot {
@@ -301,7 +305,7 @@ export class MatchSim {
     }
     this.cash -= cost;
     const tower: PlacedTower = {
-      id: this.nextId(),
+      id: this.allocId(),
       typeId: isHero ? "hero" : typeId,
       x,
       y,
@@ -605,6 +609,7 @@ export class MatchSim {
     let cd = bal.active_ability?.cooldown_sec ?? 40;
     if (tower.typeId === "rifle_squad" && this.config.perks.includes("rapid_deploy_doctrine")) cd *= 0.85;
     if (tower.typeId === "flak_cannon" && this.config.perks.includes("airspace_control")) cd *= 0.85;
+    cd = masteryAbilityCooldown(cd, tower.typeId, this.config.towerMastery);
     tower.abilityMax = cd;
     tower.abilityCd = cd;
     this.abilitiesUsed += 1;
@@ -624,7 +629,7 @@ export class MatchSim {
         const ang = (i / 12) * Math.PI * 2;
         const tx = at.x + Math.cos(ang) * 36;
         const ty = at.y + Math.sin(ang) * 36;
-        this.projectiles.push(this.makeProj(tower, tx, ty, null, "rocket", mergeStats(tower.typeId, tower.pathA, tower.pathB)));
+        this.projectiles.push(this.makeProj(tower, tx, ty, null, "rocket", this.towerStats(tower)));
       }
     } else if (tower.typeId === "flak_cannon") {
       this.lockdownUntil = this.time + 8;
@@ -633,7 +638,7 @@ export class MatchSim {
       for (let i = 0; i < 10; i++) {
         const tx = at.x + (Math.random() - 0.5) * 70;
         const ty = at.y + (Math.random() - 0.5) * 70;
-        const stats = mergeStats(tower.typeId, tower.pathA, tower.pathB);
+        const stats = this.towerStats(tower);
         const p = this.makeProj(tower, tx, ty, null, "shell", stats);
         p.damage = stats.damage + 6;
         p.stripsStealth = true;
@@ -852,7 +857,7 @@ export class MatchSim {
     const shield = typeId === "shielded_siege_walker" ? Math.round(120 * hpMul) : 0;
     const pos = pointOnPath(BOOT_PATH, dist);
     const enemy: Enemy = {
-      id: this.nextId(),
+      id: this.allocId(),
       typeId,
       hp,
       maxHp: hp,
@@ -937,7 +942,7 @@ export class MatchSim {
         auraRadiusPct: 0,
       };
     }
-    const stats = mergeStats(t.typeId, t.pathA, t.pathB);
+    const stats = applyTowerMastery(mergeStats(t.typeId, t.pathA, t.pathB), t.typeId, this.config.towerMastery);
     if (t.onHighGround && (t.typeId === "rifle_squad" || t.typeId === "flak_cannon")) {
       const upgraded = t.pathA >= 2 || t.pathB >= 2;
       stats.range *= upgraded ? 1.2 : 1.15;
@@ -967,7 +972,7 @@ export class MatchSim {
     if (t.typeId !== "radar_command_post") {
       for (const r of this.towers) {
         if (r.typeId !== "radar_command_post" || r.id === t.id) continue;
-        const st = mergeStats(r.typeId, r.pathA, r.pathB);
+        const st = this.towerStats(r);
         const radius = tilesToPx(st.range) * (1 + st.auraRadiusPct / 100);
         if (Math.hypot(t.x - r.x, t.y - r.y) <= radius) {
           range = Math.max(range, st.supportRangePct);
@@ -1010,7 +1015,7 @@ export class MatchSim {
   supportAuras(): void {
     for (const r of this.towers) {
       if (r.typeId !== "radar_command_post") continue;
-      const st = mergeStats(r.typeId, r.pathA, r.pathB);
+      const st = this.towerStats(r);
       if (r.pathB >= 2) {
         const interval = r.pathB >= 4 ? 2 : r.pathB >= 3 ? 5 : 8;
         if (r.cooldown <= 0) {
@@ -1198,7 +1203,7 @@ export class MatchSim {
     for (const f of this.fireteams) {
       f.cd -= dt;
       if (f.cd > 0) continue;
-      const stats = mergeStats("rifle_squad", 0, 4);
+      const stats = applyTowerMastery(mergeStats("rifle_squad", 0, 4), "rifle_squad", this.config.towerMastery);
       const fake: PlacedTower = {
         id: f.towerId,
         typeId: "rifle_squad",
@@ -1263,7 +1268,7 @@ export class MatchSim {
     stats: TowerStats,
   ): Projectile {
     return {
-      id: this.nextId(),
+      id: this.allocId(),
       x: t.x,
       y: t.y,
       tx,
@@ -1604,5 +1609,89 @@ export class MatchSim {
 
   floatCash(x: number, y: number, text: string, color = "#F2B705"): void {
     this.floaters.push({ x, y, text, life: 0.9, color });
+  }
+
+  exportRun(awardedWaves: number[] = []): ActiveRunSave {
+    return {
+      version: 1,
+      mapId: "boot_camp_proving_grounds",
+      difficulty: this.config.difficulty,
+      heroId: this.config.heroId,
+      consumables: [...this.config.consumables],
+      cash: this.cash,
+      lives: this.lives,
+      maxLives: this.maxLives,
+      wave: this.wave,
+      endWave: this.endWave,
+      waveActive: this.waveActive,
+      time: this.time,
+      towers: this.towers.map((t) => ({ ...t, targetZone: t.targetZone ? { ...t.targetZone } : null })),
+      enemies: this.enemies.map((e) => ({ ...e, traits: [...e.traits] })),
+      spawnQueue: this.spawnQueue.map((s) => ({ ...s })),
+      obstacles: this.obstacles.map((o) => ({ id: o.id, cleared: o.cleared, cost: o.cost })),
+      heroXp: this.heroXp,
+      heroLevel: this.heroLevel,
+      autoStart: this.autoStart,
+      consumableUses: { ...this.consumableUses },
+      enemiesDestroyed: this.enemiesDestroyed,
+      stealthDestroyed: this.stealthDestroyed,
+      heavyDestroyed: this.heavyDestroyed,
+      airDestroyed: this.airDestroyed,
+      bossesDefeated: this.bossesDefeated,
+      titanDefeated: this.titanDefeated,
+      abilitiesUsed: this.abilitiesUsed,
+      bailoutsQuick: this.bailoutsQuick,
+      damageByTower: { ...this.damageByTower },
+      cashSpentByTower: { ...this.cashSpentByTower },
+      leaks: this.leaks,
+      discovered: [...this.discovered],
+      firstTowerOfType: [...this.firstTowerOfType],
+      nextId: this.idSeq,
+      awardedWaves: [...awardedWaves],
+      timestamp: Date.now(),
+    };
+  }
+
+  restoreRun(run: ActiveRunSave): void {
+    this.cash = run.cash;
+    this.lives = run.lives;
+    this.maxLives = run.maxLives;
+    this.wave = run.wave;
+    this.endWave = run.endWave;
+    this.waveActive = run.waveActive;
+    this.time = run.time;
+    this.towers = run.towers.map((t) => ({ ...t, targetZone: t.targetZone ? { ...t.targetZone } : null }));
+    this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits] }));
+    this.spawnQueue = run.spawnQueue.map((s) => ({ ...s }));
+    for (const saved of run.obstacles) {
+      const obstacle = this.obstacles.find((o) => o.id === saved.id);
+      if (!obstacle) continue;
+      obstacle.cleared = saved.cleared;
+      obstacle.cost = saved.cost;
+    }
+    this.heroXp = run.heroXp;
+    this.heroLevel = run.heroLevel;
+    this.autoStart = run.autoStart;
+    this.consumableUses = { ...run.consumableUses };
+    this.enemiesDestroyed = run.enemiesDestroyed;
+    this.stealthDestroyed = run.stealthDestroyed;
+    this.heavyDestroyed = run.heavyDestroyed;
+    this.airDestroyed = run.airDestroyed;
+    this.bossesDefeated = run.bossesDefeated;
+    this.titanDefeated = run.titanDefeated;
+    this.abilitiesUsed = run.abilitiesUsed;
+    this.bailoutsQuick = run.bailoutsQuick;
+    this.damageByTower = { ...run.damageByTower };
+    this.cashSpentByTower = { ...run.cashSpentByTower };
+    this.leaks = run.leaks;
+    this.discovered = new Set(run.discovered);
+    this.firstTowerOfType = new Set(run.firstTowerOfType);
+    this.idSeq = Math.max(run.nextId, 1);
+    this.paused = false;
+    this.victory = false;
+    this.defeat = false;
+    this.placingType = null;
+    this.ghost = null;
+    this.selectedTowerId = null;
   }
 }

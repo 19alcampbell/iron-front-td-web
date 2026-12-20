@@ -15,7 +15,8 @@ import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { setAudioEnabled } from "../game/audio";
 import type { MatchSnapshot } from "../game/types";
-import type { SaveData } from "../meta/save";
+import { awardCommandStars, type SaveData } from "../meta/save";
+import { persistActiveRun } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 
 const RADIO = [
@@ -75,6 +76,8 @@ export function MatchScreen({
   const [radio, setRadio] = useState<(typeof RADIO)[number] | null>(null);
   const [sellAsk, setSellAsk] = useState(false);
   const seenRef = useRef<string[]>([...(save.radioSeen ?? [])]);
+  const awardedWaves = useRef<number[]>(pending.resume?.awardedWaves ? [...pending.resume.awardedWaves] : []);
+  const lastWaveActive = useRef(false);
   const radioUntil = useRef(0);
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
@@ -107,9 +110,13 @@ export function MatchScreen({
       autoStart: save.settings.autoStart,
       reducedVfx: save.settings.reducedVfx,
       sound: save.settings.sound,
+      towerMastery: save.towerMastery,
     });
+    if (pending.resume) sim.restoreRun(pending.resume);
     simRef.current = sim;
+    lastWaveActive.current = sim.waveActive;
     setHud(sim.snapshot());
+    persistActiveRun(sim.exportRun(awardedWaves.current));
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
@@ -125,6 +132,16 @@ export function MatchScreen({
         sim.lastHud = now;
         const snap = sim.snapshot();
         setHud(snap);
+        if (lastWaveActive.current && !snap.waveActive && snap.wave > 0 && !awardedWaves.current.includes(snap.wave)) {
+          awardedWaves.current = [...awardedWaves.current, snap.wave];
+          const nextSave = { ...saveRef.current };
+          awardCommandStars(nextSave, 1);
+          onSaveRef.current({ ...nextSave });
+        }
+        if (lastWaveActive.current && !snap.waveActive) {
+          persistActiveRun(sim.exportRun(awardedWaves.current));
+        }
+        lastWaveActive.current = snap.waveActive;
         const placed = sim.towers.some((t) => !t.isHero);
         const upgraded = sim.towers.some((t) => t.pathA + t.pathB > 0) || Boolean(sim.selected() && !sim.selected()?.isHero);
         const detecting = sim.towers.some(
@@ -187,6 +204,14 @@ export function MatchScreen({
   }, [hud?.selectedTowerId]);
   const difficulty = normalizeDifficulty(pending.difficulty);
   const diff = difficultyById[difficulty];
+
+  function saveAndExit() {
+    const current = simRef.current;
+    if (current && !current.victory && !current.defeat) {
+      persistActiveRun(current.exportRun(awardedWaves.current));
+    }
+    onExit();
+  }
 
   function fitCanvas(canvas: HTMLCanvasElement | null) {
     if (!canvas) return;
@@ -251,6 +276,16 @@ export function MatchScreen({
         </div>
         <button className="hud-btn" onClick={() => simRef.current?.toggleSpeed()}>
           {hud?.speed ?? 1}x
+        </button>
+        <button
+          className="hud-btn"
+          data-testid="hud-home"
+          onClick={() => {
+            simRef.current?.setPaused(true);
+            setPauseMenu(true);
+          }}
+        >
+          Home
         </button>
         <button
           className="hud-btn"
@@ -490,7 +525,9 @@ export function MatchScreen({
             >
               Resume
             </button>
-            <button onClick={onExit}>Quit to HQ</button>
+            <button data-testid="save-exit-home" onClick={saveAndExit}>
+              Save & Exit to Home
+            </button>
           </div>
         </div>
       )}

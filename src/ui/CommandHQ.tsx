@@ -264,7 +264,7 @@ export function CommandHQ({
               const next = { ...save, lastMatch: { mapId, difficulty }, heroSelected: heroPick || save.heroSelected };
               for (const id of loadout) next.inventory[id] = Math.max(0, (next.inventory[id] ?? 0) - 1);
               commit(next);
-              onDeploy({ difficulty, heroId: heroPick || null, consumables: loadout });
+              onDeploy({ difficulty, heroId: heroPick || null, consumables: loadout, mapId, resume: null });
             }}
           >
             DEPLOY

@@ -1,18 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { loadArt } from "./game/assets";
 import { setAudioEnabled, setMasterVolume, sfx } from "./game/audio";
 import type { DifficultyId, MatchResult } from "./game/types";
 import { applyMatchResult, discover, loadSave, persist, type SaveData } from "./meta/save";
-import { CommandHQ } from "./ui/CommandHQ";
+import { clearActiveRun, type ActiveRunSave } from "./meta/runSave";
+import { HomeScreen } from "./ui/HomeScreen";
 import { MatchScreen } from "./ui/MatchScreen";
 import { Debrief } from "./ui/Debrief";
 
-type Screen = "hq" | "match" | "debrief";
+type Screen = "home" | "match" | "debrief";
 
 export interface PendingMatch {
   difficulty: DifficultyId;
   heroId: string | null;
   consumables: string[];
+  mapId: string;
+  resume: ActiveRunSave | null;
 }
 
 export default function App() {
@@ -22,33 +25,19 @@ export default function App() {
     setMasterVolume(s.settings.masterVolume);
     return s;
   });
-  const [screen, setScreen] = useState<Screen>("hq");
+  const [screen, setScreen] = useState<Screen>("home");
   const [pending, setPending] = useState<PendingMatch | null>(null);
   const [result, setResult] = useState<MatchResult | null>(null);
-  const [payout, setPayout] = useState<{ warCredits: number; commandXp: number; notes: string[] } | null>(null);
+  const [payout, setPayout] = useState<{ warCredits: number; commandXp: number; commandStars: number; notes: string[] } | null>(null);
 
   useEffect(() => {
     void loadArt();
   }, []);
 
-  const api = useMemo(
-    () => ({
-      save,
-      commit(next: SaveData) {
-        persist(next);
-        setSave({ ...next });
-      },
-      refresh() {
-        setSave({ ...loadSave() });
-      },
-    }),
-    [save],
-  );
-
   return (
     <div className="app-shell" onPointerDown={() => sfx.unlock()}>
-      {screen === "hq" && (
-        <CommandHQ
+      {screen === "home" && (
+        <HomeScreen
           save={save}
           onSave={(next) => {
             persist(next);
@@ -68,15 +57,20 @@ export default function App() {
             persist(next);
             setSave({ ...next });
           }}
-          onExit={() => setScreen("hq")}
+          onExit={() => {
+            setPending(null);
+            setScreen("home");
+          }}
           onFinished={(res, discovered) => {
-            const next = { ...save };
+            const next = { ...loadSave() };
             discover(next, discovered);
             const pay = applyMatchResult(next, res);
             persist(next);
+            clearActiveRun();
             setSave({ ...next });
             setResult(res);
             setPayout(pay);
+            setPending(null);
             setScreen("debrief");
           }}
         />
@@ -85,11 +79,19 @@ export default function App() {
         <Debrief
           result={result}
           payout={payout}
-          onHome={() => setScreen("hq")}
-          onRetry={() => setScreen("match")}
+          onHome={() => setScreen("home")}
+          onRetry={() => {
+            setPending({
+              difficulty: result.difficulty,
+              heroId: result.heroId,
+              consumables: [],
+              mapId: result.mapId,
+              resume: null,
+            });
+            setScreen("match");
+          }}
         />
       )}
-      <span style={{ display: "none" }}>{api.save.rank}</span>
     </div>
   );
 }
