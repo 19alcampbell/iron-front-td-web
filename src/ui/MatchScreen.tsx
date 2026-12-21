@@ -59,6 +59,10 @@ const SHOP = [
   { id: "naval_gunboat", short: "Gunboat" },
   { id: "cryo_emp_tower", short: "Cryo" },
   { id: "railgun_emplacement", short: "Railgun" },
+  { id: "heavy_mg_nest", short: "MG Nest" },
+  { id: "drone_operator_squad", short: "Drones" },
+  { id: "ranger_barracks", short: "Rangers" },
+  { id: "javelin_atgm_team", short: "Javelin" },
 ];
 
 export function MatchScreen({

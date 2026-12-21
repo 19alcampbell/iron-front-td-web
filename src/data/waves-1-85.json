@@ -451,6 +451,90 @@
           "count": 4
         }
       ]
+    },
+    {
+      "id": "shock_sprinter",
+      "name": "Shock Sprinter",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [],
+      "hp": 2,
+      "speed_tiles_per_sec": 2.55,
+      "speed_tier": "very_fast",
+      "layer_pop_cash": 2,
+      "total_pop_cash_100pct": 2,
+      "total_rbe": 2,
+      "leak_damage": 2,
+      "total_leak_value": 2,
+      "first_appearance_wave": 4,
+      "children_on_destroy": []
+    },
+    {
+      "id": "riot_shield_trooper",
+      "name": "Riot Shield Trooper",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [
+        "light_armor"
+      ],
+      "hp": 7,
+      "speed_tiles_per_sec": 0.85,
+      "speed_tier": "slow",
+      "layer_pop_cash": 6,
+      "total_pop_cash_100pct": 6,
+      "total_rbe": 8,
+      "leak_damage": 3,
+      "total_leak_value": 3,
+      "first_appearance_wave": 7,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "technical_gun_truck",
+      "name": "Technical Gun Truck",
+      "class": "light_vehicle",
+      "domain": "ground",
+      "traits": [
+        "light_armor"
+      ],
+      "hp": 14,
+      "speed_tiles_per_sec": 2.15,
+      "speed_tier": "fast",
+      "layer_pop_cash": 12,
+      "total_pop_cash_100pct": 12,
+      "total_rbe": 16,
+      "leak_damage": 6,
+      "total_leak_value": 6,
+      "first_appearance_wave": 11,
+      "children_on_destroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "airborne_commando",
+      "name": "Airborne Commando",
+      "class": "infantry",
+      "domain": "ground",
+      "traits": [
+        "stealth"
+      ],
+      "hp": 6,
+      "speed_tiles_per_sec": 1.55,
+      "speed_tier": "medium",
+      "layer_pop_cash": 8,
+      "total_pop_cash_100pct": 8,
+      "total_rbe": 6,
+      "leak_damage": 3,
+      "total_leak_value": 3,
+      "first_appearance_wave": 16,
+      "children_on_destroy": []
     }
   ],
   "waves": [
@@ -517,6 +601,12 @@
           "count": 55,
           "spacing_sec": 0.45,
           "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_sprinter",
+          "count": 10,
+          "spacing_sec": 0.55,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 55,
@@ -524,7 +614,7 @@
       "end_of_wave_bonus": 103,
       "total_wave_cash": 158,
       "cumulative_cash": 1205,
-      "milestone_note": null
+      "milestone_note": "Debut: Shock Sprinter (very fast infantry)"
     },
     {
       "wave": 5,
@@ -535,6 +625,12 @@
           "count": 70,
           "spacing_sec": 0.4,
           "start_delay_sec": 0
+        },
+        {
+          "enemy_id": "shock_sprinter",
+          "count": 14,
+          "spacing_sec": 0.5,
+          "start_delay_sec": 3
         }
       ],
       "total_rbe": 70,
@@ -559,6 +655,12 @@
           "count": 8,
           "spacing_sec": 0.9,
           "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "shock_sprinter",
+          "count": 12,
+          "spacing_sec": 0.48,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 62,
@@ -583,6 +685,12 @@
           "count": 14,
           "spacing_sec": 0.75,
           "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "riot_shield_trooper",
+          "count": 6,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 96,
@@ -590,7 +698,7 @@
       "end_of_wave_bonus": 106,
       "total_wave_cash": 202,
       "cumulative_cash": 1748,
-      "milestone_note": null
+      "milestone_note": "Debut: Riot Shield Trooper (shielded infantry)"
     },
     {
       "wave": 8,
@@ -606,6 +714,12 @@
           "enemy_id": "shock_trooper",
           "count": 20,
           "spacing_sec": 0.65,
+          "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "riot_shield_trooper",
+          "count": 8,
+          "spacing_sec": 1.2,
           "start_delay_sec": 3
         }
       ],
@@ -631,6 +745,12 @@
           "count": 6,
           "spacing_sec": 1.4,
           "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "shock_sprinter",
+          "count": 16,
+          "spacing_sec": 0.42,
+          "start_delay_sec": 1
         }
       ],
       "total_rbe": 85,
@@ -655,6 +775,12 @@
           "count": 10,
           "spacing_sec": 1.2,
           "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "riot_shield_trooper",
+          "count": 8,
+          "spacing_sec": 1.15,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 196,
@@ -679,6 +805,12 @@
           "count": 12,
           "spacing_sec": 1,
           "start_delay_sec": 3
+        },
+        {
+          "enemy_id": "technical_gun_truck",
+          "count": 5,
+          "spacing_sec": 1.6,
+          "start_delay_sec": 3
         }
       ],
       "total_rbe": 180,
@@ -686,7 +818,7 @@
       "end_of_wave_bonus": 110,
       "total_wave_cash": 314,
       "cumulative_cash": 2829,
-      "milestone_note": null
+      "milestone_note": "Debut: Technical Gun Truck (fast light vehicle)"
     },
     {
       "wave": 12,
@@ -702,6 +834,12 @@
           "enemy_id": "ghillie_stealth_scout",
           "count": 12,
           "spacing_sec": 0.8,
+          "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "technical_gun_truck",
+          "count": 6,
+          "spacing_sec": 1.5,
           "start_delay_sec": 4
         }
       ],
@@ -727,6 +865,12 @@
           "count": 14,
           "spacing_sec": 0.7,
           "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "riot_shield_trooper",
+          "count": 10,
+          "spacing_sec": 1.1,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 192,
@@ -757,6 +901,12 @@
           "count": 10,
           "spacing_sec": 0.65,
           "start_delay_sec": 8
+        },
+        {
+          "enemy_id": "technical_gun_truck",
+          "count": 7,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 3
         }
       ],
       "total_rbe": 310,
@@ -781,6 +931,12 @@
           "count": 24,
           "spacing_sec": 0.4,
           "start_delay_sec": 4
+        },
+        {
+          "enemy_id": "shock_sprinter",
+          "count": 18,
+          "spacing_sec": 0.38,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 194,
@@ -805,6 +961,12 @@
           "count": 16,
           "spacing_sec": 0.65,
           "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "airborne_commando",
+          "count": 6,
+          "spacing_sec": 1.4,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 292,
@@ -812,7 +974,7 @@
       "end_of_wave_bonus": 115,
       "total_wave_cash": 475,
       "cumulative_cash": 4680,
-      "milestone_note": null
+      "milestone_note": "Debut: Airborne Commando (paradrop stealth infantry)"
     },
     {
       "wave": 17,
@@ -829,6 +991,12 @@
           "count": 16,
           "spacing_sec": 0.6,
           "start_delay_sec": 6
+        },
+        {
+          "enemy_id": "airborne_commando",
+          "count": 8,
+          "spacing_sec": 1.25,
+          "start_delay_sec": 3
         }
       ],
       "total_rbe": 240,
@@ -853,6 +1021,12 @@
           "count": 9,
           "spacing_sec": 1.3,
           "start_delay_sec": 5
+        },
+        {
+          "enemy_id": "technical_gun_truck",
+          "count": 8,
+          "spacing_sec": 1.3,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 300,
@@ -883,6 +1057,12 @@
           "count": 12,
           "spacing_sec": 0.7,
           "start_delay_sec": 9
+        },
+        {
+          "enemy_id": "riot_shield_trooper",
+          "count": 10,
+          "spacing_sec": 1.05,
+          "start_delay_sec": 2
         }
       ],
       "total_rbe": 466,
@@ -913,6 +1093,12 @@
           "count": 16,
           "spacing_sec": 0.5,
           "start_delay_sec": 10
+        },
+        {
+          "enemy_id": "airborne_commando",
+          "count": 8,
+          "spacing_sec": 1.2,
+          "start_delay_sec": 4
         }
       ],
       "total_rbe": 514,
@@ -1274,7 +1460,7 @@
       "end_of_wave_bonus": 132,
       "total_wave_cash": 1187,
       "cumulative_cash": 19942,
-      "milestone_note": "MILESTONE: First ERA Armor (Reactive-Armor Tank — resists Explosive)"
+      "milestone_note": "MILESTONE: First ERA Armor (Reactive-Armor Tank \u2014 resists Explosive)"
     },
     {
       "wave": 34,
@@ -1478,7 +1664,7 @@
       "end_of_wave_bonus": 139,
       "total_wave_cash": 879,
       "cumulative_cash": 32982,
-      "milestone_note": "BOSS #1: M1-Titan Heavy Dropship (Air + Heavy Armor, 980 RBE) — MVP Finale"
+      "milestone_note": "BOSS #1: M1-Titan Heavy Dropship (Air + Heavy Armor, 980 RBE) \u2014 MVP Finale"
     },
     {
       "wave": 41,
@@ -1880,7 +2066,7 @@
       "end_of_wave_bonus": 150,
       "total_wave_cash": 2604,
       "cumulative_cash": 83078,
-      "milestone_note": "Economy Step-Down: Pop cash scales to 50% (W51–60)"
+      "milestone_note": "Economy Step-Down: Pop cash scales to 50% (W51\u201360)"
     },
     {
       "wave": 52,
@@ -2216,7 +2402,7 @@
       "end_of_wave_bonus": 159,
       "total_wave_cash": 1945,
       "cumulative_cash": 117493,
-      "milestone_note": "BOSS #2: Valkyrie Gunship Fortress (Air + Heavy Armor, 7,420 RBE) — Deflation & Stealth/Armor Ops Finale"
+      "milestone_note": "BOSS #2: Valkyrie Gunship Fortress (Air + Heavy Armor, 7,420 RBE) \u2014 Deflation & Stealth/Armor Ops Finale"
     },
     {
       "wave": 61,
@@ -2252,7 +2438,7 @@
       "end_of_wave_bonus": 160,
       "total_wave_cash": 1551,
       "cumulative_cash": 119044,
-      "milestone_note": "Economy Step-Down: Pop cash scales to 20% (W61–85)"
+      "milestone_note": "Economy Step-Down: Pop cash scales to 20% (W61\u201385)"
     },
     {
       "wave": 62,

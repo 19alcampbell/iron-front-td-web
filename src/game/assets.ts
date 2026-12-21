@@ -42,6 +42,10 @@ const TOWERS = [
   "attack_helicopter",
   "airstrike_hangar",
   "railgun_emplacement",
+  "heavy_mg_nest",
+  "drone_operator_squad",
+  "ranger_barracks",
+  "javelin_atgm_team",
 ];
 const TIERS = ["t0", "a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4"];
 const ENEMIES = [
@@ -98,6 +102,10 @@ const PAINTED_UNITS = new Set([
   "naval_gunboat",
   "cryo_emp_tower",
   "railgun_emplacement",
+  "heavy_mg_nest",
+  "drone_operator_squad",
+  "ranger_barracks",
+  "javelin_atgm_team",
   "rifleman",
   "recon_humvee",
   "armored_apc",
@@ -112,6 +120,10 @@ const PAINTED_UNITS = new Set([
   "m1_titan_heavy_dropship",
   "valkyrie_gunship_fortress",
   "phantom_stealth_bomber",
+  "shock_sprinter",
+  "riot_shield_trooper",
+  "technical_gun_truck",
+  "airborne_commando",
 ]);
 
 export function paintedSprite(id: string): string | null {

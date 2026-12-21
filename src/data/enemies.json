@@ -474,6 +474,78 @@
       "btd5Analogue": "ZOMG",
       "notes": "Ground boss.",
       "domain": "ground"
+    },
+    {
+      "id": "shock_sprinter",
+      "name": "Shock Sprinter",
+      "class": "infantry",
+      "traits": [],
+      "speedTier": "very_fast",
+      "hpPlaceholder": 2,
+      "leakDamage": 2,
+      "totalLeakValue": 2,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "4",
+      "domain": "ground"
+    },
+    {
+      "id": "riot_shield_trooper",
+      "name": "Riot Shield Trooper",
+      "class": "infantry",
+      "traits": [
+        "light_armor"
+      ],
+      "speedTier": "slow",
+      "hpPlaceholder": 7,
+      "leakDamage": 3,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 1
+        }
+      ],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "7",
+      "domain": "ground"
+    },
+    {
+      "id": "technical_gun_truck",
+      "name": "Technical Gun Truck",
+      "class": "light_vehicle",
+      "traits": [
+        "light_armor"
+      ],
+      "speedTier": "fast",
+      "hpPlaceholder": 14,
+      "leakDamage": 6,
+      "totalLeakValue": 6,
+      "childrenOnDestroy": [
+        {
+          "enemyId": "rifleman",
+          "count": 2
+        }
+      ],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "11",
+      "domain": "ground"
+    },
+    {
+      "id": "airborne_commando",
+      "name": "Airborne Commando",
+      "class": "infantry",
+      "traits": [
+        "stealth"
+      ],
+      "speedTier": "medium",
+      "hpPlaceholder": 6,
+      "leakDamage": 3,
+      "totalLeakValue": 3,
+      "childrenOnDestroy": [],
+      "cashRewardTier": "low",
+      "firstAppearanceWave": "16",
+      "domain": "ground"
     }
   ],
   "damageMatrix": {

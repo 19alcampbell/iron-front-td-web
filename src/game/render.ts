@@ -120,7 +120,9 @@ function paintedTowerSize(typeId: string): number {
     typeId === "airstrike_hangar" ||
     typeId === "naval_gunboat" ||
     typeId === "railgun_emplacement" ||
-    typeId === "supply_depot"
+    typeId === "supply_depot" ||
+    typeId === "ranger_barracks" ||
+    typeId === "heavy_mg_nest"
   ) {
     return 120;
   }
@@ -129,7 +131,9 @@ function paintedTowerSize(typeId: string): number {
     typeId === "flak_cannon" ||
     typeId === "flamethrower_bunker" ||
     typeId === "cryo_emp_tower" ||
-    typeId === "attack_helicopter"
+    typeId === "attack_helicopter" ||
+    typeId === "drone_operator_squad" ||
+    typeId === "javelin_atgm_team"
   ) {
     return 114;
   }
@@ -144,7 +148,8 @@ function paintedEnemySize(e: Enemy): number {
   if (e.typeId === "main_battle_tank" || e.typeId === "reactive_armor_tank") return 96;
   if (e.typeId === "attack_chopper") return 90;
   if (e.typeId === "armored_apc") return 82;
-  if (e.typeId === "recon_humvee" || e.typeId === "rocket_buggy") return 74;
+  if (e.typeId === "recon_humvee" || e.typeId === "rocket_buggy" || e.typeId === "technical_gun_truck") return 78;
+  if (e.typeId === "riot_shield_trooper") return 64;
   return 58;
 }
 
@@ -602,7 +607,14 @@ function enemySprite(e: Enemy): string {
   return `Enemies.atlas/${e.typeId}.png`;
 }
 
-const INFANTRY = new Set(["rifleman", "field_medic", "ghillie_stealth_scout"]);
+const INFANTRY = new Set([
+  "rifleman",
+  "field_medic",
+  "ghillie_stealth_scout",
+  "shock_sprinter",
+  "riot_shield_trooper",
+  "airborne_commando",
+]);
 const AIR_UNITS = new Set([
   "attack_chopper",
   "m1_titan_heavy_dropship",
@@ -708,6 +720,10 @@ function drawEnemyMotionFx(
 }
 
 function enemyMotion(e: Enemy, sim: MatchSim): { bob: number; tilt: number; rumbleX: number; rumbleY: number } {
+  if (e.typeId === "airborne_commando" && sim.time - e.spawnedAt < 1.5) {
+    const drop = 1 - (sim.time - e.spawnedAt) / 1.5;
+    return { bob: 16 * drop + Math.sin(sim.time * 8 + e.id) * 1.5, tilt: 0, rumbleX: 0, rumbleY: 0 };
+  }
   if (INFANTRY.has(e.typeId)) {
     const stride = Math.sin(sim.time * 11 + e.id);
     return { bob: 2.4 + stride * 2.2, tilt: stride * ((4 * Math.PI) / 180), rumbleX: 0, rumbleY: 0 };
@@ -739,6 +755,22 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim, rotat
   if (painted) {
     const motion = enemyMotion(e, sim);
     drawEnemyMotionFx(ctx, e, sim, size, rotated);
+    if (e.typeId === "airborne_commando" && sim.time - e.spawnedAt < 1.5) {
+      const drop = 1 - (sim.time - e.spawnedAt) / 1.5;
+      ctx.save();
+      ctx.globalAlpha = 0.85 * drop;
+      ctx.fillStyle = "#d9e2c8";
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y - 28 - drop * 18, 16, 8, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(242,183,5,0.8)";
+      ctx.beginPath();
+      ctx.moveTo(e.x - 10, e.y - 26 - drop * 16);
+      ctx.lineTo(e.x, e.y - 6);
+      ctx.lineTo(e.x + 10, e.y - 26 - drop * 16);
+      ctx.stroke();
+      ctx.restore();
+    }
     drawPaintedUnit(
       ctx,
       painted,
@@ -810,7 +842,7 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim, rotat
 
 function projectileSprite(kind: string): string {
   if (kind === "sniper") return "VFX.atlas/proj_sniper_ap.png";
-  if (kind === "rocket" || kind === "missile") return "VFX.atlas/proj_rocket.png";
+  if (kind === "rocket" || kind === "missile" || kind === "drone") return "VFX.atlas/proj_rocket.png";
   if (kind === "shell") return "VFX.atlas/proj_mortar_shell.png";
   if (kind === "flak" || kind === "cryo") return "VFX.atlas/proj_flak_shell.png";
   if (kind === "flame") return "VFX.atlas/vfx_muzzle_flash.png";

@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0-painted-heroes-and-bootcamp",
+  "version": "2.3.0-painted-troop-expansion",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
   "defaultAnchor": [
@@ -20,7 +20,11 @@
     "airstrike_hangar": "airstrike_hangar.png",
     "naval_gunboat": "naval_gunboat.png",
     "cryo_emp_tower": "cryo_emp_tower.png",
-    "railgun_emplacement": "railgun_emplacement.png"
+    "railgun_emplacement": "railgun_emplacement.png",
+    "heavy_mg_nest": "heavy_mg_nest.png",
+    "drone_operator_squad": "drone_operator_squad.png",
+    "ranger_barracks": "ranger_barracks.png",
+    "javelin_atgm_team": "javelin_atgm_team.png"
   },
   "enemies": {
     "rifleman": "rifleman.png",
@@ -36,7 +40,11 @@
     "shielded_siege_walker": "shielded_siege_walker.png",
     "m1_titan_heavy_dropship": "m1_titan_heavy_dropship.png",
     "valkyrie_gunship_fortress": "valkyrie_gunship_fortress.png",
-    "phantom_stealth_bomber": "phantom_stealth_bomber.png"
+    "phantom_stealth_bomber": "phantom_stealth_bomber.png",
+    "shock_sprinter": "shock_sprinter.png",
+    "riot_shield_trooper": "riot_shield_trooper.png",
+    "technical_gun_truck": "technical_gun_truck.png",
+    "airborne_commando": "airborne_commando.png"
   },
   "heroPortraits": {
     "sgt_vance_ironclad": "heroes/portrait_sgt_vance_ironclad.png",

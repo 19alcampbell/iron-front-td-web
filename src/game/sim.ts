@@ -820,6 +820,7 @@ export class MatchSim {
     this.spawnDue();
     this.moveEnemies(dt);
     this.supportAuras();
+    this.deployRangers();
     this.fireTowers(dt);
     this.fireHero(dt);
     this.fireFireteams(dt);
@@ -854,7 +855,15 @@ export class MatchSim {
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
     const hp = Math.max(1, Math.round(def.hp * hpMul));
-    const shield = typeId === "shielded_siege_walker" ? Math.round(120 * hpMul) : 0;
+    if (typeId === "airborne_commando" && dist <= 0 && parentId == null) {
+      dist = BOOT_PATH.total * (0.3 + Math.random() * 0.2);
+    }
+    const shield =
+      typeId === "shielded_siege_walker"
+        ? Math.round(120 * hpMul)
+        : typeId === "riot_shield_trooper"
+          ? Math.round(6 * hpMul)
+          : 0;
     const pos = pointOnPath(BOOT_PATH, dist);
     const enemy: Enemy = {
       id: this.allocId(),
@@ -1064,7 +1073,11 @@ export class MatchSim {
 
   pickTarget(t: PlacedTower, stats: TowerStats, detect: boolean, airOnly = false): Enemy | null {
     const eps = TILE * 0.001;
-    const candidates = this.enemies.filter((e) => this.canTarget(t, e, stats, detect) && (!airOnly || e.domain === "air"));
+    let candidates = this.enemies.filter((e) => this.canTarget(t, e, stats, detect) && (!airOnly || e.domain === "air"));
+    if (t.typeId === "javelin_atgm_team") {
+      const armored = candidates.filter((e) => e.isBoss || hasTrait(e, "light_armor") || hasTrait(e, "heavy_armor") || e.radius >= 13);
+      if (armored.length) candidates = armored;
+    }
     if (!candidates.length) return null;
     const mode = t.targeting === "target_zone" ? "first" : t.targeting;
     const better = (a: Enemy, b: Enemy): Enemy => {
@@ -1102,7 +1115,7 @@ export class MatchSim {
       if (t.typeId === "radar_command_post" && t.pathB < 2) continue;
       if (t.cooldown > 0) continue;
       const stats = this.towerStats(t);
-      if (stats.fireRate <= 0 || t.typeId === "supply_depot" || (t.typeId === "radar_command_post" && t.pathB < 2)) continue;
+      if (stats.fireRate <= 0 || t.typeId === "supply_depot" || t.typeId === "ranger_barracks" || (t.typeId === "radar_command_post" && t.pathB < 2)) continue;
       const aura = this.auraBonus(t);
       const detect = aura.detect || stats.stealthDetect || this.orbitalScanUntil > this.time;
       const target = this.pickTarget(t, stats, detect);
@@ -1120,11 +1133,14 @@ export class MatchSim {
       if (this.suppressUntil > this.time && this.heroLevel >= 20 && t.typeId === "rifle_squad") dmg += 1;
       if (this.config.perks.includes("frontline_veterans") && t.typeId === "rifle_squad" && aim && !hasTrait(aim, "light_armor") && !hasTrait(aim, "heavy_armor")) dmg += 1;
       if (this.config.perks.includes("bigger_shells") && t.typeId === "mortar_battery" && aim && (hasTrait(aim, "light_armor") || hasTrait(aim, "heavy_armor"))) dmg += 1;
+      if (t.typeId === "javelin_atgm_team" && aim && (hasTrait(aim, "light_armor") || hasTrait(aim, "heavy_armor") || aim.isBoss)) dmg *= 1.45;
       const kind =
         t.typeId === "sniper_nest" || t.typeId === "railgun_emplacement"
           ? "sniper"
-          : t.typeId === "bazooka_team" || t.typeId === "airstrike_hangar"
+          : t.typeId === "bazooka_team" || t.typeId === "airstrike_hangar" || t.typeId === "javelin_atgm_team"
             ? "rocket"
+          : t.typeId === "drone_operator_squad"
+            ? "drone"
             : t.typeId === "mortar_battery"
               ? "shell"
               : t.typeId === "flak_cannon"
@@ -1447,7 +1463,27 @@ export class MatchSim {
         kind: "spark",
       });
     }
+    if (source === "heavy_mg_nest") {
+      e.slowedUntil = Math.max(e.slowedUntil, this.time + 0.9);
+      e.slowFactor = Math.min(e.slowFactor, 0.7);
+    }
     if (e.hp <= 0) this.kill(e);
+  }
+
+  deployRangers(): void {
+    for (const t of this.towers) {
+      if (t.typeId !== "ranger_barracks" || t.cooldown > 0) continue;
+      const range = tilesToPx(this.towerStats(t).range || 4.5);
+      let best: { x: number; y: number; d: number } | null = null;
+      for (let dist = 0; dist <= BOOT_PATH.total; dist += 14) {
+        const p = pointOnPath(BOOT_PATH, dist);
+        const d = Math.hypot(p.x - t.x, p.y - t.y);
+        if (d <= range && (!best || d < best.d)) best = { x: p.x, y: p.y, d };
+      }
+      if (!best) continue;
+      t.cooldown = Math.max(6, 10 - t.pathB);
+      this.spawnFireteam(best.x, best.y, t.id);
+    }
   }
 
   kill(e: Enemy): void {

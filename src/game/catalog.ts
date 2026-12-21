@@ -35,6 +35,10 @@ export const MVP_TOWERS = [
   "naval_gunboat",
   "cryo_emp_tower",
   "railgun_emplacement",
+  "heavy_mg_nest",
+  "drone_operator_squad",
+  "ranger_barracks",
+  "javelin_atgm_team",
 ] as const;
 
 export const TILE = 40;

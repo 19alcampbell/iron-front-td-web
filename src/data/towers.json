@@ -1571,5 +1571,377 @@
       "behavior": "Orbital ion beam locks onto the target area for 4 s, dealing continuous heavy AP/Thermal damage to everything inside, disabling vehicles and shields, and revealing stealth units in the beam.",
       "balanceNotes": "Damage, duration and cooldown are placeholders for TD Balance & Economy."
     }
+  },
+  {
+    "id": "heavy_mg_nest",
+    "name": "Heavy MG Nest",
+    "category": "Infantry",
+    "role": "Suppressive anti-swarm nest: rapid MG fire that slows packed infantry.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Suppressive anti-swarm nest: rapid MG fire that slows packed infantry."
+    },
+    "baseCostPlaceholder": 425,
+    "costTier": "Expansion",
+    "damageTypes": [
+      "ballistic"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Sustained Belt",
+        "costPlaceholder": 200,
+        "effects": [
+          "+fire rate"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Suppressive Fire",
+        "costPlaceholder": 400,
+        "effects": [
+          "Hits slow infantry"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Twin .50 Cal Mount",
+        "costPlaceholder": 600,
+        "effects": [
+          "Twin guns, +pierce"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Minigun Fortress",
+        "costPlaceholder": 800,
+        "effects": [
+          "Minigun fortress DPS"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Reinforced Sandbags",
+        "costPlaceholder": 220,
+        "effects": [
+          "More HP flavor, +range"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Tracer Rounds",
+        "costPlaceholder": 440,
+        "effects": [
+          "Tracers reveal briefly"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "AP-I Belt",
+        "costPlaceholder": 660,
+        "effects": [
+          "AP-I hits heavy armor"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Suppressive Barrage",
+        "costPlaceholder": 880,
+        "effects": [
+          "Barrage slow pulse"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "drone_operator_squad",
+    "name": "Drone Operator Squad",
+    "category": "Recon",
+    "role": "Launches chasing micro-drones that hunt leaks and light targets.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Launches chasing micro-drones that hunt leaks and light targets."
+    },
+    "baseCostPlaceholder": 600,
+    "costTier": "Expansion",
+    "damageTypes": [
+      "ballistic"
+    ],
+    "canHitAir": true,
+    "baseStealthDetect": true,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Twin Quadcopters",
+        "costPlaceholder": 200,
+        "effects": [
+          "Second drone"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Hunter-Killer Sensors",
+        "costPlaceholder": 400,
+        "effects": [
+          "Stealth sensors"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "EMP Micro-Swarm",
+        "costPlaceholder": 600,
+        "effects": [
+          "EMP chip damage"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Autonomous Swarm Wing",
+        "costPlaceholder": 800,
+        "effects": [
+          "Swarm wing"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Thermal Optics",
+        "costPlaceholder": 220,
+        "effects": [
+          "Thermal detect"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Laser Designator",
+        "costPlaceholder": 440,
+        "effects": [
+          "Marks targets"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Loitering Munition",
+        "costPlaceholder": 660,
+        "effects": [
+          "Loitering hit"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Kamikaze Swarm Strike",
+        "costPlaceholder": 880,
+        "effects": [
+          "Kamikaze strike"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ranger_barracks",
+    "name": "Ranger Barracks",
+    "category": "Infantry",
+    "role": "Deploys allied rangers onto the road to block and engage enemies.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Deploys allied rangers onto the road to block and engage enemies."
+    },
+    "baseCostPlaceholder": 500,
+    "costTier": "Expansion",
+    "damageTypes": [
+      "support"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Veteran Squad",
+        "costPlaceholder": 200,
+        "effects": [
+          "Stronger rangers"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Ballistic Shields",
+        "costPlaceholder": 400,
+        "effects": [
+          "Shielded troops"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Breacher Fireteam",
+        "costPlaceholder": 600,
+        "effects": [
+          "Breach charges"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Delta Force Fireteam",
+        "costPlaceholder": 800,
+        "effects": [
+          "Delta fireteam"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Rapid Deployment",
+        "costPlaceholder": 220,
+        "effects": [
+          "Faster respawn"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Field Medkit",
+        "costPlaceholder": 440,
+        "effects": [
+          "Field medkit"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Grenadier Kit",
+        "costPlaceholder": 660,
+        "effects": [
+          "Grenades"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Paratrooper Drop",
+        "costPlaceholder": 880,
+        "effects": [
+          "Paratrooper drop"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "javelin_atgm_team",
+    "name": "Javelin ATGM Team",
+    "category": "Anti-Armor",
+    "role": "Top-attack anti-armor lock-on missiles that prefer vehicles and heavy targets.",
+    "placement": "land",
+    "footprint": {
+      "type": "Land",
+      "size": "Medium",
+      "notes": "Top-attack anti-armor lock-on missiles that prefer vehicles and heavy targets."
+    },
+    "baseCostPlaceholder": 750,
+    "costTier": "Expansion",
+    "damageTypes": [
+      "explosive"
+    ],
+    "canHitAir": false,
+    "baseStealthDetect": false,
+    "targetingModes": [
+      "first",
+      "last",
+      "close",
+      "strong"
+    ],
+    "pathA": [
+      {
+        "tier": 1,
+        "name": "Quick-Lock Optics",
+        "costPlaceholder": 200,
+        "effects": [
+          "Faster lock"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Tandem Warhead",
+        "costPlaceholder": 400,
+        "effects": [
+          "Tandem vs armor"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Top-Attack Salvo",
+        "costPlaceholder": 600,
+        "effects": [
+          "Top-attack salvo"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Bunker-Buster Battery",
+        "costPlaceholder": 800,
+        "effects": [
+          "Bunker buster"
+        ]
+      }
+    ],
+    "pathB": [
+      {
+        "tier": 1,
+        "name": "Thermal Seeker",
+        "costPlaceholder": 220,
+        "effects": [
+          "Thermal seeker"
+        ]
+      },
+      {
+        "tier": 2,
+        "name": "Fire-and-Forget Network",
+        "costPlaceholder": 440,
+        "effects": [
+          "Fire and forget"
+        ]
+      },
+      {
+        "tier": 3,
+        "name": "Air-Burst Mode",
+        "costPlaceholder": 660,
+        "effects": [
+          "Air burst"
+        ]
+      },
+      {
+        "tier": 4,
+        "name": "Saturation Salvo",
+        "costPlaceholder": 880,
+        "effects": [
+          "Saturation salvo"
+        ]
+      }
+    ]
   }
 ]
