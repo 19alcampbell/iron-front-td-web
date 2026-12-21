@@ -82,6 +82,8 @@ function drawPaintedUnit(
   alpha = 1,
   recoil = 0,
   bob = 0,
+  tilt = 0,
+  flash = 0,
 ): boolean {
   const img = getArt(path);
   if (!img) return false;
@@ -93,11 +95,20 @@ function drawPaintedUnit(
   // Keep 3/4 painted art screen-upright. Never apply the unit facing angle.
   if (rotated) ctx.rotate(Math.PI / 2);
   if (bob) ctx.translate(0, -bob);
+  if (tilt) ctx.rotate(tilt);
   if (flip) ctx.scale(-1, 1);
   ctx.globalAlpha = alpha;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(img, -size * PAINTED_ANCHOR.x, -size * PAINTED_ANCHOR.y, size, size);
+  const dx = -size * PAINTED_ANCHOR.x;
+  const dy = -size * PAINTED_ANCHOR.y;
+  ctx.drawImage(img, dx, dy, size, size);
+  if (flash > 0) {
+    ctx.globalAlpha = Math.min(0.9, 0.35 + flash * 0.55);
+    ctx.filter = "brightness(2.3) saturate(0.4)";
+    ctx.drawImage(img, dx, dy, size, size);
+    ctx.filter = "none";
+  }
   ctx.restore();
   return true;
 }
@@ -558,14 +569,157 @@ function enemySprite(e: Enemy): string {
   return `Enemies.atlas/${e.typeId}.png`;
 }
 
+const INFANTRY = new Set(["rifleman", "field_medic", "ghillie_stealth_scout"]);
+const AIR_UNITS = new Set([
+  "attack_chopper",
+  "m1_titan_heavy_dropship",
+  "valkyrie_gunship_fortress",
+  "phantom_stealth_bomber",
+]);
+const lastEnemyAngle = new Map<number, number>();
+
+function hitFlash(e: Enemy, time: number): number {
+  if (e.lastDamagedAt <= e.spawnedAt) return 0;
+  const age = time - e.lastDamagedAt;
+  if (age < 0 || age > 0.14) return 0;
+  return 0.85 * (1 - age / 0.14);
+}
+
+function screenDown(rotated: boolean, amount: number): { x: number; y: number } {
+  return rotated ? { x: -amount, y: 0 } : { x: 0, y: amount };
+}
+
+function drawPuff(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  color: string,
+  alpha: number,
+) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius, radius * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawEnemyMotionFx(
+  ctx: CanvasRenderingContext2D,
+  e: Enemy,
+  sim: MatchSim,
+  size: number,
+  rotated: boolean,
+) {
+  const backX = -Math.cos(e.angle);
+  const backY = -Math.sin(e.angle);
+  if (INFANTRY.has(e.typeId)) {
+    for (let i = 0; i < 3; i++) {
+      const age = (sim.time * 2.4 + e.id * 0.13 + i * 0.31) % 1;
+      const dist = 7 + age * 12;
+      drawPuff(ctx, e.x + backX * dist, e.y + backY * dist + 5, 3.2 + age * 3.2, "#d8c49a", (1 - age) * 0.55);
+    }
+    return;
+  }
+  if (AIR_UNITS.has(e.typeId)) {
+    const hover = 5 + Math.sin(sim.time * 3.1 + e.id) * 3.2;
+    const down = screenDown(rotated, 10 + hover * 0.35);
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.ellipse(e.x + down.x, e.y + down.y, size * 0.28, size * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (e.typeId === "phantom_stealth_bomber") {
+      for (let i = 0; i < 4; i++) {
+        const age = (sim.time * 1.6 + e.id * 0.2 + i * 0.22) % 1;
+        drawPuff(
+          ctx,
+          e.x + backX * (16 + age * 28),
+          e.y + backY * (16 + age * 28),
+          2 + age * 3,
+          "#d7e6f2",
+          (1 - age) * 0.35,
+        );
+      }
+    } else {
+      const spin = Math.abs(Math.cos(sim.time * 18 + e.id));
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = "rgba(220,230,236,0.85)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(e.x, e.y - size * 0.28, size * (0.34 + spin * 0.08), size * 0.08, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    return;
+  }
+  const puffGate = Math.sin(sim.time * 2.2 + e.id * 1.7);
+  if (puffGate > 0.15) {
+    for (let i = 0; i < 2; i++) {
+      const age = (sim.time * 1.5 + e.id * 0.19 + i * 0.4) % 1;
+      drawPuff(
+        ctx,
+        e.x + backX * (10 + age * 16),
+        e.y + backY * (10 + age * 16) + 2,
+        2.4 + age * 3.2,
+        "#2a3036",
+        (1 - age) * 0.42 * puffGate,
+      );
+    }
+  }
+}
+
+function enemyMotion(e: Enemy, sim: MatchSim): { bob: number; tilt: number; rumbleX: number; rumbleY: number } {
+  if (INFANTRY.has(e.typeId)) {
+    const stride = Math.sin(sim.time * 11 + e.id);
+    return { bob: 2.4 + stride * 2.2, tilt: stride * ((4 * Math.PI) / 180), rumbleX: 0, rumbleY: 0 };
+  }
+  if (AIR_UNITS.has(e.typeId)) {
+    return { bob: 6 + Math.sin(sim.time * 3.1 + e.id) * 3.4, tilt: 0, rumbleX: 0, rumbleY: 0 };
+  }
+  const prev = lastEnemyAngle.get(e.id) ?? e.angle;
+  let delta = e.angle - prev;
+  while (delta > Math.PI) delta -= Math.PI * 2;
+  while (delta < -Math.PI) delta += Math.PI * 2;
+  lastEnemyAngle.set(e.id, e.angle);
+  const pitch = Math.max(-0.07, Math.min(0.07, delta * 7));
+  const rumble = Math.sin(sim.time * 32 + e.id * 1.3) * 0.9;
+  return {
+    bob: Math.sin(sim.time * 18 + e.id) * 0.7,
+    tilt: pitch,
+    rumbleX: rumble,
+    rumbleY: Math.cos(sim.time * 29 + e.id) * 0.6,
+  };
+}
+
 function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim, rotated: boolean) {
   const stealth = e.traits.includes("stealth") && e.revealedUntil <= sim.time;
   const painted = paintedSprite(e.typeId);
   const size = painted ? paintedEnemySize(e) : enemySize(e);
+  const flash = hitFlash(e, sim.time);
   ctx.save();
   if (painted) {
-    const bob = 2 + Math.sin(sim.time * 9 + e.id) * 1;
-    drawPaintedUnit(ctx, painted, e.x, e.y, size, e.angle, rotated, stealth ? 0.42 : 1, 0, bob);
+    const motion = enemyMotion(e, sim);
+    drawEnemyMotionFx(ctx, e, sim, size, rotated);
+    drawPaintedUnit(
+      ctx,
+      painted,
+      e.x + motion.rumbleX,
+      e.y + motion.rumbleY,
+      size,
+      e.angle,
+      rotated,
+      stealth ? 0.42 : 1,
+      0,
+      motion.bob,
+      motion.tilt,
+      flash,
+    );
   } else {
     contactShadow(ctx, e.x, e.y, size * 0.32, e.domain === "air" ? 5 : 7, e.domain === "air");
     ctx.save();
@@ -581,6 +735,14 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim, rotat
     ctx.globalAlpha = stealth ? 0.45 : 1;
     drawMilitaryEnemy(ctx, e);
     ctx.globalAlpha = 1;
+    if (flash > 0) {
+      ctx.globalAlpha = flash * 0.55;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, size * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
   if (e.revealedUntil > sim.time && e.traits.includes("stealth")) {
     const left = Math.max(0, e.revealedUntil - sim.time);

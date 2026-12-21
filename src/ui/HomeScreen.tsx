@@ -16,6 +16,7 @@ import { masteryFor } from "../meta/mastery";
 import { buyHero, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
+import { IslandAmbience } from "./IslandAmbience";
 
 type HomeView = "home" | "maps" | "load" | "heroes" | "armory";
 
@@ -148,6 +149,7 @@ export function HomeScreen({
                 src={artUrl("command-hq-island.jpg")}
                 alt="Command HQ tactical island"
               />
+              <IslandAmbience />
               <button
                 className="gold-cta"
                 data-testid={`open-${activeSection.id}`}
