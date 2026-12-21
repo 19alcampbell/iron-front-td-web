@@ -1,5 +1,5 @@
 {
-  "version": "2.3.0-painted-troop-expansion",
+  "version": "2.4.0",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
   "defaultAnchor": [
@@ -64,6 +64,34 @@
     "boot_camp_proving_grounds": {
       "ios_2k": "maps/boot_camp_proving_grounds_bg.png",
       "web_hd": "maps/boot_camp_proving_grounds_bg_web.jpg"
+    },
+    "coastal_airbase": {
+      "ios": "maps/coastal_airbase_bg.png",
+      "web": "maps/coastal_airbase_bg_web.jpg",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "tier": "beginner",
+      "alignedToCoords": "design/maps/coastal_airbase.json"
+    },
+    "desert_highway": {
+      "ios": "maps/desert_highway_bg.png",
+      "web": "maps/desert_highway_bg_web.jpg",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "tier": "beginner",
+      "alignedToCoords": "design/maps/desert_highway.json"
     }
   }
 }
