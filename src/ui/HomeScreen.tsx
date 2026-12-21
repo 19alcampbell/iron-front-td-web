@@ -9,7 +9,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, publicUrl } from "../game/assets";
+import { artUrl, publicUrl, towerIconPath } from "../game/assets";
 import { setAudioEnabled } from "../game/audio";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
@@ -421,7 +421,7 @@ export function HomeScreen({
           <div className="tower-grid">
             {towersDesign.map((t) => (
               <button key={t.id} className={towerId === t.id ? "on" : ""} data-testid={`tower-${t.id}`} onClick={() => setTowerId(t.id)}>
-                <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
+                <img src={artUrl(towerIconPath(t.id))} alt="" />
                 {t.name}
                 {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Armory only</small>}
               </button>
@@ -429,7 +429,7 @@ export function HomeScreen({
           </div>
           <div className="tower-detail" data-testid="tower-detail">
             <div className="hero-art">
-              <img src={artUrl(`Towers.atlas/${selectedTower.id}_base_t0.png`)} alt="" />
+              <img src={artUrl(towerIconPath(selectedTower.id))} alt="" />
               <div>
                 <h3>{selectedTower.name}</h3>
                 <p>{selectedTower.role}</p>

@@ -1,4 +1,4 @@
-import { bossSprite, getArt, heroSkinSprite, towerTierKey } from "./assets";
+import { bossSprite, getArt, heroSkinSprite, PAINTED_ANCHOR, paintedSprite, towerTierKey } from "./assets";
 import { heroById, MAP_H, MAP_W, TILE } from "./catalog";
 import { BOOT_PATH, HIGH_GROUND, onHighGround, tilesToPx } from "./map";
 import type { MatchSim } from "./sim";
@@ -64,6 +64,51 @@ function drawImageCentered(
   ctx.drawImage(img, -size / 2, -size / 2, size, size);
   ctx.restore();
   return true;
+}
+
+function facesLeft(angle: number): boolean {
+  return Math.cos(angle) < 0;
+}
+
+function drawPaintedUnit(
+  ctx: CanvasRenderingContext2D,
+  path: string,
+  x: number,
+  y: number,
+  size: number,
+  angle: number,
+  alpha = 1,
+  recoil = 0,
+): boolean {
+  const img = getArt(path);
+  if (!img) return false;
+  const flip = facesLeft(angle);
+  const kickX = recoil ? Math.cos(angle) * -recoil : 0;
+  const kickY = recoil ? Math.sin(angle) * -recoil : 0;
+  ctx.save();
+  ctx.translate(x + kickX, y + kickY);
+  if (flip) ctx.scale(-1, 1);
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, -size * PAINTED_ANCHOR.x, -size * PAINTED_ANCHOR.y, size, size);
+  ctx.restore();
+  return true;
+}
+
+function paintedTowerSize(typeId: string): number {
+  if (typeId === "radar_command_post" || typeId === "mortar_battery") return 118;
+  if (typeId === "sniper_nest" || typeId === "flak_cannon") return 112;
+  return 108;
+}
+
+function paintedEnemySize(e: Enemy): number {
+  if (e.typeId === "leviathan_mobile_command_landship" || e.isBoss) return 156;
+  if (e.typeId === "main_battle_tank") return 96;
+  if (e.typeId === "attack_chopper") return 90;
+  if (e.typeId === "armored_apc") return 82;
+  if (e.typeId === "recon_humvee") return 72;
+  return 58;
 }
 
 function contactShadow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, air = false) {
@@ -315,6 +360,11 @@ function drawMine(ctx: CanvasRenderingContext2D, x: number, y: number) {
 }
 
 function drawFireteam(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  const painted = paintedSprite("rifleman");
+  if (painted && drawPaintedUnit(ctx, painted, x - 12, y, 46, 0)) {
+    drawPaintedUnit(ctx, painted, x + 12, y, 46, Math.PI);
+    return;
+  }
   if (!drawImageCentered(ctx, "Enemies.atlas/rifleman.png", x - 10, y, 28) ) {
     ctx.fillStyle = "#4A6B3E";
     ctx.beginPath();
@@ -405,8 +455,11 @@ function heroSpritePath(sim: MatchSim, heroId?: string): string {
 
 function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {
   ctx.save();
-  contactShadow(ctx, t.x, t.y, 22, 8);
-  if (!t.isHero) drawFortPad(ctx, t);
+  const painted = !t.isHero ? paintedSprite(t.typeId) : null;
+  if (!painted) {
+    contactShadow(ctx, t.x, t.y, 22, 8);
+    if (!t.isHero) drawFortPad(ctx, t);
+  }
   if (t.isHero) {
     const path = heroSpritePath(sim, t.heroId);
     if (!drawImageCentered(ctx, path, t.x, t.y, 74, t.angle)) {
@@ -422,6 +475,19 @@ function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim)
     ctx.lineWidth = 3;
     ctx.strokeText(`L${sim.heroLevel}`, t.x, t.y + 32);
     ctx.fillText(`L${sim.heroLevel}`, t.x, t.y + 32);
+  } else if (painted) {
+    const recoil = t.cooldown > 0.02 && t.cooldown < 0.14 ? 4 : 0;
+    drawPaintedUnit(ctx, painted, t.x, t.y, paintedTowerSize(t.typeId), t.angle, 1, recoil);
+    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
+      const mx = t.x + Math.cos(t.angle) * 34;
+      const my = t.y + Math.sin(t.angle) * 34;
+      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 30, t.angle, 0.95)) {
+        ctx.fillStyle = "rgba(242,183,5,0.85)";
+        ctx.beginPath();
+        ctx.arc(mx, my, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   } else {
     const tier = towerTierKey(t.pathA, t.pathB);
     const base = `Towers.atlas/${t.typeId}_base_${tier}.png`;
@@ -445,7 +511,7 @@ function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim)
     ctx.strokeStyle = BRASS;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(t.x, t.y, 34, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y, painted ? 40 : 34, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
@@ -460,28 +526,35 @@ function enemySize(e: Enemy): number {
 }
 
 function enemySprite(e: Enemy): string {
+  const painted = paintedSprite(e.typeId);
+  if (painted) return painted;
   if (e.isBoss) return bossSprite(e.typeId, e.hp + e.shield, e.maxHp + e.maxShield);
   return `Enemies.atlas/${e.typeId}.png`;
 }
 
 function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim) {
   const stealth = e.traits.includes("stealth") && e.revealedUntil <= sim.time;
-  const size = enemySize(e);
+  const painted = paintedSprite(e.typeId);
+  const size = painted ? paintedEnemySize(e) : enemySize(e);
   ctx.save();
-  contactShadow(ctx, e.x, e.y, size * 0.32, e.domain === "air" ? 5 : 7, e.domain === "air");
-  ctx.save();
-  ctx.translate(e.x, e.y);
-  ctx.rotate(e.angle);
-  ctx.strokeStyle = "rgba(20,26,33,0.85)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, size * 0.42, size * 0.34, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-  drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.2 : 0.35);
-  ctx.globalAlpha = stealth ? 0.45 : 1;
-  drawMilitaryEnemy(ctx, e);
-  ctx.globalAlpha = 1;
+  if (painted) {
+    drawPaintedUnit(ctx, painted, e.x, e.y, size, e.angle, stealth ? 0.42 : 1);
+  } else {
+    contactShadow(ctx, e.x, e.y, size * 0.32, e.domain === "air" ? 5 : 7, e.domain === "air");
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    ctx.rotate(e.angle);
+    ctx.strokeStyle = "rgba(20,26,33,0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.42, size * 0.34, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.2 : 0.35);
+    ctx.globalAlpha = stealth ? 0.45 : 1;
+    drawMilitaryEnemy(ctx, e);
+    ctx.globalAlpha = 1;
+  }
   if (e.revealedUntil > sim.time && e.traits.includes("stealth")) {
     const left = Math.max(0, e.revealedUntil - sim.time);
     ctx.strokeStyle = "rgba(242,183,5,0.9)";

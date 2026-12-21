@@ -10,7 +10,7 @@ import {
   upgradeCost,
   priceOf,
 } from "../game/catalog";
-import { artUrl, loadArt } from "../game/assets";
+import { artUrl, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { setAudioEnabled } from "../game/audio";
@@ -436,7 +436,7 @@ export function MatchScreen({
         data-testid="towers-toggle"
         onClick={() => setShopOpen((open) => !open)}
       >
-        <img src={artUrl("Towers.atlas/rifle_squad_base_t0.png")} alt="" />
+        <img src={artUrl(towerIconPath("rifle_squad"))} alt="" />
         <span>
           <b>TOWERS</b>
           <em>${hud?.cash ?? 0}</em>
@@ -466,7 +466,7 @@ export function MatchScreen({
                       setHud(simRef.current?.snapshot() ?? null);
                     }}
                   >
-                    <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
+                    <img src={artUrl(towerIconPath(t.id))} alt="" />
                     <span>
                       <b>{design?.name ?? t.short}</b>
                       <small>{design?.role}</small>
@@ -581,11 +581,14 @@ function UpgradeDrawer({
   return (
     <div className="upgrade-drawer">
       <div className="drawer-head">
-        <div>
-          <strong>{design?.name}</strong>
-          <span>
-            {t.pathA}/{t.pathB}
-          </span>
+        <div className="drawer-title">
+          <img src={artUrl(towerIconPath(t.typeId))} alt="" />
+          <div>
+            <strong>{design?.name}</strong>
+            <span>
+              {t.pathA}/{t.pathB}
+            </span>
+          </div>
         </div>
         {t.typeId !== "radar_command_post" && (
           <button onClick={() => sim.cycleTargeting()}>{t.targeting.replace("_", " ").toUpperCase()}</button>

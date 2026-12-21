@@ -81,7 +81,34 @@ export function towerTierKey(pathA: number, pathB: number): string {
   return `b${pathB}`;
 }
 
+export const PAINTED_ANCHOR = { x: 0.5, y: 0.58 };
+
+const PAINTED_UNITS = new Set([
+  "rifle_squad",
+  "sniper_nest",
+  "bazooka_team",
+  "flak_cannon",
+  "mortar_battery",
+  "radar_command_post",
+  "rifleman",
+  "recon_humvee",
+  "armored_apc",
+  "main_battle_tank",
+  "attack_chopper",
+  "leviathan_mobile_command_landship",
+]);
+
+export function paintedSprite(id: string): string | null {
+  return PAINTED_UNITS.has(id) ? `painted-sprites-v2/${id}.png` : null;
+}
+
+export function towerIconPath(id: string): string {
+  return paintedSprite(id) ?? `Towers.atlas/${id}_base_t0.png`;
+}
+
 export function bossSprite(typeId: string, hp: number, maxHp: number): string {
+  const painted = paintedSprite(typeId);
+  if (painted) return painted;
   const ratio = maxHp <= 0 ? 1 : hp / maxHp;
   if (ratio > 0.75) return `Enemies.atlas/${typeId}.png`;
   if (ratio > 0.5) return `Enemies.atlas/${typeId}_dmg75.png`;
@@ -138,10 +165,16 @@ export function loadArt(): Promise<void> {
   for (let i = 0; i < 3; i++) paths.push(`VFX.atlas/vfx_hatch_open_${i}.png`);
   for (let i = 0; i < 4; i++) paths.push(`VFX.atlas/vfx_parachute_drop_${i}.png`);
   for (const tower of TOWERS) {
+    const painted = paintedSprite(tower);
+    if (painted) paths.push(painted);
     for (const tier of TIERS) {
       paths.push(`Towers.atlas/${tower}_base_${tier}.png`);
       paths.push(`Towers.atlas/${tower}_turret_${tier}.png`);
     }
+  }
+  for (const id of PAINTED_UNITS) {
+    const painted = paintedSprite(id);
+    if (painted) paths.push(painted);
   }
   for (const enemy of ENEMIES) paths.push(`Enemies.atlas/${enemy}.png`);
   for (const boss of BOSSES) {
