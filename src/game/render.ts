@@ -1,5 +1,5 @@
-import { bossSprite, getArt, heroSkinSprite, PAINTED_ANCHOR, paintedSprite, towerTierKey } from "./assets";
-import { heroById, MAP_H, MAP_W, TILE } from "./catalog";
+import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, PAINTED_BOOT_CAMP_MAP, paintedSprite, towerTierKey } from "./assets";
+import { MAP_H, MAP_W, TILE } from "./catalog";
 import { BOOT_PATH, HIGH_GROUND, onHighGround, tilesToPx } from "./map";
 import type { MatchSim } from "./sim";
 import type { Enemy, PlacedTower, TraitId } from "./types";
@@ -317,6 +317,11 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
 }
 
 function drawTerrain(ctx: CanvasRenderingContext2D) {
+  const painted = getArt(PAINTED_BOOT_CAMP_MAP);
+  if (painted) {
+    ctx.drawImage(painted, 0, 0, MAP_W, MAP_H);
+    return;
+  }
   const bg = getArt("Maps.atlas/boot_camp_proving_grounds_bg.png");
   if (bg) {
     ctx.drawImage(bg, 0, 0, MAP_W, MAP_H);
@@ -486,8 +491,7 @@ function drawGhost(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolea
 
 function heroSpritePath(sim: MatchSim, heroId?: string): string {
   const id = heroId ?? sim.config.heroId ?? "sgt_vance_ironclad";
-  const hero = heroById[id];
-  return heroSkinSprite(id, sim.config.heroSkin, hero?.skins ?? [], hero?.skinIds ?? []);
+  return heroUnitSprite(id);
 }
 
 function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim, rotated: boolean) {
@@ -499,19 +503,48 @@ function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim,
   }
   if (t.isHero) {
     const path = heroSpritePath(sim, t.heroId);
-    if (!drawImageCentered(ctx, path, t.x, t.y, 74, t.angle)) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(242,183,5,0.9)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y + 8, 28, 12, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(242,183,5,0.28)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y + 8, 32, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    const recoil = t.cooldown > 0.02 && t.cooldown < 0.16 ? 3 : 0;
+    if (!drawPaintedUnit(ctx, path, t.x, t.y, 92, t.angle, rotated, 1, recoil)) {
       ctx.fillStyle = "#4A6B3E";
       ctx.beginPath();
       ctx.arc(t.x, t.y, 14, 0, Math.PI * 2);
       ctx.fill();
+    }
+    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
+      const mx = t.x + Math.cos(t.angle) * 28;
+      const my = t.y + Math.sin(t.angle) * 28;
+      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 26, t.angle, 0.95)) {
+        ctx.fillStyle = "rgba(242,183,5,0.9)";
+        ctx.beginPath();
+        ctx.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.fillStyle = "#F2B705";
     ctx.font = "700 12px Barlow Condensed, sans-serif";
     ctx.textAlign = "center";
     ctx.strokeStyle = "#141A21";
     ctx.lineWidth = 3;
-    ctx.strokeText(`L${sim.heroLevel}`, t.x, t.y + 32);
-    ctx.fillText(`L${sim.heroLevel}`, t.x, t.y + 32);
+    const labelY = rotated ? t.y : t.y + 34;
+    const labelX = rotated ? t.x - 34 : t.x;
+    ctx.save();
+    ctx.translate(labelX, labelY);
+    if (rotated) ctx.rotate(Math.PI / 2);
+    ctx.strokeText(`L${sim.heroLevel}`, 0, 0);
+    ctx.fillText(`L${sim.heroLevel}`, 0, 0);
+    ctx.restore();
   } else if (painted) {
     const recoil = t.cooldown > 0.02 && t.cooldown < 0.14 ? 3 : 0;
     drawPaintedUnit(ctx, painted, t.x, t.y, paintedTowerSize(t.typeId), t.angle, rotated, 1, recoil);
@@ -779,7 +812,8 @@ function projectileSprite(kind: string): string {
   if (kind === "sniper") return "VFX.atlas/proj_sniper_ap.png";
   if (kind === "rocket" || kind === "missile") return "VFX.atlas/proj_rocket.png";
   if (kind === "shell") return "VFX.atlas/proj_mortar_shell.png";
-  if (kind === "flak") return "VFX.atlas/proj_flak_shell.png";
+  if (kind === "flak" || kind === "cryo") return "VFX.atlas/proj_flak_shell.png";
+  if (kind === "flame") return "VFX.atlas/vfx_muzzle_flash.png";
   return "VFX.atlas/proj_bullet_tracer.png";
 }
 

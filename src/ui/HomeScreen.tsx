@@ -9,7 +9,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, publicUrl, towerIconPath } from "../game/assets";
+import { artUrl, heroPortraitPath, PAINTED_BOOT_CAMP_MAP, publicUrl, towerIconPath } from "../game/assets";
 import { setAudioEnabled } from "../game/audio";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
@@ -30,7 +30,7 @@ const SECTIONS = [
 const PLAYABLE_MAP = "boot_camp_proving_grounds";
 
 function mapPreview(mapId: string): string {
-  if (mapId === PLAYABLE_MAP) return artUrl("Maps.atlas/boot_camp_proving_grounds_bg.png");
+  if (mapId === PLAYABLE_MAP) return artUrl(PAINTED_BOOT_CAMP_MAP);
   return publicUrl("style-keyart-topdown.png");
 }
 
@@ -123,7 +123,7 @@ export function HomeScreen({
         </div>
         <div className="hq-top-actions">
           <button className="hq-icon-btn" data-testid="active-hero-badge" onClick={() => openSection("heroes")}>
-            <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
+            <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
             <span>HERO</span>
           </button>
           <button className="hq-icon-btn" data-testid="audio-toggle" onClick={toggleAudio}>
@@ -195,7 +195,7 @@ export function HomeScreen({
           <aside className="ops-card" data-testid="ops-card">
             <p className="eyebrow">★ ACTIVE COMMAND</p>
             <div className="ops-hero" data-testid="ops-hero">
-              <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
+              <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
               <div>
                 <b>{equipped?.name ?? "Unassigned"}</b>
                 <small>{equipped?.role}</small>
@@ -281,7 +281,7 @@ export function HomeScreen({
           </div>
           <h3>Equipped Hero</h3>
           <div className="equipped-hero" data-testid="map-equipped-hero">
-            <img src={artUrl(`Heroes.atlas/portrait_${save.heroSelected}.png`)} alt="" />
+            <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
             <div>
               <b>{equipped?.name}</b>
               <small>{equipped?.role}</small>
@@ -362,7 +362,7 @@ export function HomeScreen({
           <div className="hero-strip">
             {heroesDesign.heroes.map((h) => (
               <button key={h.id} className={heroId === h.id ? "on" : ""} data-testid={`hero-${h.id}`} onClick={() => setHeroId(h.id)}>
-                <img src={artUrl(`Heroes.atlas/portrait_${h.id}.png`)} alt="" />
+                <img src={artUrl(heroPortraitPath(h.id))} alt="" />
                 <span>{h.name}</span>
                 {save.heroSelected === h.id && <small>Equipped</small>}
                 {!save.heroesOwned.includes(h.id) && <small>Locked</small>}
@@ -372,7 +372,7 @@ export function HomeScreen({
           {selectedHero && (
             <div className="hero-detail" data-testid="hero-detail">
               <div className="hero-art">
-                <img src={artUrl(`Heroes.atlas/portrait_${selectedHero.id}.png`)} alt="" />
+                <img src={artUrl(heroPortraitPath(selectedHero.id))} alt="" />
                 <div>
                   <h3>{selectedHero.name}</h3>
                   <p>{selectedHero.role}</p>
@@ -425,7 +425,7 @@ export function HomeScreen({
               <button key={t.id} className={towerId === t.id ? "on" : ""} data-testid={`tower-${t.id}`} onClick={() => setTowerId(t.id)}>
                 <img src={artUrl(towerIconPath(t.id))} alt="" />
                 {t.name}
-                {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Armory only</small>}
+                {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Locked</small>}
               </button>
             ))}
           </div>

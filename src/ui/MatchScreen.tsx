@@ -10,7 +10,7 @@ import {
   upgradeCost,
   priceOf,
 } from "../game/catalog";
-import { artUrl, enemyIconPath, loadArt, towerIconPath } from "../game/assets";
+import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { setAudioEnabled } from "../game/audio";
@@ -51,6 +51,14 @@ const SHOP = [
   { id: "flak_cannon", short: "Flak" },
   { id: "mortar_battery", short: "Mortar" },
   { id: "radar_command_post", short: "Radar" },
+  { id: "flamethrower_bunker", short: "Flame" },
+  { id: "supply_depot", short: "Supply" },
+  { id: "combat_engineer", short: "Engineer" },
+  { id: "attack_helicopter", short: "Heli" },
+  { id: "airstrike_hangar", short: "Hangar" },
+  { id: "naval_gunboat", short: "Gunboat" },
+  { id: "cryo_emp_tower", short: "Cryo" },
+  { id: "railgun_emplacement", short: "Railgun" },
 ];
 
 export function MatchScreen({
@@ -320,7 +328,7 @@ export function MatchScreen({
       )}
       {radio && (
         <button className="radio-callout" onClick={dismissRadio}>
-          <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId ?? "sgt_vance_ironclad"}.png`)} alt="" />
+          <img src={artUrl(heroPortraitPath(pending.heroId ?? "sgt_vance_ironclad"))} alt="" />
           <span>{radio.text}</span>
         </button>
       )}
@@ -485,9 +493,9 @@ export function MatchScreen({
                     setHud(simRef.current?.snapshot() ?? null);
                   }}
                 >
-                  <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId}.png`)} alt="" />
+                  <img src={artUrl(heroPortraitPath(pending.heroId))} alt="" />
                   <span>
-                    <b>Hero</b>
+                    <b>{heroById[pending.heroId]?.name ?? "Hero"}</b>
                     <small>{heroById[pending.heroId]?.role}</small>
                   </span>
                   <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>

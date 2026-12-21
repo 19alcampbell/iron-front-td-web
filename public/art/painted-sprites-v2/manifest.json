@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0-painted-complete",
+  "version": "2.2.0-painted-heroes-and-bootcamp",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
   "defaultAnchor": [
@@ -37,5 +37,25 @@
     "m1_titan_heavy_dropship": "m1_titan_heavy_dropship.png",
     "valkyrie_gunship_fortress": "valkyrie_gunship_fortress.png",
     "phantom_stealth_bomber": "phantom_stealth_bomber.png"
+  },
+  "heroPortraits": {
+    "sgt_vance_ironclad": "heroes/portrait_sgt_vance_ironclad.png",
+    "maj_elena_valkyrie_rostova": "heroes/portrait_maj_elena_valkyrie_rostova.png",
+    "capt_marcus_voltaic_cole": "heroes/portrait_capt_marcus_voltaic_cole.png",
+    "gen_quartermaster_brooks": "heroes/portrait_gen_quartermaster_brooks.png",
+    "col_ghost_mercer": "heroes/portrait_col_ghost_mercer.png"
+  },
+  "heroUnits": {
+    "sgt_vance_ironclad": "heroes/hero_sgt_vance_ironclad.png",
+    "maj_elena_valkyrie_rostova": "heroes/hero_maj_elena_valkyrie_rostova.png",
+    "capt_marcus_voltaic_cole": "heroes/hero_capt_marcus_voltaic_cole.png",
+    "gen_quartermaster_brooks": "heroes/hero_gen_quartermaster_brooks.png",
+    "col_ghost_mercer": "heroes/hero_col_ghost_mercer.png"
+  },
+  "maps": {
+    "boot_camp_proving_grounds": {
+      "ios_2k": "maps/boot_camp_proving_grounds_bg.png",
+      "web_hd": "maps/boot_camp_proving_grounds_bg_web.jpg"
+    }
   }
 }

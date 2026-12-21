@@ -117,7 +117,7 @@ export interface Projectile {
   towerId: number;
   towerType: string;
   color: string;
-  kind: "bullet" | "shell" | "rocket" | "flak" | "sniper" | "missile" | "emp" | "drone";
+  kind: "bullet" | "shell" | "rocket" | "flak" | "sniper" | "missile" | "emp" | "drone" | "cryo" | "flame";
   life: number;
   aoeStealth: boolean;
   stripsStealth: boolean;

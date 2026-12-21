@@ -174,7 +174,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .shop-drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .shop-drawer-head b { font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.08em; color: #f2b705; }
-.shop-rail { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.shop-rail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shop-card { min-height: 64px; }
 .shop-card {
   background: #122033; border: 1px solid #3a5168; color: var(--text); border-radius: 12px; min-height: 58px;
   display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; text-align: left; padding: 8px;
@@ -427,6 +428,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     height: calc(100% - 102px - var(--safe-t) - var(--safe-b));
   }
   .shop-drawer { max-height: 78vh; }
+  .shop-rail { grid-template-columns: 1fr 1fr 1fr; }
   .towers-toggle { right: calc(8px + var(--safe-r)); bottom: calc(52px + var(--safe-b)); min-height: 44px; }
   .match-bottom { right: calc(10px + var(--safe-r)); left: calc(10px + var(--safe-l)); bottom: calc(4px + var(--safe-b)); }
   .start-wave { min-height: 40px; }

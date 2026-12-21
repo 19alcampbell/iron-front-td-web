@@ -136,6 +136,16 @@ export function bossSprite(typeId: string, hp: number, maxHp: number): string {
   return `Enemies.atlas/${typeId}_dmg25.png`;
 }
 
+export const PAINTED_BOOT_CAMP_MAP = "painted-sprites-v2/maps/boot_camp_proving_grounds_bg_web.jpg";
+
+export function heroPortraitPath(heroId: string): string {
+  return `painted-sprites-v2/heroes/portrait_${heroId}.png`;
+}
+
+export function heroUnitSprite(heroId: string): string {
+  return `painted-sprites-v2/heroes/hero_${heroId}.png`;
+}
+
 export function heroSkinSprite(heroId: string, skinName: string, skins: string[], skinIds: string[]): string {
   const idx = Math.max(0, skins.indexOf(skinName));
   const id = skinIds[idx] ?? `skin_${heroId}_default`;
@@ -147,6 +157,7 @@ export function loadArt(): Promise<void> {
   if (ready) return ready;
   const paths = [
     "Maps.atlas/boot_camp_proving_grounds_bg.png",
+    PAINTED_BOOT_CAMP_MAP,
     "VFX.atlas/prop_sandbag_light_intact.png",
     "VFX.atlas/prop_sandbag_light_cleared.png",
     "VFX.atlas/proj_bullet_tracer.png",
@@ -204,6 +215,8 @@ export function loadArt(): Promise<void> {
     paths.push(`Enemies.atlas/${boss}_dmg25.png`);
   }
   for (const hero of HEROES) {
+    paths.push(heroPortraitPath(hero));
+    paths.push(heroUnitSprite(hero));
     paths.push(`Heroes.atlas/portrait_${hero}.png`);
     for (const skin of SKINS) paths.push(`Heroes.atlas/skin_${hero}_${skin}.png`);
   }

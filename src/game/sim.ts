@@ -1102,7 +1102,7 @@ export class MatchSim {
       if (t.typeId === "radar_command_post" && t.pathB < 2) continue;
       if (t.cooldown > 0) continue;
       const stats = this.towerStats(t);
-      if (stats.fireRate <= 0 && t.typeId === "radar_command_post") continue;
+      if (stats.fireRate <= 0 || t.typeId === "supply_depot" || (t.typeId === "radar_command_post" && t.pathB < 2)) continue;
       const aura = this.auraBonus(t);
       const detect = aura.detect || stats.stealthDetect || this.orbitalScanUntil > this.time;
       const target = this.pickTarget(t, stats, detect);
@@ -1121,7 +1121,21 @@ export class MatchSim {
       if (this.config.perks.includes("frontline_veterans") && t.typeId === "rifle_squad" && aim && !hasTrait(aim, "light_armor") && !hasTrait(aim, "heavy_armor")) dmg += 1;
       if (this.config.perks.includes("bigger_shells") && t.typeId === "mortar_battery" && aim && (hasTrait(aim, "light_armor") || hasTrait(aim, "heavy_armor"))) dmg += 1;
       const kind =
-        t.typeId === "sniper_nest" ? "sniper" : t.typeId === "bazooka_team" ? "rocket" : t.typeId === "mortar_battery" ? "shell" : t.typeId === "flak_cannon" ? (t.pathB >= 2 ? "missile" : "flak") : "bullet";
+        t.typeId === "sniper_nest" || t.typeId === "railgun_emplacement"
+          ? "sniper"
+          : t.typeId === "bazooka_team" || t.typeId === "airstrike_hangar"
+            ? "rocket"
+            : t.typeId === "mortar_battery"
+              ? "shell"
+              : t.typeId === "flak_cannon"
+                ? t.pathB >= 2
+                  ? "missile"
+                  : "flak"
+                : t.typeId === "cryo_emp_tower"
+                  ? "cryo"
+                  : t.typeId === "flamethrower_bunker"
+                    ? "flame"
+                    : "bullet";
       const dest = t.typeId === "mortar_battery" ? (t.targetZone ?? this.defaultMortarZone()) : aim ? { x: aim.x, y: aim.y } : { x: t.x, y: t.y };
       const proj = this.makeProj(t, dest.x, dest.y, aim?.id ?? null, kind, stats);
       proj.damage = dmg;
@@ -1166,9 +1180,12 @@ export class MatchSim {
         extra.aoeStealth = true;
         this.projectiles.push(extra);
       }
+      if (t.typeId === "combat_engineer" && t.shotCount % 4 === 0 && aim) {
+        this.mines.push({ x: aim.x, y: aim.y, armed: true });
+      }
       if (t.typeId === "flak_cannon") sfx.flak();
-      else if (t.typeId === "sniper_nest") sfx.sniper();
-      else if (t.typeId === "bazooka_team" || t.typeId === "mortar_battery") sfx.rocket();
+      else if (t.typeId === "sniper_nest" || t.typeId === "railgun_emplacement") sfx.sniper();
+      else if (t.typeId === "bazooka_team" || t.typeId === "mortar_battery" || t.typeId === "airstrike_hangar") sfx.rocket();
       else sfx.gun();
     }
   }
@@ -1338,7 +1355,7 @@ export class MatchSim {
   }
 
   impact(p: Projectile, target: Enemy | null): void {
-    if (p.splash > 0 || p.kind === "shell" || p.kind === "flak" || p.kind === "rocket") {
+    if (p.splash > 0 || p.kind === "shell" || p.kind === "flak" || p.kind === "rocket" || p.kind === "flame" || p.kind === "cryo") {
       const radius = tilesToPx(p.flareRadius > 0 ? p.flareRadius : Math.max(0.8, p.splash || 1));
       const cx = target?.x ?? p.tx;
       const cy = target?.y ?? p.ty;
@@ -1353,6 +1370,13 @@ export class MatchSim {
         }
         if (p.stripsStealth && hasTrait(e, "stealth")) {
           e.revealedUntil = Math.max(e.revealedUntil, this.time + (p.revealSec || 6));
+        }
+        if (p.kind === "cryo" || p.damageType === "emp_cryo") {
+          e.slowedUntil = Math.max(e.slowedUntil, this.time + 1.6);
+          e.slowFactor = Math.min(e.slowFactor, 0.7);
+        }
+        if (p.kind === "flame" && hasTrait(e, "stealth")) {
+          e.revealedUntil = Math.max(e.revealedUntil, this.time + 2.5);
         }
         hits++;
       }
@@ -1526,6 +1550,12 @@ export class MatchSim {
       }
       this.cash += bonus;
       this.floatCash(MAP_W / 2, 60, `Wave clear +$${bonus}`);
+      const depots = this.towers.filter((t) => t.typeId === "supply_depot").length;
+      if (depots > 0) {
+        const income = depots * 120;
+        this.cash += income;
+        this.floatCash(MAP_W / 2, 84, `Supply +$${income}`);
+      }
       sfx.cash();
       if (this.wave === 39) {
         this.bossIncoming = true;

@@ -27,6 +27,14 @@ export const MVP_TOWERS = [
   "flak_cannon",
   "mortar_battery",
   "radar_command_post",
+  "flamethrower_bunker",
+  "supply_depot",
+  "combat_engineer",
+  "attack_helicopter",
+  "airstrike_hangar",
+  "naval_gunboat",
+  "cryo_emp_tower",
+  "railgun_emplacement",
 ] as const;
 
 export const TILE = 40;

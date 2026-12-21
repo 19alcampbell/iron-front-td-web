@@ -67,7 +67,7 @@
   "heroes": [
     {
       "id": "sgt_vance_ironclad",
-      "name": "Sgt. Vance \"Ironclad\"",
+      "name": "Brig. Gen. \"Ironclad\" Vance",
       "role": "Infantry / Armor Commander",
       "starter": true,
       "deployCostCash": 300,
@@ -157,7 +157,7 @@
     },
     {
       "id": "maj_elena_valkyrie_rostova",
-      "name": "Maj. Elena \"Kestrel\" Rostova",
+      "name": "Air Marshal \"Kestrel\" Rostova",
       "role": "Air & Recon Specialist",
       "starter": false,
       "deployCostCash": 500,
@@ -254,7 +254,7 @@
     },
     {
       "id": "capt_marcus_voltaic_cole",
-      "name": "Capt. Marcus \"Voltaic\" Cole",
+      "name": "Gen. \"Voltaic\" Cole",
       "role": "Tech & EMP Engineer",
       "starter": false,
       "deployCostCash": 550,
@@ -350,7 +350,7 @@
     },
     {
       "id": "col_ghost_mercer",
-      "name": "Col. \"Ghost\" Mercer",
+      "name": "Gen. \"Ghost\" Mercer",
       "role": "Stealth Sniper",
       "starter": false,
       "deployCostCash": 650,
@@ -442,7 +442,7 @@
     },
     {
       "id": "gen_quartermaster_brooks",
-      "name": "Gen. \"Quartermaster\" Brooks",
+      "name": "Five-Star Gen. \"Quartermaster\" Brooks",
       "role": "Logistics & Economy",
       "starter": false,
       "deployCostCash": 400,
