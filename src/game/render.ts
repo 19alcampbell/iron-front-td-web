@@ -97,17 +97,37 @@ function drawPaintedUnit(
 }
 
 function paintedTowerSize(typeId: string): number {
-  if (typeId === "radar_command_post" || typeId === "mortar_battery") return 118;
-  if (typeId === "sniper_nest" || typeId === "flak_cannon") return 112;
+  if (
+    typeId === "radar_command_post" ||
+    typeId === "mortar_battery" ||
+    typeId === "airstrike_hangar" ||
+    typeId === "naval_gunboat" ||
+    typeId === "railgun_emplacement" ||
+    typeId === "supply_depot"
+  ) {
+    return 120;
+  }
+  if (
+    typeId === "sniper_nest" ||
+    typeId === "flak_cannon" ||
+    typeId === "flamethrower_bunker" ||
+    typeId === "cryo_emp_tower" ||
+    typeId === "attack_helicopter"
+  ) {
+    return 114;
+  }
   return 108;
 }
 
 function paintedEnemySize(e: Enemy): number {
-  if (e.typeId === "leviathan_mobile_command_landship" || e.isBoss) return 156;
-  if (e.typeId === "main_battle_tank") return 96;
+  if (e.typeId === "leviathan_mobile_command_landship") return 158;
+  if (e.typeId === "m1_titan_heavy_dropship" || e.typeId === "valkyrie_gunship_fortress") return 142;
+  if (e.typeId === "phantom_stealth_bomber") return 128;
+  if (e.typeId === "shielded_siege_walker") return 108;
+  if (e.typeId === "main_battle_tank" || e.typeId === "reactive_armor_tank") return 96;
   if (e.typeId === "attack_chopper") return 90;
   if (e.typeId === "armored_apc") return 82;
-  if (e.typeId === "recon_humvee") return 72;
+  if (e.typeId === "recon_humvee" || e.typeId === "rocket_buggy") return 74;
   return 58;
 }
 

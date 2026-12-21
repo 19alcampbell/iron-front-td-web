@@ -90,12 +90,28 @@ const PAINTED_UNITS = new Set([
   "flak_cannon",
   "mortar_battery",
   "radar_command_post",
+  "flamethrower_bunker",
+  "supply_depot",
+  "combat_engineer",
+  "attack_helicopter",
+  "airstrike_hangar",
+  "naval_gunboat",
+  "cryo_emp_tower",
+  "railgun_emplacement",
   "rifleman",
   "recon_humvee",
   "armored_apc",
   "main_battle_tank",
   "attack_chopper",
   "leviathan_mobile_command_landship",
+  "field_medic",
+  "ghillie_stealth_scout",
+  "rocket_buggy",
+  "reactive_armor_tank",
+  "shielded_siege_walker",
+  "m1_titan_heavy_dropship",
+  "valkyrie_gunship_fortress",
+  "phantom_stealth_bomber",
 ]);
 
 export function paintedSprite(id: string): string | null {
@@ -104,6 +120,10 @@ export function paintedSprite(id: string): string | null {
 
 export function towerIconPath(id: string): string {
   return paintedSprite(id) ?? `Towers.atlas/${id}_base_t0.png`;
+}
+
+export function enemyIconPath(id: string): string {
+  return paintedSprite(id) ?? `Enemies.atlas/${id}.png`;
 }
 
 export function bossSprite(typeId: string, hp: number, maxHp: number): string {

@@ -10,7 +10,7 @@ import {
   upgradeCost,
   priceOf,
 } from "../game/catalog";
-import { artUrl, loadArt, towerIconPath } from "../game/assets";
+import { artUrl, enemyIconPath, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { setAudioEnabled } from "../game/audio";
@@ -274,7 +274,7 @@ export function MatchScreen({
         <div className="hud-chip lives">♥ {hud?.lives ?? 0}</div>
         <div className="hud-chip wave">
           WAVE {hud?.wave ?? 0}/{hud?.endWave ?? diff.end_wave}
-          {hud?.bossIncoming && <img className="boss-pip" src={artUrl("Enemies.atlas/m1_titan_heavy_dropship.png")} alt="" />}
+          {hud?.bossIncoming && <img className="boss-pip" src={artUrl(enemyIconPath("m1_titan_heavy_dropship"))} alt="" />}
         </div>
         <button className="hud-btn" onClick={() => simRef.current?.toggleSpeed()}>
           {hud?.speed ?? 1}x

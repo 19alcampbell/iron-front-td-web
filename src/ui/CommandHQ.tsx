@@ -14,7 +14,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, heroSkinSprite } from "../game/assets";
+import { artUrl, enemyIconPath, heroSkinSprite, towerIconPath } from "../game/assets";
 import { setAudioEnabled, setMasterVolume } from "../game/audio";
 import { mapCoordsIndex } from "../game/catalog";
 import type { DifficultyId } from "../game/types";
@@ -316,7 +316,7 @@ export function CommandHQ({
               <div className="tower-grid">
                 {towersDesign.map((t) => (
                   <button key={t.id} className={towerId === t.id ? "on" : ""} onClick={() => setTowerId(t.id)}>
-                    <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
+                    <img src={artUrl(towerIconPath(t.id))} alt="" />
                     {t.name}
                     {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Armory only</small>}
                   </button>
@@ -563,7 +563,7 @@ export function CommandHQ({
                 const known = save.discovered.includes(e.id) || e.firstAppearanceWave === "1";
                 return (
                   <div key={e.id} className="codex-card">
-                    {known && <img className="codex-sprite" src={artUrl(`Enemies.atlas/${e.id}.png`)} alt="" />}
+                    {known && <img className="codex-sprite" src={artUrl(enemyIconPath(e.id))} alt="" />}
                     <b>{known ? e.name : "Unknown contact"}</b>
                     {known ? (
                       <>

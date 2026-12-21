@@ -1,15 +1,26 @@
 {
-  "version": "2.0.0-painted",
+  "version": "2.1.0-painted-complete",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
-  "defaultAnchor": [0.5, 0.58],
+  "defaultAnchor": [
+    0.5,
+    0.58
+  ],
   "towers": {
     "rifle_squad": "rifle_squad.png",
     "sniper_nest": "sniper_nest.png",
     "bazooka_team": "bazooka_team.png",
     "flak_cannon": "flak_cannon.png",
     "mortar_battery": "mortar_battery.png",
-    "radar_command_post": "radar_command_post.png"
+    "radar_command_post": "radar_command_post.png",
+    "flamethrower_bunker": "flamethrower_bunker.png",
+    "supply_depot": "supply_depot.png",
+    "combat_engineer": "combat_engineer.png",
+    "attack_helicopter": "attack_helicopter.png",
+    "airstrike_hangar": "airstrike_hangar.png",
+    "naval_gunboat": "naval_gunboat.png",
+    "cryo_emp_tower": "cryo_emp_tower.png",
+    "railgun_emplacement": "railgun_emplacement.png"
   },
   "enemies": {
     "rifleman": "rifleman.png",
@@ -17,6 +28,14 @@
     "armored_apc": "armored_apc.png",
     "main_battle_tank": "main_battle_tank.png",
     "attack_chopper": "attack_chopper.png",
-    "leviathan_mobile_command_landship": "leviathan_mobile_command_landship.png"
+    "leviathan_mobile_command_landship": "leviathan_mobile_command_landship.png",
+    "field_medic": "field_medic.png",
+    "ghillie_stealth_scout": "ghillie_stealth_scout.png",
+    "rocket_buggy": "rocket_buggy.png",
+    "reactive_armor_tank": "reactive_armor_tank.png",
+    "shielded_siege_walker": "shielded_siege_walker.png",
+    "m1_titan_heavy_dropship": "m1_titan_heavy_dropship.png",
+    "valkyrie_gunship_fortress": "valkyrie_gunship_fortress.png",
+    "phantom_stealth_bomber": "phantom_stealth_bomber.png"
   }
 }
