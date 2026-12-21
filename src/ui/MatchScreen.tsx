@@ -118,6 +118,7 @@ export function MatchScreen({
       difficulty: pending.difficulty,
       heroId: pending.heroId,
       heroSkin: pending.heroId ? save.skinsEquipped[pending.heroId] ?? "" : "",
+      mapId: pending.mapId,
       consumables: pending.consumables,
       perks: save.perks,
       autoStart: save.settings.autoStart,

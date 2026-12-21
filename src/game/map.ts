@@ -1,4 +1,4 @@
-import bootcamp from "../data/bootcamp-map-coords.json";
+import { MAP_COORDS } from "../data/mapCoords";
 import { MAP_H, MAP_W, TILE } from "./catalog";
 import type { Vec2 } from "./types";
 
@@ -46,30 +46,80 @@ export function buildPath(points: Vec2[]): PathSample {
   return { points, lengths, total };
 }
 
-const PATH_POINTS = bootcamp.groundPath.map((p) => tileToWorld(p.x, p.y));
-export const BOOT_PATH = buildPath(PATH_POINTS);
-export const PATH_LENGTH_TILES = bootcamp.pathLengthTiles;
-export const ROAD_HALF_TILES = bootcamp.roadHalfWidthTiles;
-export const ROAD_HALF = ROAD_HALF_TILES * TILE;
 export const TOWER_RADIUS = 0.7 * TILE;
 
-const mound = bootcamp.highGroundZones[0];
-export const HIGH_GROUND: HighGround = {
-  id: mound.id,
-  polygon: mound.polygonTiles.map((p) => tileToWorld(p.x, p.y)),
-  cx: (mound.x + mound.w / 2) * TILE,
-  cy: (mound.y + mound.h / 2) * TILE,
+type CoordMap = {
+  mapId: string;
+  groundPath: { x: number; y: number }[];
+  roadHalfWidthTiles: number;
+  pathLengthTiles: number;
+  highGroundZones: Array<{
+    id: string;
+    shape?: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    polygonTiles?: { x: number; y: number }[];
+  }>;
+  waterZones: Array<{ x: number; y: number; w: number; h: number }>;
+  removableObstacles: Array<{ id: string; x: number; y: number; w: number; h: number }>;
 };
 
-export const BOOT_OBSTACLE_DEFS = bootcamp.removableObstacles.map((o, i) => ({
-  id: i + 1,
-  key: o.id,
-  x: (o.x + o.w / 2) * TILE,
-  y: (o.y + o.h / 2) * TILE,
-  w: o.w * TILE,
-  h: o.h * TILE,
-  r: Math.max(o.w, o.h) * TILE * 0.55,
-}));
+export let ACTIVE_MAP_ID = "boot_camp_proving_grounds";
+export let BOOT_PATH = buildPath([]);
+export let PATH_LENGTH_TILES = 0;
+export let ROAD_HALF_TILES = 0.75;
+export let ROAD_HALF = ROAD_HALF_TILES * TILE;
+export let HIGH_GROUNDS: HighGround[] = [];
+export let HIGH_GROUND: HighGround = { id: "none", polygon: [], cx: 0, cy: 0 };
+export let WATER_ZONES: Array<{ x: number; y: number; w: number; h: number }> = [];
+export let BOOT_OBSTACLE_DEFS: Array<{ id: number; key: string; x: number; y: number; w: number; h: number; r: number }> = [];
+
+function zonePolygon(zone: CoordMap["highGroundZones"][number]): Vec2[] {
+  if (zone.polygonTiles?.length) return zone.polygonTiles.map((p) => tileToWorld(p.x, p.y));
+  const cx = (zone.x + zone.w / 2) * TILE;
+  const cy = (zone.y + zone.h / 2) * TILE;
+  const rx = (zone.w / 2) * TILE;
+  const ry = (zone.h / 2) * TILE;
+  return Array.from({ length: 20 }, (_, i) => {
+    const a = (i / 20) * Math.PI * 2;
+    return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+  });
+}
+
+export function setActiveMap(mapId: string): void {
+  const data = (MAP_COORDS as Record<string, CoordMap>)[mapId] ?? (MAP_COORDS.boot_camp_proving_grounds as unknown as CoordMap);
+  ACTIVE_MAP_ID = data.mapId;
+  BOOT_PATH = buildPath(data.groundPath.map((p) => tileToWorld(p.x, p.y)));
+  PATH_LENGTH_TILES = data.pathLengthTiles;
+  ROAD_HALF_TILES = data.roadHalfWidthTiles;
+  ROAD_HALF = ROAD_HALF_TILES * TILE;
+  HIGH_GROUNDS = (data.highGroundZones ?? []).map((zone) => ({
+    id: zone.id,
+    polygon: zonePolygon(zone),
+    cx: (zone.x + zone.w / 2) * TILE,
+    cy: (zone.y + zone.h / 2) * TILE,
+  }));
+  HIGH_GROUND = HIGH_GROUNDS[0] ?? { id: "none", polygon: [], cx: 0, cy: 0 };
+  WATER_ZONES = (data.waterZones ?? []).map((z) => ({
+    x: z.x * TILE,
+    y: z.y * TILE,
+    w: z.w * TILE,
+    h: z.h * TILE,
+  }));
+  BOOT_OBSTACLE_DEFS = (data.removableObstacles ?? []).map((o, i) => ({
+    id: i + 1,
+    key: o.id,
+    x: (o.x + o.w / 2) * TILE,
+    y: (o.y + o.h / 2) * TILE,
+    w: o.w * TILE,
+    h: o.h * TILE,
+    r: Math.max(o.w, o.h) * TILE * 0.55,
+  }));
+}
+
+setActiveMap("boot_camp_proving_grounds");
 
 export function makeObstacles(lightCost: number): Obstacle[] {
   return BOOT_OBSTACLE_DEFS.map((o) => ({
@@ -78,6 +128,10 @@ export function makeObstacles(lightCost: number): Obstacle[] {
     cleared: false,
     clearingUntil: 0,
   }));
+}
+
+export function onWater(x: number, y: number): boolean {
+  return WATER_ZONES.some((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
 }
 
 export function pointOnPath(path: PathSample, distance: number): Vec2 {
@@ -134,13 +188,17 @@ function pointInPoly(x: number, y: number, poly: Vec2[]): boolean {
 }
 
 export function onHighGround(x: number, y: number): boolean {
-  return pointInPoly(x, y, HIGH_GROUND.polygon);
+  return HIGH_GROUNDS.some((zone) => pointInPoly(x, y, zone.polygon));
 }
 
 export function inBounds(x: number, y: number, pad = TOWER_RADIUS): boolean {
   const left = 2 * TILE;
   const right = MAP_W - 2 * TILE;
   return x >= left + pad * 0.15 && y >= pad && x <= right - pad * 0.15 && y <= MAP_H - pad;
+}
+
+function inWaterBounds(x: number, y: number): boolean {
+  return x >= TOWER_RADIUS * 0.4 && y >= TOWER_RADIUS * 0.4 && x <= MAP_W - TOWER_RADIUS * 0.4 && y <= MAP_H - TOWER_RADIUS * 0.4;
 }
 
 export function placementValid(
@@ -150,9 +208,15 @@ export function placementValid(
   obstacles: Obstacle[],
   typeId?: string | null,
 ): boolean {
-  if (!inBounds(x, y)) return false;
+  const gunboat = typeId === "naval_gunboat";
+  if (gunboat && WATER_ZONES.length) {
+    if (!inWaterBounds(x, y) || !onWater(x, y)) return false;
+  } else {
+    if (!inBounds(x, y)) return false;
+    if (onWater(x, y)) return false;
+  }
   if (typeId === "mortar_battery" && onHighGround(x, y)) return false;
-  if (nearestPathDist(BOOT_PATH, x, y) < ROAD_HALF + TOWER_RADIUS * 0.55) return false;
+  if (!gunboat && nearestPathDist(BOOT_PATH, x, y) < ROAD_HALF + TOWER_RADIUS * 0.55) return false;
   for (const o of obstacles) {
     if (!o.cleared && Math.abs(x - o.x) < o.w / 2 + TOWER_RADIUS * 0.45 && Math.abs(y - o.y) < o.h / 2 + TOWER_RADIUS * 0.45) {
       return false;

@@ -9,7 +9,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, heroPortraitPath, PAINTED_BOOT_CAMP_MAP, publicUrl, towerIconPath } from "../game/assets";
+import { artUrl, heroPortraitPath, paintedMapPath, publicUrl, towerIconPath } from "../game/assets";
 import { setAudioEnabled } from "../game/audio";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
@@ -28,9 +28,10 @@ const SECTIONS = [
 ] as const;
 
 const PLAYABLE_MAP = "boot_camp_proving_grounds";
+const PLAYABLE_MAPS = new Set(["boot_camp_proving_grounds", "coastal_airbase", "desert_highway"]);
 
 function mapPreview(mapId: string): string {
-  if (mapId === PLAYABLE_MAP) return artUrl(PAINTED_BOOT_CAMP_MAP);
+  if (PLAYABLE_MAPS.has(mapId)) return artUrl(paintedMapPath(mapId));
   return publicUrl("style-keyart-topdown.png");
 }
 
@@ -86,7 +87,7 @@ export function HomeScreen({
   const selectedMap = useMemo(() => mapsDesign.maps.find((m) => m.id === mapId) ?? mapsDesign.maps[0], [mapId]);
   const selectedHero = heroById[heroId] ?? equipped;
   const selectedTower = designTowerById[towerId] ?? towersDesign[0];
-  const playable = mapId === PLAYABLE_MAP;
+  const playable = PLAYABLE_MAPS.has(mapId);
   const xp = xpProgress(save);
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
@@ -257,7 +258,7 @@ export function HomeScreen({
               {mapsDesign.maps.map((m) => (
                 <button
                   key={m.id}
-                  className={`map-card ${mapId === m.id ? "on" : ""} ${m.id === PLAYABLE_MAP ? "" : "locked"}`}
+                  className={`map-card ${mapId === m.id ? "on" : ""} ${PLAYABLE_MAPS.has(m.id) ? "" : "locked"}`}
                   data-testid={`map-${m.id}`}
                   onClick={() => setMapId(m.id)}
                 >
@@ -265,7 +266,7 @@ export function HomeScreen({
                   <span className={`biome ${m.difficulty}`}>{m.difficulty}</span>
                   <b>{m.name}</b>
                   <small>{m.theme}</small>
-                  {m.id !== PLAYABLE_MAP && <em>Locked — preview</em>}
+                  {!PLAYABLE_MAPS.has(m.id) && <em>Locked — preview</em>}
                 </button>
               ))}
             </div>

@@ -49,6 +49,16 @@ const bootBalance = economy.mapBalance.maps.find((m) => m.mapId === "boot_camp_p
 export const MAP_SPEED_MULTIPLIER = bootBalance?.mapSpeedMultiplier ?? 1.75;
 export const MAP_ENEMY_SPEED_MODIFIER = bootBalance?.mapEnemySpeedModifier ?? 1;
 
+export function mapSpeedMultiplier(mapId?: string): number {
+  const row = economy.mapBalance.maps.find((m) => m.mapId === (mapId ?? "boot_camp_proving_grounds"));
+  return row?.mapSpeedMultiplier ?? MAP_SPEED_MULTIPLIER;
+}
+
+export function mapEnemySpeedModifier(mapId?: string): number {
+  const row = economy.mapBalance.maps.find((m) => m.mapId === (mapId ?? "boot_camp_proving_grounds"));
+  return row?.mapEnemySpeedModifier ?? MAP_ENEMY_SPEED_MODIFIER;
+}
+
 export type BalanceTower = (typeof balanceJson.towers)[number];
 export type WaveDef = (typeof wavesJson.waves)[number];
 export type EnemyDef = (typeof wavesJson.enemies)[number];

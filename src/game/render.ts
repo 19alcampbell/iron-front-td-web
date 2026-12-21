@@ -1,6 +1,6 @@
-import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, PAINTED_BOOT_CAMP_MAP, paintedSprite, towerTierKey } from "./assets";
+import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, paintedMapPath, paintedSprite, towerTierKey } from "./assets";
 import { MAP_H, MAP_W, TILE } from "./catalog";
-import { BOOT_PATH, HIGH_GROUND, onHighGround, tilesToPx } from "./map";
+import { BOOT_PATH, HIGH_GROUNDS, WATER_ZONES, onHighGround, tilesToPx } from "./map";
 import type { MatchSim } from "./sim";
 import type { Enemy, PlacedTower, TraitId } from "./types";
 
@@ -301,7 +301,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
     ctx.translate(view.ox, view.oy);
     ctx.scale(view.scale, view.scale);
   }
-  drawTerrain(ctx);
+  drawTerrain(ctx, sim.config.mapId ?? "boot_camp_proving_grounds");
   drawHighGround(ctx, sim, view.rotated);
   drawObstacles(ctx, sim, view.rotated);
   if (sim.crate) drawCrate(ctx, sim);
@@ -321,8 +321,8 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
   ctx.restore();
 }
 
-function drawTerrain(ctx: CanvasRenderingContext2D) {
-  const painted = getArt(PAINTED_BOOT_CAMP_MAP);
+function drawTerrain(ctx: CanvasRenderingContext2D, mapId: string) {
+  const painted = getArt(paintedMapPath(mapId));
   if (painted) {
     ctx.drawImage(painted, 0, 0, MAP_W, MAP_H);
     return;
@@ -357,15 +357,23 @@ function drawHighGround(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: b
   if (!show) return;
   ctx.save();
   ctx.beginPath();
-  HIGH_GROUND.polygon.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-  ctx.closePath();
-  ctx.strokeStyle = "rgba(242,183,5,0.7)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = "rgba(20,26,33,0.45)";
-  ctx.font = "700 11px Barlow Condensed, sans-serif";
-  ctx.textAlign = "center";
-  uprightLabel(ctx, "HIGH GROUND", HIGH_GROUND.cx, HIGH_GROUND.cy + 4, rotated);
+  for (const zone of HIGH_GROUNDS) {
+    ctx.beginPath();
+    zone.polygon.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(242,183,5,0.7)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(20,26,33,0.45)";
+    ctx.font = "700 11px Barlow Condensed, sans-serif";
+    ctx.textAlign = "center";
+    uprightLabel(ctx, "HIGH GROUND", zone.cx, zone.cy + 4, rotated);
+  }
+  if (sim.placingType === "naval_gunboat") {
+    ctx.strokeStyle = "rgba(90, 190, 230, 0.85)";
+    ctx.lineWidth = 2;
+    for (const z of WATER_ZONES) ctx.strokeRect(z.x, z.y, z.w, z.h);
+  }
   ctx.restore();
 }
 

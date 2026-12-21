@@ -167,6 +167,7 @@ export interface AbilityButton {
 
 export interface MatchConfig {
   difficulty: DifficultyId;
+  mapId?: string;
   heroId: string | null;
   heroSkin: string;
   consumables: string[];

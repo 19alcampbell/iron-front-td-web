@@ -149,6 +149,15 @@ export function bossSprite(typeId: string, hp: number, maxHp: number): string {
 }
 
 export const PAINTED_BOOT_CAMP_MAP = "painted-sprites-v2/maps/boot_camp_proving_grounds_bg_web.jpg";
+export const PAINTED_MAPS: Record<string, string> = {
+  boot_camp_proving_grounds: PAINTED_BOOT_CAMP_MAP,
+  coastal_airbase: "painted-sprites-v2/maps/coastal_airbase_bg_web.jpg",
+  desert_highway: "painted-sprites-v2/maps/desert_highway_bg_web.jpg",
+};
+
+export function paintedMapPath(mapId: string): string {
+  return PAINTED_MAPS[mapId] ?? PAINTED_BOOT_CAMP_MAP;
+}
 
 export function heroPortraitPath(heroId: string): string {
   return `painted-sprites-v2/heroes/portrait_${heroId}.png`;
@@ -170,6 +179,8 @@ export function loadArt(): Promise<void> {
   const paths = [
     "Maps.atlas/boot_camp_proving_grounds_bg.png",
     PAINTED_BOOT_CAMP_MAP,
+    PAINTED_MAPS.coastal_airbase,
+    PAINTED_MAPS.desert_highway,
     "VFX.atlas/prop_sandbag_light_intact.png",
     "VFX.atlas/prop_sandbag_light_cleared.png",
     "VFX.atlas/proj_bullet_tracer.png",

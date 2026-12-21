@@ -7,9 +7,9 @@ import {
   heroLevelFromXp,
   HERO_LEVEL_XP,
   hpScaleForWave,
-  MAP_ENEMY_SPEED_MODIFIER,
+  mapEnemySpeedModifier,
   MAP_H,
-  MAP_SPEED_MULTIPLIER,
+  mapSpeedMultiplier,
   MAP_W,
   mergeStats,
   MVP_TOWERS,
@@ -31,6 +31,7 @@ import {
   BOOT_PATH,
   makeObstacles,
   onHighGround,
+  setActiveMap,
   pathAngle,
   placementValid,
   pointOnPath,
@@ -133,7 +134,8 @@ export class MatchSim {
 
   constructor(config: MatchConfig) {
     const difficulty = normalizeDifficulty(config.difficulty);
-    this.config = { ...config, difficulty };
+    this.config = { ...config, difficulty, mapId: config.mapId ?? "boot_camp_proving_grounds" };
+    setActiveMap(this.config.mapId ?? "boot_camp_proving_grounds");
     const diff = difficultyById[difficulty];
     this.endWave = diff.end_wave;
     this.cash = diff.starting_cash;
@@ -217,7 +219,7 @@ export class MatchSim {
       lives: this.lives,
       maxLives: this.maxLives,
       difficulty: this.config.difficulty,
-      mapId: "boot_camp_proving_grounds",
+      mapId: this.config.mapId ?? "boot_camp_proving_grounds",
       durationSec: (performance.now() - this.startedAt) / 1000,
       enemiesDestroyed: this.enemiesDestroyed,
       stealthDestroyed: this.stealthDestroyed,
@@ -850,8 +852,8 @@ export class MatchSim {
     const spdMul =
       speedScaleForWave(this.wave) *
       difficultyById[this.config.difficulty].enemy_speed_multiplier *
-      MAP_SPEED_MULTIPLIER *
-      MAP_ENEMY_SPEED_MODIFIER;
+      mapSpeedMultiplier(this.config.mapId) *
+      mapEnemySpeedModifier(this.config.mapId);
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
     const hp = Math.max(1, Math.round(def.hp * hpMul));
@@ -1680,7 +1682,7 @@ export class MatchSim {
   exportRun(awardedWaves: number[] = []): ActiveRunSave {
     return {
       version: 1,
-      mapId: "boot_camp_proving_grounds",
+      mapId: this.config.mapId ?? "boot_camp_proving_grounds",
       difficulty: this.config.difficulty,
       heroId: this.config.heroId,
       consumables: [...this.config.consumables],
@@ -1719,6 +1721,9 @@ export class MatchSim {
   }
 
   restoreRun(run: ActiveRunSave): void {
+    this.config = { ...this.config, mapId: run.mapId };
+    setActiveMap(run.mapId);
+    this.obstacles = makeObstacles(obstacleClearCost(this.config.difficulty));
     this.cash = run.cash;
     this.lives = run.lives;
     this.maxLives = run.maxLives;
