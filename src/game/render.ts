@@ -59,9 +59,144 @@ function drawImageCentered(
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, -size / 2, -size / 2, size, size);
   ctx.restore();
   return true;
+}
+
+function contactShadow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, air = false) {
+  ctx.fillStyle = air ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.32)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + (air ? 20 : 16), rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawFortPad(ctx: CanvasRenderingContext2D, t: PlacedTower) {
+  ctx.save();
+  ctx.fillStyle = t.onHighGround ? "#6b5a3a" : "#5a5344";
+  ctx.beginPath();
+  ctx.ellipse(t.x, t.y + 10, 28, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(20,26,33,0.7)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#8a7a55";
+  for (const [dx, dy] of [
+    [-18, 8],
+    [18, 8],
+    [-12, 16],
+    [12, 16],
+  ] as const) {
+    roundRect(ctx, t.x + dx - 6, t.y + dy - 3, 12, 7, 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawMilitaryTower(ctx: CanvasRenderingContext2D, t: PlacedTower, time: number) {
+  ctx.save();
+  ctx.translate(t.x, t.y);
+  ctx.strokeStyle = "#10161d";
+  ctx.lineWidth = 2;
+  const hull = t.typeId === "radar_command_post" ? "#3d5a78" : t.typeId === "flak_cannon" ? "#4d5d6b" : "#4a5c3a";
+  ctx.fillStyle = hull;
+  if (t.typeId === "sniper_nest") {
+    roundRect(ctx, -12, -18, 24, 32, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#2c3828";
+    ctx.fillRect(-8, -14, 16, 8);
+  } else if (t.typeId === "mortar_battery") {
+    ctx.beginPath();
+    ctx.arc(0, 2, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (t.typeId === "flak_cannon") {
+    roundRect(ctx, -16, -12, 32, 24, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else if (t.typeId === "radar_command_post") {
+    roundRect(ctx, -16, -12, 32, 24, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#9ad0ff";
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, time * 1.4, time * 1.4 + 1.8);
+    ctx.stroke();
+  } else if (t.typeId === "bazooka_team") {
+    roundRect(ctx, -15, -11, 30, 22, 4);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    roundRect(ctx, -16, -12, 32, 24, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#d8c48a";
+    ctx.fillRect(-10, -4, 6, 8);
+    ctx.fillRect(4, -4, 6, 8);
+  }
+  ctx.rotate(t.typeId === "radar_command_post" ? time * 1.3 : t.angle);
+  ctx.fillStyle = "#1b2420";
+  ctx.beginPath();
+  ctx.arc(0, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = t.typeId === "bazooka_team" || t.typeId === "mortar_battery" ? "#c9a15a" : "#d7dde4";
+  const barrel = t.typeId === "sniper_nest" ? 26 : t.typeId === "mortar_battery" ? 16 : 20;
+  ctx.fillRect(2, -2.2, barrel, 4.4);
+  ctx.restore();
+}
+
+function drawMilitaryEnemy(ctx: CanvasRenderingContext2D, e: Enemy) {
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.rotate(e.angle);
+  ctx.strokeStyle = "#10161d";
+  ctx.lineWidth = 2;
+  if (e.domain === "air" || e.isBoss) {
+    ctx.fillStyle = e.isBoss ? "#6a7380" : "#7d8b99";
+    ctx.beginPath();
+    ctx.moveTo(e.isBoss ? 28 : 18, 0);
+    ctx.lineTo(e.isBoss ? -22 : -14, -10);
+    ctx.lineTo(e.isBoss ? -14 : -8, 0);
+    ctx.lineTo(e.isBoss ? -22 : -14, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#c9d3dc";
+    ctx.fillRect(-4, -2, 12, 4);
+  } else if (e.radius >= 13) {
+    ctx.fillStyle = "#4f5d3c";
+    roundRect(ctx, -18, -11, 36, 22, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#2a3324";
+    ctx.fillRect(-16, -14, 10, 5);
+    ctx.fillRect(6, -14, 10, 5);
+    ctx.fillRect(-16, 9, 10, 5);
+    ctx.fillRect(6, 9, 10, 5);
+    ctx.fillStyle = "#6d7a52";
+    ctx.beginPath();
+    ctx.arc(2, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d7dde4";
+    ctx.fillRect(6, -2, 16, 4);
+  } else {
+    ctx.fillStyle = "#5c6b45";
+    ctx.beginPath();
+    ctx.arc(0, 1, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#c2b48a";
+    ctx.beginPath();
+    ctx.arc(1, -6, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#d7dde4";
+    ctx.fillRect(4, -1, 12, 2.5);
+  }
+  ctx.restore();
 }
 
 export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: number, cssH: number): void {
@@ -270,51 +405,58 @@ function heroSpritePath(sim: MatchSim, heroId?: string): string {
 
 function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {
   ctx.save();
-  ctx.fillStyle = "rgba(0,0,0,0.22)";
-  ctx.beginPath();
-  ctx.ellipse(t.x, t.y + 16, 18, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
+  contactShadow(ctx, t.x, t.y, 22, 8);
+  if (!t.isHero) drawFortPad(ctx, t);
   if (t.isHero) {
     const path = heroSpritePath(sim, t.heroId);
-    if (!drawImageCentered(ctx, path, t.x, t.y, 68, t.angle)) {
+    if (!drawImageCentered(ctx, path, t.x, t.y, 74, t.angle)) {
       ctx.fillStyle = "#4A6B3E";
       ctx.beginPath();
       ctx.arc(t.x, t.y, 14, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = "#141A21";
-    ctx.font = "700 11px Barlow Condensed, sans-serif";
+    ctx.fillStyle = "#F2B705";
+    ctx.font = "700 12px Barlow Condensed, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(`L${sim.heroLevel}`, t.x, t.y + 30);
+    ctx.strokeStyle = "#141A21";
+    ctx.lineWidth = 3;
+    ctx.strokeText(`L${sim.heroLevel}`, t.x, t.y + 32);
+    ctx.fillText(`L${sim.heroLevel}`, t.x, t.y + 32);
   } else {
     const tier = towerTierKey(t.pathA, t.pathB);
     const base = `Towers.atlas/${t.typeId}_base_${tier}.png`;
     const turret = `Towers.atlas/${t.typeId}_turret_${tier}.png`;
     const radarSpin = t.typeId === "radar_command_post" ? sim.time * 1.3 : t.angle;
-    if (!drawImageCentered(ctx, base, t.x, t.y, 92)) {
-      ctx.fillStyle = "#4A6B3E";
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, 16, 0, Math.PI * 2);
-      ctx.fill();
+    drawImageCentered(ctx, base, t.x, t.y, 98, 0, 0.28);
+    drawImageCentered(ctx, turret, t.x, t.y - 2, 90, radarSpin, 0.28);
+    drawMilitaryTower(ctx, t, sim.time);
+    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
+      const mx = t.x + Math.cos(t.angle) * 28;
+      const my = t.y + Math.sin(t.angle) * 28;
+      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 28, t.angle, 0.9)) {
+        ctx.fillStyle = "rgba(242,183,5,0.85)";
+        ctx.beginPath();
+        ctx.arc(mx, my, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    drawImageCentered(ctx, turret, t.x, t.y, 84, radarSpin);
   }
   if (sim.selectedTowerId === t.id) {
     ctx.strokeStyle = BRASS;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(t.x, t.y, 30, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y, 34, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
 }
 
 function enemySize(e: Enemy): number {
-  if (e.isBoss) return 132;
-  if (e.domain === "air") return 68;
-  if (e.radius >= 16) return 70;
-  if (e.radius >= 13) return 60;
-  return 48;
+  if (e.isBoss) return 140;
+  if (e.domain === "air") return 74;
+  if (e.radius >= 16) return 76;
+  if (e.radius >= 13) return 66;
+  return 54;
 }
 
 function enemySprite(e: Enemy): string {
@@ -326,21 +468,20 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim) {
   const stealth = e.traits.includes("stealth") && e.revealedUntil <= sim.time;
   const size = enemySize(e);
   ctx.save();
-  if (e.domain === "air") {
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
-    ctx.beginPath();
-    ctx.ellipse(e.x, e.y + 18, size * 0.28, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const drawn = drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.38 : 1);
-  if (!drawn) {
-    ctx.globalAlpha = stealth ? 0.38 : 1;
-    ctx.fillStyle = CRIMSON;
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  }
+  contactShadow(ctx, e.x, e.y, size * 0.32, e.domain === "air" ? 5 : 7, e.domain === "air");
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.rotate(e.angle);
+  ctx.strokeStyle = "rgba(20,26,33,0.85)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, size * 0.42, size * 0.34, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.2 : 0.35);
+  ctx.globalAlpha = stealth ? 0.45 : 1;
+  drawMilitaryEnemy(ctx, e);
+  ctx.globalAlpha = 1;
   if (e.revealedUntil > sim.time && e.traits.includes("stealth")) {
     const left = Math.max(0, e.revealedUntil - sim.time);
     ctx.strokeStyle = "rgba(242,183,5,0.9)";
@@ -362,12 +503,13 @@ function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim) {
     }
     bx += 14;
   }
-  const w = Math.max(18, size * 0.55);
-  ctx.fillStyle = "#141A21";
-  ctx.fillRect(e.x - w / 2, e.y + size * 0.38, w, 4);
-  ctx.fillStyle = e.shield > 0 ? "#6ecbff" : CRIMSON;
+  const w = Math.max(22, size * 0.58);
+  const barY = e.y + size * 0.4;
+  ctx.fillStyle = "rgba(10,14,18,0.9)";
+  ctx.fillRect(e.x - w / 2 - 1, barY - 1, w + 2, 6);
+  ctx.fillStyle = e.shield > 0 ? "#6ecbff" : "#e24b4d";
   const ratio = e.shield > 0 ? e.shield / e.maxShield : e.hp / e.maxHp;
-  ctx.fillRect(e.x - w / 2, e.y + size * 0.38, w * Math.max(0, ratio), 4);
+  ctx.fillRect(e.x - w / 2, barY, w * Math.max(0, ratio), 4);
   ctx.restore();
 }
 

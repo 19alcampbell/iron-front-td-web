@@ -53,8 +53,8 @@ export function HomeScreen({
   const [heroId, setHeroId] = useState(save.heroSelected);
   const [towerId, setTowerId] = useState("rifle_squad");
   const [run, setRun] = useState<ActiveRunSave | null>(() => loadActiveRun());
-  const scroller = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const swipeX = useRef<number | null>(null);
   const equipped = heroById[save.heroSelected];
 
   const commit = (next: SaveData) => {
@@ -65,8 +65,6 @@ export function HomeScreen({
   const go = (next: number) => {
     const wrapped = (next + SECTIONS.length) % SECTIONS.length;
     setIndex(wrapped);
-    const node = scroller.current?.children[wrapped] as HTMLElement | undefined;
-    node?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
   };
 
   const openSection = (id: (typeof SECTIONS)[number]["id"]) => {
@@ -82,28 +80,6 @@ export function HomeScreen({
 
   useEffect(() => {
     root.current?.scrollTo({ top: 0 });
-  }, [view]);
-
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const onScroll = () => {
-      const cards = [...el.children] as HTMLElement[];
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      cards.forEach((card, i) => {
-        const center = card.offsetLeft + card.offsetWidth / 2;
-        const dist = Math.abs(center - mid);
-        if (dist < bestDist) {
-          bestDist = dist;
-          best = i;
-        }
-      });
-      setIndex(best);
-    };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
   }, [view]);
 
   const selectedMap = useMemo(() => mapsDesign.maps.find((m) => m.id === mapId) ?? mapsDesign.maps[0], [mapId]);
@@ -181,44 +157,37 @@ export function HomeScreen({
                 {activeSection.cta}
               </button>
             </div>
-            <div className="home-carousel-wrap">
-              <div className="carousel-toolbar">
-                <button className="cycle-btn" data-testid="carousel-prev" aria-label="Previous menu" onClick={() => go(index - 1)}>
-                  ‹
-                </button>
-                <div className="carousel-pills" data-testid="carousel-pills">
-                  {SECTIONS.map((section, i) => (
-                    <button
-                      key={section.id}
-                      className={i === index ? "on" : ""}
-                      aria-label={section.title}
-                      onClick={() => go(i)}
-                    >
-                      {section.title}
-                    </button>
-                  ))}
-                </div>
-                <button className="cycle-btn" data-testid="carousel-next" aria-label="Next menu" onClick={() => go(index + 1)}>
-                  ›
-                </button>
-              </div>
-              <div className="menu-scroller" data-testid="menu-scroller" ref={scroller}>
-                {SECTIONS.map((section, i) => (
-                  <article
-                    key={section.id}
-                    className={`menu-card ${i === index ? "on" : ""}`}
-                    data-testid={`menu-card-${section.id}`}
-                    onClick={() => go(i)}
-                  >
-                    <p className="eyebrow">{section.kicker}</p>
-                    <h2>{section.title}</h2>
-                    <p>{section.blurb}</p>
-                    {section.id === "load" && (
-                      <div className="card-meta">{run ? `${run.mapId.replaceAll("_", " ")} · Wave ${run.wave}` : "No saved run"}</div>
-                    )}
-                  </article>
-                ))}
-              </div>
+            <div
+              className="section-stage"
+              data-testid="menu-scroller"
+              onPointerDown={(e) => {
+                swipeX.current = e.clientX;
+              }}
+              onPointerUp={(e) => {
+                if (swipeX.current == null) return;
+                const dx = e.clientX - swipeX.current;
+                swipeX.current = null;
+                if (dx <= -36) go(index + 1);
+                else if (dx >= 36) go(index - 1);
+              }}
+              onPointerCancel={() => {
+                swipeX.current = null;
+              }}
+            >
+              <button className="cycle-btn" data-testid="carousel-prev" aria-label="Previous menu" onClick={() => go(index - 1)}>
+                ‹
+              </button>
+              <article className="menu-card on" data-testid={`menu-card-${activeSection.id}`}>
+                <p className="eyebrow">{activeSection.kicker}</p>
+                <h2>{activeSection.title}</h2>
+                <p>{activeSection.blurb}</p>
+                {activeSection.id === "load" && (
+                  <div className="card-meta">{run ? `${run.mapId.replaceAll("_", " ")} · Wave ${run.wave}` : "No saved run"}</div>
+                )}
+              </article>
+              <button className="cycle-btn" data-testid="carousel-next" aria-label="Next menu" onClick={() => go(index + 1)}>
+                ›
+              </button>
             </div>
           </div>
           <aside className="ops-card" data-testid="ops-card">
@@ -249,10 +218,7 @@ export function HomeScreen({
                 key={section.id}
                 className={i === index ? "on" : ""}
                 data-testid={`dock-${section.id}`}
-                onClick={() => {
-                  go(i);
-                  openSection(section.id);
-                }}
+                onClick={() => go(i)}
               >
                 <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
                 {section.dock}

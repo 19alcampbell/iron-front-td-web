@@ -70,6 +70,7 @@ export function MatchScreen({
   const simRef = useRef<MatchSim | null>(null);
   const [hud, setHud] = useState<MatchSnapshot | null>(null);
   const [pauseMenu, setPauseMenu] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const finished = useRef(false);
   const dragging = useRef(false);
   const [confirmPos, setConfirmPos] = useState<{ x: number; y: number } | null>(null);
@@ -249,6 +250,7 @@ export function MatchScreen({
     e.currentTarget.setPointerCapture(e.pointerId);
     s.beginPlace(typeId);
     dragging.current = true;
+    setShopOpen(false);
     setHud(s.snapshot());
   }
 
@@ -429,56 +431,72 @@ export function MatchScreen({
           </button>
         ))}
       </div>
-      <div className="shop-rail">
-        {SHOP.map((t) => {
-          const cost = simRef.current?.placeCost(t.id) ?? towerById[t.id].base.cost;
-          return (
-            <button
-              key={t.id}
-              className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
-              onPointerDown={(e) => beginShopDrag(t.id, e)}
-              onPointerMove={(e) => {
-                if (!dragging.current) return;
-                e.preventDefault();
-                ghostFromClient(e.clientX, e.clientY, e.pointerType);
-              }}
-              onPointerUp={() => {
-                dragging.current = false;
-              }}
-              onPointerCancel={() => {
-                dragging.current = false;
-              }}
-              onClick={() => simRef.current?.beginPlace(t.id)}
-            >
-              <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
-              <b>{t.short}</b>
-              <em>${cost}</em>
-            </button>
-          );
-        })}
-        {pending.heroId && !sim?.towers.some((tw) => tw.isHero) && (
-          <button
-            className="shop-card hero"
-            onPointerDown={(e) => beginShopDrag("hero", e)}
-            onPointerMove={(e) => {
-              if (!dragging.current) return;
-              e.preventDefault();
-              ghostFromClient(e.clientX, e.clientY, e.pointerType);
-            }}
-            onPointerUp={() => {
-              dragging.current = false;
-            }}
-            onPointerCancel={() => {
-              dragging.current = false;
-            }}
-            onClick={() => simRef.current?.beginPlace("hero")}
-          >
-            <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId}.png`)} alt="" />
-            <b>Hero</b>
-            <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
-          </button>
-        )}
-      </div>
+      <button
+        className={`towers-toggle ${shopOpen ? "open" : ""} ${radio?.id === "w1" ? "pulse" : ""}`}
+        data-testid="towers-toggle"
+        onClick={() => setShopOpen((open) => !open)}
+      >
+        <img src={artUrl("Towers.atlas/rifle_squad_base_t0.png")} alt="" />
+        <span>
+          <b>TOWERS</b>
+          <em>${hud?.cash ?? 0}</em>
+        </span>
+      </button>
+      {shopOpen && (
+        <div className="shop-drawer-back" data-testid="shop-drawer-back" onClick={() => setShopOpen(false)}>
+          <div className="shop-drawer" data-testid="shop-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="shop-drawer-head">
+              <b>BUILD</b>
+              <button data-testid="shop-close" onClick={() => setShopOpen(false)}>
+                Close
+              </button>
+            </div>
+            <div className="shop-rail">
+              {SHOP.map((t) => {
+                const cost = simRef.current?.placeCost(t.id) ?? towerById[t.id].base.cost;
+                const design = designTowerById[t.id];
+                return (
+                  <button
+                    key={t.id}
+                    className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
+                    data-testid={`shop-${t.id}`}
+                    onClick={() => {
+                      simRef.current?.beginPlace(t.id);
+                      setShopOpen(false);
+                      setHud(simRef.current?.snapshot() ?? null);
+                    }}
+                  >
+                    <img src={artUrl(`Towers.atlas/${t.id}_base_t0.png`)} alt="" />
+                    <span>
+                      <b>{design?.name ?? t.short}</b>
+                      <small>{design?.role}</small>
+                    </span>
+                    <em>${cost}</em>
+                  </button>
+                );
+              })}
+              {pending.heroId && !sim?.towers.some((tw) => tw.isHero) && (
+                <button
+                  className="shop-card hero"
+                  data-testid="shop-hero"
+                  onClick={() => {
+                    simRef.current?.beginPlace("hero");
+                    setShopOpen(false);
+                    setHud(simRef.current?.snapshot() ?? null);
+                  }}
+                >
+                  <img src={artUrl(`Heroes.atlas/portrait_${pending.heroId}.png`)} alt="" />
+                  <span>
+                    <b>Hero</b>
+                    <small>{heroById[pending.heroId]?.role}</small>
+                  </span>
+                  <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="match-bottom">
         {selected && !selected.isHero && (
           <UpgradeDrawer
