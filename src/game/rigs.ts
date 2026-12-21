@@ -513,7 +513,7 @@ export function drawEnemyRig(ctx: CanvasRenderingContext2D, e: Enemy, sim: Match
 }
 
 function recoilAmount(t: PlacedTower): number {
-  return t.cooldown > 0.02 && t.cooldown < 0.16 ? 4 : 0;
+  return Math.max(0, t.recoil ?? 0) * 5;
 }
 
 function sandbagRing(ctx: CanvasRenderingContext2D, x: number, y: number) {

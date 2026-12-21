@@ -57,6 +57,7 @@ export interface PlacedTower {
   cooldown: number;
   spent: number;
   angle: number;
+  recoil: number;
   shotCount: number;
   abilityCd: number;
   abilityMax: number;

@@ -49,6 +49,8 @@ export function HomeScreen({
   onDeploy: (m: PendingMatch) => void;
 }) {
   const [view, setView] = useState<HomeView>("home");
+  const [viewMotion, setViewMotion] = useState("");
+  const [cardMotion, setCardMotion] = useState("");
   const [index, setIndex] = useState(0);
   const [mapId, setMapId] = useState(PLAYABLE_MAP);
   const [difficulty, setDifficulty] = useState<DifficultyId>("easy");
@@ -66,12 +68,20 @@ export function HomeScreen({
 
   const go = (next: number) => {
     const wrapped = (next + SECTIONS.length) % SECTIONS.length;
+    const forward = next > index || (index === SECTIONS.length - 1 && wrapped === 0);
+    setCardMotion(forward ? "slide-next" : "slide-prev");
     setIndex(wrapped);
   };
 
   const openSection = (id: (typeof SECTIONS)[number]["id"]) => {
     setRun(loadActiveRun());
+    setViewMotion("page-forward");
     setView(id);
+  };
+
+  const goHome = () => {
+    setViewMotion("page-back");
+    setView("home");
   };
 
   const toggleAudio = () => {
@@ -84,6 +94,15 @@ export function HomeScreen({
     root.current?.scrollTo({ top: 0 });
   }, [view]);
 
+  useEffect(() => {
+    if (!viewMotion && !cardMotion) return;
+    const timer = window.setTimeout(() => {
+      setViewMotion("");
+      setCardMotion("");
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [viewMotion, cardMotion]);
+
   const selectedMap = useMemo(() => mapsDesign.maps.find((m) => m.id === mapId) ?? mapsDesign.maps[0], [mapId]);
   const selectedHero = heroById[heroId] ?? equipped;
   const selectedTower = designTowerById[towerId] ?? towersDesign[0];
@@ -92,7 +111,7 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" ? "hq-fit" : ""}`} data-testid="home-screen" ref={root}>
+    <div className={`home-screen hq-home ${view === "home" ? "hq-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
       <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
@@ -135,7 +154,7 @@ export function HomeScreen({
       </header>
 
       {view !== "home" && (
-        <button className="back" data-testid="home-back" onClick={() => setView("home")}>
+        <button className="back" data-testid="home-back" onClick={goHome}>
           ‹ Home
         </button>
       )}
@@ -180,7 +199,7 @@ export function HomeScreen({
               <button className="cycle-btn" data-testid="carousel-prev" aria-label="Previous menu" onClick={() => go(index - 1)}>
                 ‹
               </button>
-              <article className="menu-card on" data-testid={`menu-card-${activeSection.id}`}>
+              <article key={activeSection.id} className={`menu-card on ${cardMotion}`} data-testid={`menu-card-${activeSection.id}`}>
                 <p className="eyebrow">{activeSection.kicker}</p>
                 <h2>{activeSection.title}</h2>
                 <p>{activeSection.blurb}</p>
@@ -309,7 +328,7 @@ export function HomeScreen({
           {!run && (
             <div className="empty-save" data-testid="load-empty">
               <p>No saved run on this device.</p>
-              <button className="cta" data-testid="empty-new-game" onClick={() => setView("maps")}>
+              <button className="cta" data-testid="empty-new-game" onClick={() => openSection("maps")}>
                 New Game
               </button>
             </div>

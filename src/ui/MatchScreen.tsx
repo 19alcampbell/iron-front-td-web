@@ -128,6 +128,7 @@ export function MatchScreen({
     });
     if (pending.resume) sim.restoreRun(pending.resume);
     simRef.current = sim;
+    (window as Window & { __ironFrontSim?: MatchSim }).__ironFrontSim = sim;
     lastWaveActive.current = sim.waveActive;
     setHud(sim.snapshot());
     persistActiveRun(sim.exportRun(awardedWaves.current));
@@ -200,6 +201,8 @@ export function MatchScreen({
     canvas?.addEventListener("touchstart", blockScroll, { passive: false });
     document.addEventListener("touchmove", blockScroll, { passive: false });
     return () => {
+      const host = window as Window & { __ironFrontSim?: MatchSim };
+      if (host.__ironFrontSim === sim) delete host.__ironFrontSim;
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);

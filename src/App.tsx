@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadArt } from "./game/assets";
 import { setAudioEnabled, setMasterVolume, sfx } from "./game/audio";
 import type { DifficultyId, MatchResult } from "./game/types";
@@ -29,13 +29,23 @@ export default function App() {
   const [pending, setPending] = useState<PendingMatch | null>(null);
   const [result, setResult] = useState<MatchResult | null>(null);
   const [payout, setPayout] = useState<{ warCredits: number; commandXp: number; commandStars: number; notes: string[] } | null>(null);
+  const [motion, setMotion] = useState("");
+  const prevScreen = useRef(screen);
 
   useEffect(() => {
     void loadArt();
   }, []);
 
+  useEffect(() => {
+    if (prevScreen.current === screen) return;
+    setMotion(screen === "match" ? "to-battle" : "to-home");
+    prevScreen.current = screen;
+    const timer = window.setTimeout(() => setMotion(""), 260);
+    return () => window.clearTimeout(timer);
+  }, [screen]);
+
   return (
-    <div className="app-shell" onPointerDown={() => sfx.unlock()}>
+    <div className={`app-shell ${motion}`} onPointerDown={() => sfx.unlock()}>
       {screen === "home" && (
         <HomeScreen
           save={save}

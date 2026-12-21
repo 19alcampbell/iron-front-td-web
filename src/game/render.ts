@@ -477,6 +477,7 @@ function drawGhost(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolea
     heroId: sim.config.heroId ?? undefined,
     fireteamUntil: 0,
     jammed: false,
+    recoil: 0,
   };
   ctx.globalAlpha = 0.82;
   drawTowerRig(ctx, fake, sim);

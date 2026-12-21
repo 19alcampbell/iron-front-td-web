@@ -317,6 +317,7 @@ export class MatchSim {
       cooldown: 0,
       spent: cost,
       angle: -Math.PI / 2,
+      recoil: 0,
       shotCount: 0,
       abilityCd: 0,
       abilityMax: 1,
@@ -816,6 +817,7 @@ export class MatchSim {
     for (const t of this.towers) {
       if (t.abilityCd > 0) t.abilityCd -= dt;
       if (t.cooldown > 0) t.cooldown -= dt;
+      if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 22);
     }
     if (this.crate && this.time > this.crate.until) this.crate = null;
     this.finishClearing();
@@ -1119,12 +1121,13 @@ export class MatchSim {
   }
 
   aimUnits(dt: number): void {
-    const blend = 1 - Math.exp(-9 * dt);
+    const blend = 1 - Math.exp(-18 * dt);
     for (const t of this.towers) {
       if (t.typeId === "radar_command_post" || t.typeId === "supply_depot") continue;
       let desired: number | null = null;
-      if (t.typeId === "mortar_battery" && t.targetZone) {
-        desired = Math.atan2(t.targetZone.y - t.y, t.targetZone.x - t.x);
+      if (t.typeId === "mortar_battery") {
+        const zone = t.targetZone ?? this.defaultMortarZone();
+        desired = Math.atan2(zone.y - t.y, zone.x - t.x);
       } else {
         const stats = this.towerStats(t);
         const aura = this.auraBonus(t);
@@ -1132,7 +1135,7 @@ export class MatchSim {
         const target = this.pickTarget(t, stats, detect);
         if (target) desired = Math.atan2(target.y - t.y, target.x - t.x);
       }
-      if (desired == null) desired = Math.sin(this.time * 0.55 + t.id * 0.73) * 1.2;
+      if (desired == null) continue;
       t.angle = this.lerpAngle(t.angle, desired, blend);
     }
   }
@@ -1155,6 +1158,7 @@ export class MatchSim {
       }
       const fireRate = stats.fireRate * (1 + aura.fire / 100) * (this.lockdownUntil > this.time && t.typeId === "flak_cannon" && t.pathB >= 4 ? 3 : 1);
       t.cooldown = 1 / Math.max(0.15, fireRate);
+      t.recoil = 1;
       t.shotCount += 1;
       const aim = target ?? this.enemies[0];
       let dmg = stats.damage + aura.dmg;
@@ -1241,6 +1245,7 @@ export class MatchSim {
     const target = this.pickTarget(hero, stats, stats.stealthDetect || this.orbitalScanUntil > this.time);
     if (!target) return;
     hero.cooldown = 1 / stats.fireRate;
+    hero.recoil = 1;
     const kind = hero.heroId === "maj_elena_valkyrie_rostova" ? "drone" : hero.heroId === "col_ghost_mercer" ? "sniper" : "bullet";
     const proj = this.makeProj(hero, target.x, target.y, target.id, kind, stats);
     if (hero.heroId === "col_ghost_mercer") proj.damage = 10 + this.heroLevel;
@@ -1274,6 +1279,7 @@ export class MatchSim {
         cooldown: 0,
         spent: 0,
         angle: 0,
+        recoil: 0,
         shotCount: 0,
         abilityCd: 0,
         abilityMax: 1,
@@ -1755,7 +1761,7 @@ export class MatchSim {
     this.endWave = run.endWave;
     this.waveActive = run.waveActive;
     this.time = run.time;
-    this.towers = run.towers.map((t) => ({ ...t, targetZone: t.targetZone ? { ...t.targetZone } : null }));
+    this.towers = run.towers.map((t) => ({ ...t, recoil: t.recoil ?? 0, targetZone: t.targetZone ? { ...t.targetZone } : null }));
     this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits] }));
     this.spawnQueue = run.spawnQueue.map((s) => ({ ...s }));
     for (const saved of run.obstacles) {

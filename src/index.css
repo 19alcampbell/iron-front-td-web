@@ -16,6 +16,55 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.app-shell.to-battle > * {
+  animation: battle-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-shell.to-home > * {
+  animation: home-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.home-screen.page-forward > :not(.hq-topbar) {
+  animation: page-forward 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.home-screen.page-back > .hq-stage {
+  animation: page-back 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.menu-card.slide-next { animation: card-next 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.menu-card.slide-prev { animation: card-prev 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes battle-in {
+  from { opacity: 0; transform: scale(1.035); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes home-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-forward {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes page-back {
+  from { opacity: 0; transform: translateY(-12px) scale(1.01); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes card-next {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes card-prev {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.to-battle > *,
+  .app-shell.to-home > *,
+  .home-screen.page-forward > :not(.hq-topbar),
+  .home-screen.page-back > .hq-stage,
+  .menu-card.slide-next,
+  .menu-card.slide-prev {
+    animation: none !important;
+  }
+}
+
 html, body, #root, .app-shell {
   margin: 0;
   height: 100%;
