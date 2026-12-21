@@ -283,7 +283,7 @@ export function MatchScreen({
   return (
     <div className={`match-root ${hud?.paused ? "paused" : ""}`}>
       <div className="match-top">
-        <div className="hud-chip cash">${hud?.cash ?? 0}</div>
+        <div className="hud-chip cash" data-testid="hud-cash">${hud?.cash ?? 0}</div>
         <div className="hud-chip lives">♥ {hud?.lives ?? 0}</div>
         <div className="hud-chip wave">
           WAVE {hud?.wave ?? 0}/{hud?.endWave ?? diff.end_wave}
@@ -456,57 +456,57 @@ export function MatchScreen({
         </span>
       </button>
       {shopOpen && (
-        <div className="shop-drawer-back" data-testid="shop-drawer-back" onClick={() => setShopOpen(false)}>
-          <div className="shop-drawer" data-testid="shop-drawer" onClick={(e) => e.stopPropagation()}>
-            <div className="shop-drawer-head">
-              <b>BUILD</b>
-              <button data-testid="shop-close" onClick={() => setShopOpen(false)}>
-                Close
-              </button>
-            </div>
-            <div className="shop-rail">
-              {SHOP.map((t) => {
-                const cost = simRef.current?.placeCost(t.id) ?? towerById[t.id].base.cost;
-                const design = designTowerById[t.id];
-                return (
-                  <button
-                    key={t.id}
-                    className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
-                    data-testid={`shop-${t.id}`}
-                    onClick={() => {
-                      simRef.current?.beginPlace(t.id);
-                      setShopOpen(false);
-                      setHud(simRef.current?.snapshot() ?? null);
-                    }}
-                  >
-                    <img src={artUrl(towerIconPath(t.id))} alt="" />
-                    <span>
-                      <b>{design?.name ?? t.short}</b>
-                      <small>{design?.role}</small>
-                    </span>
-                    <em>${cost}</em>
-                  </button>
-                );
-              })}
-              {pending.heroId && !sim?.towers.some((tw) => tw.isHero) && (
+        <div className="shop-drawer" data-testid="shop-drawer">
+          <div className="shop-drawer-head">
+            <b>BUILD</b>
+            <em className="shop-cash" data-testid="shop-cash">${hud?.cash ?? 0}</em>
+            <button data-testid="shop-close" onClick={() => setShopOpen(false)}>
+              Close
+            </button>
+          </div>
+          <div className="shop-rail">
+            {SHOP.map((t) => {
+              const cost = simRef.current?.placeCost(t.id) ?? towerById[t.id].base.cost;
+              const design = designTowerById[t.id];
+              const poor = (hud?.cash ?? 0) < cost;
+              return (
                 <button
-                  className="shop-card hero"
-                  data-testid="shop-hero"
+                  key={t.id}
+                  className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${poor ? "poor" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
+                  data-testid={`shop-${t.id}`}
                   onClick={() => {
-                    simRef.current?.beginPlace("hero");
+                    simRef.current?.beginPlace(t.id);
                     setShopOpen(false);
                     setHud(simRef.current?.snapshot() ?? null);
                   }}
                 >
-                  <img src={artUrl(heroPortraitPath(pending.heroId))} alt="" />
+                  <img src={artUrl(towerIconPath(t.id))} alt="" />
                   <span>
-                    <b>{heroById[pending.heroId]?.name ?? "Hero"}</b>
-                    <small>{heroById[pending.heroId]?.role}</small>
+                    <b>{design?.name ?? t.short}</b>
+                    <small>{design?.role}</small>
                   </span>
-                  <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
+                  <em>${cost}</em>
                 </button>
-              )}
-            </div>
+              );
+            })}
+            {pending.heroId && !sim?.towers.some((tw) => tw.isHero) && (
+              <button
+                className={`shop-card hero ${(hud?.cash ?? 0) < (simRef.current?.placeCost("hero") ?? 300) ? "poor" : ""}`}
+                data-testid="shop-hero"
+                onClick={() => {
+                  simRef.current?.beginPlace("hero");
+                  setShopOpen(false);
+                  setHud(simRef.current?.snapshot() ?? null);
+                }}
+              >
+                <img src={artUrl(heroPortraitPath(pending.heroId))} alt="" />
+                <span>
+                  <b>{heroById[pending.heroId]?.name ?? "Hero"}</b>
+                  <small>{heroById[pending.heroId]?.role}</small>
+                </span>
+                <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -823,6 +823,7 @@ export class MatchSim {
     this.moveEnemies(dt);
     this.supportAuras();
     this.deployRangers();
+    this.aimUnits(dt);
     this.fireTowers(dt);
     this.fireHero(dt);
     this.fireFireteams(dt);
@@ -1110,6 +1111,32 @@ export class MatchSim {
     return candidates.reduce(better);
   }
 
+  lerpAngle(from: number, to: number, t: number): number {
+    let delta = to - from;
+    while (delta > Math.PI) delta -= Math.PI * 2;
+    while (delta < -Math.PI) delta += Math.PI * 2;
+    return from + delta * t;
+  }
+
+  aimUnits(dt: number): void {
+    const blend = 1 - Math.exp(-9 * dt);
+    for (const t of this.towers) {
+      if (t.typeId === "radar_command_post" || t.typeId === "supply_depot") continue;
+      let desired: number | null = null;
+      if (t.typeId === "mortar_battery" && t.targetZone) {
+        desired = Math.atan2(t.targetZone.y - t.y, t.targetZone.x - t.x);
+      } else {
+        const stats = this.towerStats(t);
+        const aura = this.auraBonus(t);
+        const detect = aura.detect || stats.stealthDetect || this.orbitalScanUntil > this.time;
+        const target = this.pickTarget(t, stats, detect);
+        if (target) desired = Math.atan2(target.y - t.y, target.x - t.x);
+      }
+      if (desired == null) desired = Math.sin(this.time * 0.55 + t.id * 0.73) * 1.2;
+      t.angle = this.lerpAngle(t.angle, desired, blend);
+    }
+  }
+
   fireTowers(dt: number): void {
     void dt;
     for (const t of this.towers) {
@@ -1130,7 +1157,6 @@ export class MatchSim {
       t.cooldown = 1 / Math.max(0.15, fireRate);
       t.shotCount += 1;
       const aim = target ?? this.enemies[0];
-      if (aim) t.angle = Math.atan2(aim.y - t.y, aim.x - t.x);
       let dmg = stats.damage + aura.dmg;
       if (this.suppressUntil > this.time && this.heroLevel >= 20 && t.typeId === "rifle_squad") dmg += 1;
       if (this.config.perks.includes("frontline_veterans") && t.typeId === "rifle_squad" && aim && !hasTrait(aim, "light_armor") && !hasTrait(aim, "heavy_armor")) dmg += 1;
@@ -1178,7 +1204,6 @@ export class MatchSim {
           proj.ty = air.y;
           proj.kind = "missile";
           proj.homing = true;
-          t.angle = Math.atan2(air.y - t.y, air.x - t.x);
         }
       }
       if (t.typeId === "rifle_squad" && t.pathB >= 3 && t.shotCount % 5 === 0) {
@@ -1216,7 +1241,6 @@ export class MatchSim {
     const target = this.pickTarget(hero, stats, stats.stealthDetect || this.orbitalScanUntil > this.time);
     if (!target) return;
     hero.cooldown = 1 / stats.fireRate;
-    hero.angle = Math.atan2(target.y - hero.y, target.x - hero.x);
     const kind = hero.heroId === "maj_elena_valkyrie_rostova" ? "drone" : hero.heroId === "col_ghost_mercer" ? "sniper" : "bullet";
     const proj = this.makeProj(hero, target.x, target.y, target.id, kind, stats);
     if (hero.heroId === "col_ghost_mercer") proj.damage = 10 + this.heroLevel;

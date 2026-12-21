@@ -1,6 +1,7 @@
 import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, paintedMapPath, paintedSprite, towerTierKey } from "./assets";
 import { MAP_H, MAP_W, TILE } from "./catalog";
 import { BOOT_PATH, HIGH_GROUNDS, WATER_ZONES, onHighGround, tilesToPx } from "./map";
+import { drawEnemyRig, drawInfantryRig, drawTowerRig } from "./rigs";
 import type { MatchSim } from "./sim";
 import type { Enemy, PlacedTower, TraitId } from "./types";
 
@@ -306,7 +307,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
   drawObstacles(ctx, sim, view.rotated);
   if (sim.crate) drawCrate(ctx, sim);
   for (const m of sim.mines) if (m.armed) drawMine(ctx, m.x, m.y);
-  for (const f of sim.fireteams) drawFireteam(ctx, f.x, f.y, view.rotated);
+  for (const f of sim.fireteams) drawFireteam(ctx, f.x, f.y, sim.time);
   const selected = sim.selected();
   if (selected) drawRange(ctx, sim, selected);
   for (const t of sim.towers) drawTower(ctx, t, sim, view.rotated);
@@ -414,21 +415,9 @@ function drawMine(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fill();
 }
 
-function drawFireteam(ctx: CanvasRenderingContext2D, x: number, y: number, rotated: boolean) {
-  const painted = paintedSprite("rifleman");
-  if (painted && drawPaintedUnit(ctx, painted, x - 12, y, 46, 0, rotated)) {
-    drawPaintedUnit(ctx, painted, x + 12, y, 46, Math.PI, rotated);
-    return;
-  }
-  if (!drawImageCentered(ctx, "Enemies.atlas/rifleman.png", x - 10, y, 28) ) {
-    ctx.fillStyle = "#4A6B3E";
-    ctx.beginPath();
-    ctx.arc(x - 8, y, 6, 0, Math.PI * 2);
-    ctx.arc(x + 8, y, 6, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    drawImageCentered(ctx, "Enemies.atlas/rifleman.png", x + 10, y, 28);
-  }
+function drawFireteam(ctx: CanvasRenderingContext2D, x: number, y: number, time: number) {
+  drawInfantryRig(ctx, x - 12, y, 0, time * 46, time, "rifleman");
+  drawInfantryRig(ctx, x + 12, y, Math.PI, time * 46 + 8, time, "rifleman");
 }
 
 function rangeRadius(sim: MatchSim, t: PlacedTower): number {
@@ -490,7 +479,8 @@ function drawGhost(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolea
     jammed: false,
   };
   ctx.globalAlpha = 0.82;
-  drawTower(ctx, fake, sim, rotated);
+  drawTowerRig(ctx, fake, sim);
+  void rotated;
   ctx.globalAlpha = 1;
   const r = rangeRadius(sim, fake);
   if (r > 0) {
@@ -509,42 +499,8 @@ function heroSpritePath(sim: MatchSim, heroId?: string): string {
 
 function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim, rotated: boolean) {
   ctx.save();
-  const painted = !t.isHero ? paintedSprite(t.typeId) : null;
-  if (!painted) {
-    contactShadow(ctx, t.x, t.y, 22, 8);
-    if (!t.isHero) drawFortPad(ctx, t);
-  }
+  drawTowerRig(ctx, t, sim);
   if (t.isHero) {
-    const path = heroSpritePath(sim, t.heroId);
-    ctx.save();
-    ctx.strokeStyle = "rgba(242,183,5,0.9)";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(t.x, t.y + 8, 28, 12, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(242,183,5,0.28)";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.ellipse(t.x, t.y + 8, 32, 14, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    const recoil = t.cooldown > 0.02 && t.cooldown < 0.16 ? 3 : 0;
-    if (!drawPaintedUnit(ctx, path, t.x, t.y, 92, t.angle, rotated, 1, recoil)) {
-      ctx.fillStyle = "#4A6B3E";
-      ctx.beginPath();
-      ctx.arc(t.x, t.y, 14, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
-      const mx = t.x + Math.cos(t.angle) * 28;
-      const my = t.y + Math.sin(t.angle) * 28;
-      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 26, t.angle, 0.95)) {
-        ctx.fillStyle = "rgba(242,183,5,0.9)";
-        ctx.beginPath();
-        ctx.arc(mx, my, 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
     ctx.fillStyle = "#F2B705";
     ctx.font = "700 12px Barlow Condensed, sans-serif";
     ctx.textAlign = "center";
@@ -558,43 +514,12 @@ function drawTower(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim,
     ctx.strokeText(`L${sim.heroLevel}`, 0, 0);
     ctx.fillText(`L${sim.heroLevel}`, 0, 0);
     ctx.restore();
-  } else if (painted) {
-    const recoil = t.cooldown > 0.02 && t.cooldown < 0.14 ? 3 : 0;
-    drawPaintedUnit(ctx, painted, t.x, t.y, paintedTowerSize(t.typeId), t.angle, rotated, 1, recoil);
-    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
-      const mx = t.x + Math.cos(t.angle) * 34;
-      const my = t.y + Math.sin(t.angle) * 34;
-      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 30, t.angle, 0.95)) {
-        ctx.fillStyle = "rgba(242,183,5,0.85)";
-        ctx.beginPath();
-        ctx.arc(mx, my, 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-  } else {
-    const tier = towerTierKey(t.pathA, t.pathB);
-    const base = `Towers.atlas/${t.typeId}_base_${tier}.png`;
-    const turret = `Towers.atlas/${t.typeId}_turret_${tier}.png`;
-    const radarSpin = t.typeId === "radar_command_post" ? sim.time * 1.3 : t.angle;
-    drawImageCentered(ctx, base, t.x, t.y, 98, 0, 0.28);
-    drawImageCentered(ctx, turret, t.x, t.y - 2, 90, radarSpin, 0.28);
-    drawMilitaryTower(ctx, t, sim.time);
-    if (t.cooldown > 0.02 && t.cooldown < 0.12) {
-      const mx = t.x + Math.cos(t.angle) * 28;
-      const my = t.y + Math.sin(t.angle) * 28;
-      if (!drawImageCentered(ctx, "VFX.atlas/vfx_muzzle_flash.png", mx, my, 28, t.angle, 0.9)) {
-        ctx.fillStyle = "rgba(242,183,5,0.85)";
-        ctx.beginPath();
-        ctx.arc(mx, my, 6, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
   }
   if (sim.selectedTowerId === t.id) {
     ctx.strokeStyle = BRASS;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(t.x, t.y, painted ? 40 : 34, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y, 36, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
@@ -755,67 +680,19 @@ function enemyMotion(e: Enemy, sim: MatchSim): { bob: number; tilt: number; rumb
 }
 
 function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim, rotated: boolean) {
+  void rotated;
   const stealth = e.traits.includes("stealth") && e.revealedUntil <= sim.time;
-  const painted = paintedSprite(e.typeId);
-  const size = painted ? paintedEnemySize(e) : enemySize(e);
+  const size = paintedEnemySize(e);
   const flash = hitFlash(e, sim.time);
   ctx.save();
-  if (painted) {
-    const motion = enemyMotion(e, sim);
-    drawEnemyMotionFx(ctx, e, sim, size, rotated);
-    if (e.typeId === "airborne_commando" && sim.time - e.spawnedAt < 1.5) {
-      const drop = 1 - (sim.time - e.spawnedAt) / 1.5;
-      ctx.save();
-      ctx.globalAlpha = 0.85 * drop;
-      ctx.fillStyle = "#d9e2c8";
-      ctx.beginPath();
-      ctx.ellipse(e.x, e.y - 28 - drop * 18, 16, 8, 0, Math.PI, 0);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(242,183,5,0.8)";
-      ctx.beginPath();
-      ctx.moveTo(e.x - 10, e.y - 26 - drop * 16);
-      ctx.lineTo(e.x, e.y - 6);
-      ctx.lineTo(e.x + 10, e.y - 26 - drop * 16);
-      ctx.stroke();
-      ctx.restore();
-    }
-    drawPaintedUnit(
-      ctx,
-      painted,
-      e.x + motion.rumbleX,
-      e.y + motion.rumbleY,
-      size,
-      e.angle,
-      rotated,
-      stealth ? 0.42 : 1,
-      0,
-      motion.bob,
-      motion.tilt,
-      flash,
-    );
-  } else {
-    contactShadow(ctx, e.x, e.y, size * 0.32, e.domain === "air" ? 5 : 7, e.domain === "air");
-    ctx.save();
-    ctx.translate(e.x, e.y);
-    ctx.rotate(e.angle);
-    ctx.strokeStyle = "rgba(20,26,33,0.85)";
-    ctx.lineWidth = 3;
+  drawEnemyRig(ctx, e, sim, stealth ? 0.42 : 1);
+  if (flash > 0) {
+    ctx.globalAlpha = flash * 0.45;
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.ellipse(0, 0, size * 0.42, size * 0.34, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    drawImageCentered(ctx, enemySprite(e), e.x, e.y, size, e.angle, stealth ? 0.2 : 0.35);
-    ctx.globalAlpha = stealth ? 0.45 : 1;
-    drawMilitaryEnemy(ctx, e);
+    ctx.arc(e.x, e.y, size * 0.28, 0, Math.PI * 2);
+    ctx.fill();
     ctx.globalAlpha = 1;
-    if (flash > 0) {
-      ctx.globalAlpha = flash * 0.55;
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, size * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
   }
   if (e.revealedUntil > sim.time && e.traits.includes("stealth")) {
     const left = Math.max(0, e.revealedUntil - sim.time);
