@@ -207,9 +207,11 @@ export function loadArt(): Promise<void> {
   for (let i = 0; i < 4; i++) paths.push(`VFX.atlas/vfx_explosion_${i}.png`);
   for (let i = 0; i < 3; i++) paths.push(`VFX.atlas/vfx_hatch_open_${i}.png`);
   for (let i = 0; i < 4; i++) paths.push(`VFX.atlas/vfx_parachute_drop_${i}.png`);
+  const paintedOnlyTowers = new Set(["heavy_mg_nest", "drone_operator_squad", "ranger_barracks", "javelin_atgm_team"]);
   for (const tower of TOWERS) {
     const painted = paintedSprite(tower);
     if (painted) paths.push(painted);
+    if (paintedOnlyTowers.has(tower)) continue;
     for (const tier of TIERS) {
       paths.push(`Towers.atlas/${tower}_base_${tier}.png`);
       paths.push(`Towers.atlas/${tower}_turret_${tier}.png`);
