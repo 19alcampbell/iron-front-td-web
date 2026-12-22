@@ -384,6 +384,7 @@ export class MatchSim {
       cooldown: 0,
       spent: cost,
       damageDealt: 0,
+      kills: 0,
       angle: -Math.PI / 2,
       recoil: 0,
       shotCount: 0,
@@ -442,8 +443,8 @@ export class MatchSim {
     for (const t of this.towers) {
       if (Math.hypot(x - t.x, y - t.y) < TOWER_RADIUS + 8) hit = t;
     }
-    this.selectedTowerId = hit?.id ?? null;
-    if (hit?.typeId === "mortar_battery") {
+    this.selectedTowerId = hit && hit.id === this.selectedTowerId ? null : (hit?.id ?? null);
+    if (this.selectedTowerId && hit?.typeId === "mortar_battery") {
       this.note("Tap the map to set the mortar target zone");
     }
   }
@@ -979,6 +980,7 @@ export class MatchSim {
       slowFactor: 1,
       disabledUntil: 0,
       lastDamagedAt: this.time,
+      lastHitTowerId: null,
       shieldLockUntil: 0,
       markedUntil: 0,
       eraStrippedUntil: 0,
@@ -1369,6 +1371,7 @@ export class MatchSim {
         cooldown: 0,
         spent: 0,
         damageDealt: 0,
+        kills: 0,
         angle: 0,
         recoil: 0,
         shotCount: 0,
@@ -1482,7 +1485,7 @@ export class MatchSim {
             keep.push(p);
             continue;
           }
-          this.applyDamage(hit, p.damage * (hit.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth, false);
+          this.applyDamage(hit, p.damage * (hit.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth, false, p.towerId);
           p.hitIds.push(hit.id);
           p.hitsLeft -= 1;
           if (p.hitsLeft <= 0) continue;
@@ -1505,7 +1508,7 @@ export class MatchSim {
         if (e.domain === "air" && !p.canHitAir && p.kind !== "flak") continue;
         if (e.domain === "ground" && p.kind === "flak" && !p.canHitGround) continue;
         if (p.damage > 0) {
-          this.applyDamage(e, p.damage * (e.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth || p.kind === "shell", false);
+          this.applyDamage(e, p.damage * (e.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth || p.kind === "shell", false, p.towerId);
         }
         if (p.stripsStealth && hasTrait(e, "stealth")) {
           e.revealedUntil = Math.max(e.revealedUntil, this.time + (p.revealSec || 6));
@@ -1523,7 +1526,7 @@ export class MatchSim {
       this.spriteFx(cx, cy, p.stripsStealth ? "VFX.atlas/vfx_stealth_strip.png" : "VFX.atlas/vfx_explosion_0.png", p.stripsStealth ? 1 : 4, 42);
       if (p.damage > 0) sfx.explosion();
     } else if (target) {
-      this.applyDamage(target, p.damage * (target.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth, false);
+      this.applyDamage(target, p.damage * (target.isBoss ? p.bossMult : 1), p.damageType, p.towerType, p.aoeStealth, false, p.towerId);
     }
   }
 
@@ -1534,6 +1537,7 @@ export class MatchSim {
     source: string,
     aoeStealth: boolean,
     ignoreStealthGate: boolean,
+    towerId?: number,
   ): void {
     if (e.hp <= 0 || raw <= 0) return;
     if (hasTrait(e, "stealth") && !isRevealed(e, this.time) && !aoeStealth && !ignoreStealthGate) return;
@@ -1564,6 +1568,7 @@ export class MatchSim {
     if (this.lockdownUntil > this.time && e.domain === "air" && dtype === "anti_air") dmg *= 1.5;
     dmg += e.armorShred;
     e.lastDamagedAt = this.time;
+    if (towerId != null) e.lastHitTowerId = towerId;
     if (e.shield > 0 && e.shieldLockUntil <= this.time) {
       const shieldHit = dtype === "emp_cryo" ? dmg * 2.5 : dmg;
       const used = Math.min(e.shield, shieldHit);
@@ -1615,6 +1620,10 @@ export class MatchSim {
     const cash = e.cash;
     this.cash += cash;
     this.enemiesDestroyed += 1;
+    if (e.lastHitTowerId != null) {
+      const killer = this.towers.find((t) => t.id === e.lastHitTowerId);
+      if (killer) killer.kills += 1;
+    }
     if (hasTrait(e, "stealth")) this.stealthDestroyed += 1;
     if (hasTrait(e, "heavy_armor")) this.heavyDestroyed += 1;
     if (e.domain === "air") this.airDestroyed += 1;
@@ -1867,9 +1876,9 @@ export class MatchSim {
       this.spawnQueue = [];
     }
     this.time = run.time;
-    this.towers = run.towers.map((t) => ({ ...t, recoil: t.recoil ?? 0, damageDealt: t.damageDealt ?? 0, targeting: t.targeting ?? "first", targetZone: t.targetZone ? { ...t.targetZone } : null }));
+    this.towers = run.towers.map((t) => ({ ...t, recoil: t.recoil ?? 0, damageDealt: t.damageDealt ?? 0, kills: t.kills ?? 0, targeting: t.targeting ?? "first", targetZone: t.targetZone ? { ...t.targetZone } : null }));
     if (!run.waveActive) {
-      this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits] }));
+      this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits], lastHitTowerId: e.lastHitTowerId ?? null }));
       this.spawnQueue = run.spawnQueue.map((s) => ({ ...s }));
     }
     for (const saved of run.obstacles) {

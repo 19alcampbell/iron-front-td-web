@@ -94,6 +94,7 @@ export function MatchScreen({
   const [shopOpen, setShopOpen] = useState(false);
   const finished = useRef(false);
   const dragging = useRef(false);
+  const shopDragged = useRef(false);
   const [confirmPos, setConfirmPos] = useState<{ x: number; y: number } | null>(null);
   const [radio, setRadio] = useState<(typeof RADIO)[number] | null>(null);
   const [sellAsk, setSellAsk] = useState(false);
@@ -254,6 +255,8 @@ export function MatchScreen({
     window.visualViewport?.addEventListener("resize", onResize);
     const canvas = canvasRef.current;
     const blockScroll = (event: TouchEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.(".shop-drawer")) return;
       if (sim.placingType || dragging.current) event.preventDefault();
     };
     canvas?.addEventListener("touchmove", blockScroll, { passive: false });
@@ -332,15 +335,27 @@ export function MatchScreen({
   }
 
   function beginShopDrag(typeId: string, e: React.PointerEvent<HTMLButtonElement>) {
-    const s = simRef.current;
-    if (!s) return;
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    s.beginPlace(typeId);
-    dragging.current = true;
-    setShopOpen(false);
-    setHud(s.snapshot());
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const mouse = e.pointerType === "mouse";
+    let armed = false;
+    shopDragged.current = false;
+    const drawer = (e.currentTarget.closest(".shop-drawer") as HTMLElement | null)?.getBoundingClientRect();
     const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const leftDrawer = Boolean(drawer && ev.clientY < drawer.top - 6);
+      const perpendicular = Math.abs(dy) > 18 && Math.abs(dy) > Math.abs(dx);
+      const mouseDrag = mouse && Math.hypot(dx, dy) > 10;
+      if (!armed && (leftDrawer || perpendicular || mouseDrag)) {
+        const s = simRef.current;
+        if (!s) return;
+        armed = true;
+        s.beginPlace(typeId);
+        dragging.current = true;
+        setShopOpen(false);
+      }
+      if (!armed) return;
       const canvas = canvasRef.current;
       if (!canvas || !simRef.current?.placingType) return;
       const p = canvasToWorld(canvas, ev.clientX, ev.clientY);
@@ -350,6 +365,9 @@ export function MatchScreen({
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (!armed) return;
+      shopDragged.current = true;
       const canvas = canvasRef.current;
       const simNow = simRef.current;
       if (!canvas || !simNow) return;
@@ -363,6 +381,7 @@ export function MatchScreen({
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   }
 
   function updateConfirm(s: MatchSim) {
@@ -378,8 +397,10 @@ export function MatchScreen({
     setHud(s.snapshot());
   }
 
+  const inspecting = Boolean(selected && !selected.isHero && !shopOpen);
+
   return (
-    <div className={`match-root ${hud?.paused ? "paused" : ""} ${hud?.boss ? "has-boss" : ""}`}>
+    <div className={`match-root ${hud?.paused ? "paused" : ""} ${hud?.boss ? "has-boss" : ""} ${inspecting ? "inspecting" : ""}`}>
       <div className="match-top">
         <div className="hud-cluster stats">
           <div className={`hud-chip lives ${leakFlash ? "flash" : ""}`} data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>
@@ -523,6 +544,7 @@ export function MatchScreen({
           s.selectAt(p.x, p.y);
           setShopOpen(false);
           setSellAsk(false);
+          setHud(s.snapshot());
         }}
         onPointerMove={(e) => {
           const s = simRef.current;
@@ -629,6 +651,10 @@ export function MatchScreen({
                   data-testid={`shop-${t.id}`}
                   onPointerDown={(e) => beginShopDrag(t.id, e)}
                   onClick={() => {
+                    if (shopDragged.current) {
+                      shopDragged.current = false;
+                      return;
+                    }
                     simRef.current?.beginPlace(t.id);
                     setShopOpen(false);
                     setHud(simRef.current?.snapshot() ?? null);
@@ -664,16 +690,21 @@ export function MatchScreen({
           </div>
         </div>
       )}
+      {inspecting && (
+        <UpgradeDrawer
+          sim={sim!}
+          difficulty={difficulty}
+          cash={hud?.cash ?? 0}
+          sellAsk={sellAsk}
+          onSellAsk={setSellAsk}
+        />
+      )}
+      {inspecting && (
+        <div className="inspect-hint" data-testid="inspect-hint">
+          Tap battlefield anywhere to close
+        </div>
+      )}
       <div className="match-bottom">
-        {selected && !selected.isHero && !shopOpen && (
-          <UpgradeDrawer
-            sim={sim!}
-            difficulty={difficulty}
-            cash={hud?.cash ?? 0}
-            sellAsk={sellAsk}
-            onSellAsk={setSellAsk}
-          />
-        )}
         {selected?.isHero && !shopOpen && (
           <div className="upgrade-drawer hero-drawer">
             <strong>
@@ -834,36 +865,49 @@ function upgradeChips(effects: string[]): string[] {
   const chips: string[] = [];
   const text = effects.join(" ");
   const rules: Array<[RegExp, string]> = [
-    [/(\+?\d+%)\s*fire rate/i, "FIRE RATE"],
-    [/(\+?\d+%)\s*range/i, "RANGE"],
-    [/(\+?\d+)\s*(ballistic )?damage/i, "DMG"],
-    [/stealth/i, "HITS STEALTH"],
-    [/heavy armor|light armor|AP|armor/i, "BREAKS ARMOR"],
-    [/air/i, "HITS AIR"],
+    [/(\+?\d+%)\s*(?:fire rate|damage)/i, ""],
+    [/(\+\d+)\s*(?:ballistic )?damage/i, ""],
+    [/(\+?\d+%)\s*range/i, ""],
+    [/stealth/i, "+STEALTH"],
+    [/pierce/i, "PIERCES ARMOR"],
+    [/heavy armor|light armor|\bAP\b|armor/i, "PIERCES ARMOR"],
+    [/\bair\b/i, "HITS AIR"],
     [/splash/i, "SPLASH"],
     [/slow/i, "SLOWS"],
-    [/pierce/i, "PIERCE"],
   ];
   for (const [re, label] of rules) {
     const match = text.match(re);
     if (!match) continue;
-    chips.push(match[1] ? `${match[1]} ${label}` : label);
+    if (label) {
+      if (!chips.includes(label)) chips.push(label);
+      continue;
+    }
+    const raw = match[0].toUpperCase().replace("FIRE RATE", "FIRE RATE").replace("DAMAGE", "DMG").replace("RANGE", "RNG");
+    if (!chips.includes(raw)) chips.push(raw);
   }
-  if (!chips.length && effects[0]) chips.push(effects[0].slice(0, 28));
+  if (!chips.length && effects[0]) chips.push(effects[0].slice(0, 28).toUpperCase());
   return chips.slice(0, 4);
 }
 
-function UpgradeCopy({ effects }: { effects: string[] }) {
-  return (
-    <span className="upgrade-copy" data-testid="upgrade-copy">
-      <span className="upgrade-chips">
-        {upgradeChips(effects).map((chip) => (
-          <i key={chip}>{chip}</i>
-        ))}
-      </span>
-      <small>{effects.join(". ")}</small>
-    </span>
-  );
+function chipTone(chip: string): string {
+  if (/STEALTH|AIR|SLOW/.test(chip)) return "gold";
+  if (/ARMOR|PIERCE|RNG|RANGE/.test(chip)) return "cobalt";
+  return "green";
+}
+
+function towerRoleTag(typeId: string, category?: string): string {
+  if (typeId === "flak_cannon") return "ANTI-AIR";
+  if (typeId === "bazooka_team" || typeId === "javelin_atgm_team" || typeId === "railgun_emplacement") return "ANTI-ARMOR";
+  if (typeId === "mortar_battery" || typeId === "flamethrower_bunker" || typeId === "airstrike_hangar") return "SPLASH";
+  if (typeId === "radar_command_post" || typeId === "supply_depot") return "SUPPORT";
+  if (category === "Anti-Air") return "ANTI-AIR";
+  if (category === "Support" || category === "Economy") return "SUPPORT";
+  if (category === "Explosive" || category === "Artillery" || category === "Incendiary") return "SPLASH";
+  return (category ?? "COMBAT").replace(/\s+/g, "-").toUpperCase();
+}
+
+function tierPips(tier: number): string {
+  return [1, 2, 3, 4].map((n) => (n <= tier ? "■" : "□")).join(" ");
 }
 
 function UpgradeDrawer({
@@ -893,95 +937,121 @@ function UpgradeDrawer({
   const lockA = !aOk && nextA <= 4 ? `Locked: Path B is Tier ${t.pathB} — the other path caps at Tier 2 (4/2 rule).` : "";
   const lockB = !bOk && nextB <= 4 ? `Locked: Path A is Tier ${t.pathA} — the other path caps at Tier 2 (4/2 rule).` : "";
   const modes = ["first", "strong", "close", "last"] as const;
+  const dps = stats.damage > 0 ? Math.round(stats.damage * Math.max(0.1, stats.fireRate)) : 0;
+  const role = towerRoleTag(t.typeId, design?.category);
+  const pathCard = (path: "A" | "B") => {
+    const next = path === "A" ? nextA : nextB;
+    const ok = path === "A" ? aOk : bOk;
+    const cost = path === "A" ? costA : costB;
+    const lock = path === "A" ? lockA : lockB;
+    const tier = path === "A" ? t.pathA : t.pathB;
+    const other = path === "A" ? t.pathB : t.pathA;
+    const step = path === "A" ? design?.pathA[next - 1] : design?.pathB[next - 1];
+    const maxed = next > 4;
+    const locked = !ok && !maxed;
+    const effects = step?.effects ?? [];
+    return (
+      <article className={`path-card ${path === "B" ? "path-b" : ""} ${ok || maxed ? "ready" : "locked"}`} data-testid={`path-${path.toLowerCase()}`}>
+        <div className="path-top">
+          <small>
+            PATH {path} · TIER {maxed ? 4 : next}
+          </small>
+          <span className="path-pips" aria-hidden="true">
+            {tierPips(tier)}
+          </span>
+        </div>
+        <b>{maxed ? "PATH COMPLETE" : (step?.name ?? "Upgrade").toUpperCase()}</b>
+        {!maxed && (
+          <span className="upgrade-chips">
+            {upgradeChips(effects).map((chip) => (
+              <i key={chip} className={chipTone(chip)}>
+                {chip}
+              </i>
+            ))}
+          </span>
+        )}
+        <p className="upgrade-copy">{maxed ? "This path is fully upgraded." : effects[0] ?? "Improves this tower."}</p>
+        {locked && other >= 3 && <i className="path-locked-note">PATH LOCKED</i>}
+        {maxed ? (
+          <em className="path-maxed">MAXED ✓</em>
+        ) : (
+          <button
+            className={`${cash < cost ? "poor" : ""} ${locked ? "locked" : ""}`}
+            disabled={locked}
+            onClick={() => {
+              if (!ok) {
+                sim.note(lock || "4/2 lock");
+                return;
+              }
+              sim.upgrade(path);
+            }}
+          >
+            {locked ? "PATH LOCKED" : `UPGRADE · $${cost}`}
+          </button>
+        )}
+      </article>
+    );
+  };
   return (
     <div className="upgrade-drawer" data-testid="upgrade-inspector">
-      <button className="drawer-close" data-testid="upgrade-close" onClick={() => { sim.selectedTowerId = null; }}>
-        ×
-      </button>
-      <div className="inspector-left">
+      <div className="inspector-head">
         <img src={artUrl(towerIconPath(t.typeId))} alt="" />
         <div>
-          <strong>{design?.name}</strong>
-          <span>
-            Lv {t.pathA}-{t.pathB} · {Math.round(stats.damage)} DMG
-            {t.onHighGround ? " · HIGH GROUND +15% RNG" : ""}
-          </span>
-          <div className="inspector-pills">
-            <button
-              className="target-cycle"
-              data-testid="target-priority"
-              onClick={() => {
-                const i = modes.indexOf(t.targeting as (typeof modes)[number]);
-                sim.setTargeting(modes[(i + 1) % modes.length]);
-              }}
-            >
-              TARGET: {t.targeting.replace("_", " ").toUpperCase()}
-            </button>
-            <div className="target-pills">
-              {modes.map((mode) => (
-                <button
-                  key={mode}
-                  className={t.targeting === mode ? "on" : ""}
-                  data-testid={`target-${mode}`}
-                  onClick={() => sim.setTargeting(mode)}
-                >
-                  {mode.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <button
-              className="sell"
-              onClick={() => {
-                if (!sellAsk) onSellAsk(true);
-                else {
-                  sim.sellSelected();
-                  onSellAsk(false);
-                }
-              }}
-            >
-              {sellAsk ? `SELL $${refund}?` : `SELL $${refund}`}
-            </button>
+          <strong>{(design?.name ?? t.typeId).toUpperCase()}</strong>
+          <div className="inspector-tags">
+            <em className="tier-pill">
+              TIER {t.pathA}-{t.pathB}
+            </em>
+            <em className="role-pill">{role}</em>
           </div>
         </div>
       </div>
-      <div className="paths">
-        <article className={`path-card ${aOk || nextA > 4 ? "ready" : "locked"}`}>
-          <small>PATH A · {nextA <= 4 ? design?.pathA[nextA - 1]?.name ?? "Upgrade" : "MAX"}</small>
-          {nextA <= 4 && <UpgradeCopy effects={design?.pathA[nextA - 1]?.effects ?? []} />}
-          {lockA && <i>{lockA}</i>}
-          <button
-            className={cash < costA ? "poor" : ""}
-            disabled={nextA > 4}
-            onClick={() => {
-              if (!aOk) {
-                sim.note(lockA || "4/2 lock");
-                return;
-              }
-              sim.upgrade("A");
-            }}
-          >
-            {nextA <= 4 ? `UPGRADE · $${costA}` : "MAXED"}
-          </button>
-        </article>
-        <article className={`path-card path-b ${bOk || nextB > 4 ? "ready" : "locked"}`}>
-          <small>PATH B · {nextB <= 4 ? design?.pathB[nextB - 1]?.name ?? "Upgrade" : "MAX"}</small>
-          {nextB <= 4 && <UpgradeCopy effects={design?.pathB[nextB - 1]?.effects ?? []} />}
-          {lockB && <i>{lockB}</i>}
-          <button
-            className={cash < costB ? "poor" : ""}
-            disabled={nextB > 4}
-            onClick={() => {
-              if (!bOk) {
-                sim.note(lockB || "4/2 lock");
-                return;
-              }
-              sim.upgrade("B");
-            }}
-          >
-            {nextB <= 4 ? `UPGRADE · $${costB}` : "MAXED"}
-          </button>
-        </article>
+      <div className="stat-strip" data-testid="stat-strip">
+        <div>
+          <small>{dps > 0 ? "DPS" : "DMG"}</small>
+          <b>{dps > 0 ? dps : Math.round(stats.damage)}</b>
+        </div>
+        <div className="rng">
+          <small>RNG</small>
+          <b>{stats.range >= 90 ? "MAP" : stats.range.toFixed(1)}</b>
+        </div>
+        <div className="kills">
+          <small>KILLS</small>
+          <b>{t.kills ?? 0}</b>
+        </div>
       </div>
+      <div className="target-block">
+        <small>TARGET PRIORITY</small>
+        <div className="target-pills" data-testid="target-priority">
+          {modes.map((mode) => (
+            <button
+              key={mode}
+              className={t.targeting === mode ? "on" : ""}
+              data-testid={`target-${mode}`}
+              onClick={() => sim.setTargeting(mode)}
+            >
+              {mode.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="paths">
+        {pathCard("A")}
+        {pathCard("B")}
+      </div>
+      <button
+        className="sell"
+        data-testid="sell-tower"
+        onClick={() => {
+          if (!sellAsk) onSellAsk(true);
+          else {
+            sim.sellSelected();
+            onSellAsk(false);
+          }
+        }}
+      >
+        {sellAsk ? `CONFIRM SELL · +$${refund}` : `SELL TOWER · +$${refund}`}
+      </button>
     </div>
   );
 }

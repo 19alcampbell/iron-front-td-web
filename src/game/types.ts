@@ -57,6 +57,7 @@ export interface PlacedTower {
   cooldown: number;
   spent: number;
   damageDealt: number;
+  kills: number;
   angle: number;
   recoil: number;
   shotCount: number;
@@ -87,6 +88,7 @@ export interface Enemy {
   slowFactor: number;
   disabledUntil: number;
   lastDamagedAt: number;
+  lastHitTowerId: number | null;
   shieldLockUntil: number;
   markedUntil: number;
   eraStrippedUntil: number;
