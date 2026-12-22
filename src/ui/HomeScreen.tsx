@@ -20,14 +20,16 @@ import type { PendingMatch } from "../App";
 import { IslandAmbience } from "./IslandAmbience";
 import { HeroesScreen } from "./HeroesScreen";
 import { ArmoryScreen } from "./ArmoryScreen";
+import { TowersScreen } from "./TowersScreen";
 
-type HomeView = "home" | "maps" | "load" | "heroes" | "armory";
+type HomeView = "home" | "maps" | "load" | "heroes" | "towers" | "armory";
 
 const SECTIONS = [
   { id: "maps", title: "New Game", dock: "NEW GAME", cta: "NEW GAME / PLAY CAMPAIGN", kicker: "Deploy", blurb: "Choose a map, difficulty, and commander, then start the mission." },
   { id: "load", title: "Load Game", dock: "LOAD GAME", cta: "RESUME OPERATION", kicker: "Resume", blurb: "Return to a saved run with cash, lives, wave, and towers intact." },
   { id: "heroes", title: "Heroes", dock: "HEROES", cta: "HERO ROSTER", kicker: "Command", blurb: "Inspect each commander’s stats, ability, and play-defining passive." },
-  { id: "armory", title: "Towers & Upgrades", dock: "ARMORY", cta: "OPEN ARMORY", kicker: "Armory", blurb: "Browse tower roles and spend Command Stars on mastery upgrades." },
+  { id: "towers", title: "Towers", dock: "TOWERS", cta: "OPEN TOWERS", kicker: "Arsenal", blurb: "Inspect all 18 military towers, base stats, and dual-path upgrade trees." },
+  { id: "armory", title: "Armory", dock: "ARMORY", cta: "OPEN ARMORY", kicker: "Armory", blurb: "Spend War Credits on permanent Command Tech for every match." },
 ] as const;
 
 const PLAYABLE_MAP = "boot_camp_proving_grounds";
@@ -51,6 +53,14 @@ function traitOf(map: (typeof mapsDesign.maps)[number]): string {
   if (map.hasWater) return "Air + Sea";
   if (map.laneCount > 1) return `${map.laneCount} Lanes`;
   return "1 Lane";
+}
+
+function dockIcon(id: string): string {
+  if (id === "maps") return "▣";
+  if (id === "load") return "▤";
+  if (id === "heroes") return "✪";
+  if (id === "towers") return "▲";
+  return "⚔";
 }
 
 function formatStamp(ts: number): string {
@@ -141,8 +151,8 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" || view === "maps" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" || view === "maps" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
-      {view !== "heroes" && view !== "armory" && view !== "maps" && <header className="hq-topbar">
+    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
+      {view !== "heroes" && view !== "armory" && view !== "maps" && view !== "towers" && <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
             <span>★</span>
@@ -184,7 +194,7 @@ export function HomeScreen({
         </div>
       </header>}
 
-      {view !== "home" && view !== "heroes" && view !== "armory" && view !== "maps" && (
+      {view !== "home" && view !== "heroes" && view !== "armory" && view !== "maps" && view !== "towers" && (
         <button className="back" data-testid="home-back" onClick={goHome}>
           ‹ Home
         </button>
@@ -282,7 +292,7 @@ export function HomeScreen({
                 data-testid={`dock-${section.id}`}
                 onClick={() => go(i)}
               >
-                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                <span className="dock-icon">{dockIcon(section.id)}</span>
                 {section.dock}
               </button>
             ))}
@@ -403,7 +413,7 @@ export function HomeScreen({
           <nav className="hq-dock heroes-dock" data-testid="ops-dock">
             {SECTIONS.map((section) => (
               <button key={section.id} className={section.id === "maps" ? "on" : ""} data-testid={`ops-dock-${section.id}`} onClick={() => openSection(section.id)}>
-                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                <span className="dock-icon">{dockIcon(section.id)}</span>
                 {section.dock}
               </button>
             ))}
@@ -496,7 +506,7 @@ export function HomeScreen({
                 data-testid={`heroes-dock-${section.id}`}
                 onClick={() => openSection(section.id)}
               >
-                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                <span className="dock-icon">{dockIcon(section.id)}</span>
                 {section.dock}
               </button>
             ))}
@@ -540,6 +550,45 @@ export function HomeScreen({
             </button>
           </div>
         </div>
+      )}
+
+      {view === "towers" && (
+        <>
+          <header className="heroes-header">
+            <div>
+              <h2 className="ops-title">TOWERS</h2>
+              <p>Inspect all 18 military towers, base stats, and dual-path upgrade trees</p>
+            </div>
+            <div className="heroes-header-actions">
+              <div className="hq-pill credits">
+                <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
+                <b>{save.warCredits.toLocaleString()} WC</b>
+              </div>
+              <div className="hq-pill gold">
+                <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+                <b>{save.goldStars.toLocaleString()} GS</b>
+              </div>
+              <button className="back heroes-home" data-testid="home-back" onClick={goHome}>
+                ‹ Home
+              </button>
+              <SettingsGear save={save} onSave={onSave} />
+            </div>
+          </header>
+          <TowersScreen save={save} towerId={towerId} onSelect={setTowerId} />
+          <nav className="hq-dock heroes-dock towers-dock" data-testid="towers-dock">
+            {SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                className={section.id === "towers" ? "on" : ""}
+                data-testid={`towers-dock-${section.id}`}
+                onClick={() => openSection(section.id)}
+              >
+                <span className="dock-icon">{dockIcon(section.id)}</span>
+                {section.dock}
+              </button>
+            ))}
+          </nav>
+        </>
       )}
 
       {view === "armory" && (
@@ -643,7 +692,7 @@ export function HomeScreen({
                 data-testid={`armory-dock-${section.id}`}
                 onClick={() => openSection(section.id)}
               >
-                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                <span className="dock-icon">{dockIcon(section.id)}</span>
                 {section.dock}
               </button>
             ))}
