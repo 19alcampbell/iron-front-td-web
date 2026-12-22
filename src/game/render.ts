@@ -318,6 +318,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
   const selected = sim.selected();
   if (selected) drawRange(ctx, sim, selected);
   for (const t of sim.towers) drawTower(ctx, t, sim, view.rotated);
+  drawSynergyLinks(ctx, sim);
   for (const e of sim.enemies) drawEnemy(ctx, e, sim, view.rotated);
   for (const p of sim.projectiles) drawProjectile(ctx, p);
   drawFx(ctx, sim);
@@ -572,6 +573,32 @@ function rangeRadius(sim: MatchSim, t: PlacedTower): number {
   const aura = sim.auraBonus(t);
   if (stats.range >= 90) return 0;
   return tilesToPx(stats.range) * (1 + aura.range / 100);
+}
+
+function drawSynergyLinks(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  const links = sim.synergyLinks();
+  if (!links.length) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.shadowBlur = 8;
+  ctx.setLineDash([8, 6]);
+  for (const link of links) {
+    const color = link.tone === "hero" ? "242,183,5" : link.tone === "depot" ? "57,181,74" : "90,196,255";
+    ctx.strokeStyle = `rgba(${color},0.7)`;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(link.x1, link.y1);
+    ctx.lineTo(link.x2, link.y2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(230,248,255,0.98)`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(link.x1, link.y1);
+    ctx.lineTo(link.x2, link.y2);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
 }
 
 function drawRange(ctx: CanvasRenderingContext2D, sim: MatchSim, t: PlacedTower) {

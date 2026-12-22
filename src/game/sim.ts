@@ -63,6 +63,22 @@ import type {
 
 const STEP = 1 / 60;
 
+function bossRole(typeId: string): string {
+  if (typeId === "m1_titan_heavy_dropship") return "Heavy Dropship";
+  if (typeId === "valkyrie_gunship_fortress") return "Gunship Fortress";
+  if (typeId === "phantom_stealth_bomber") return "Stealth Bomber";
+  if (typeId === "leviathan_mobile_command_landship") return "Armored Siege";
+  return "Boss Threat";
+}
+
+function bossShortName(typeId: string): string {
+  if (typeId === "m1_titan_heavy_dropship") return "M1-Titan";
+  if (typeId === "valkyrie_gunship_fortress") return "Valkyrie";
+  if (typeId === "phantom_stealth_bomber") return "Phantom";
+  if (typeId === "leviathan_mobile_command_landship") return "Leviathan";
+  return enemyDesignById[typeId]?.name ?? enemyById[typeId]?.name ?? "Boss";
+}
+
 
 function hasTrait(e: Enemy, t: TraitId): boolean {
   return e.traits.includes(t);
@@ -100,6 +116,8 @@ export class MatchSim {
   sirenUntil = 0;
   sirenText: string | null = null;
   bossIncoming = false;
+  threatBanner: string | null = null;
+  threatUntil = 0;
   spawnQueue: { at: number; typeId: string; stealthInherit: boolean }[] = [];
   idSeq = 1;
   heroXp = 0;
@@ -230,6 +248,7 @@ export class MatchSim {
         : null,
       bossIncoming: this.bossIncoming,
       siren: this.time < this.sirenUntil ? this.sirenText : null,
+      threatBanner: Date.now() < this.threatUntil ? this.threatBanner : null,
       pendingObstacle: this.pendingObstacleId
         ? {
             id: this.pendingObstacleId,
@@ -362,6 +381,10 @@ export class MatchSim {
 
   toggleSpeed(): void {
     this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 3 : 1;
+  }
+
+  setSpeed(speed: 1 | 2 | 3): void {
+    this.speed = speed;
   }
 
   enterFreeplay(): void {
@@ -1101,7 +1124,17 @@ export class MatchSim {
     if (design && this.discovered) this.discovered.add(typeId);
     this.enemies.push(enemy);
     this.discovered.add(typeId);
+    if (enemy.isBoss) this.announceBoss(typeId);
     return enemy;
+  }
+
+  announceBoss(typeId: string): void {
+    const weekly = this.config.weeklyBoss ? weeklyBossFor() : null;
+    const name = (weekly && weekly.typeId === typeId ? weekly.name : bossShortName(typeId)).toUpperCase();
+    const role = (weekly && weekly.typeId === typeId ? weekly.role : bossRole(typeId)).toUpperCase();
+    this.threatBanner = `⚠ BOSS INBOUND · ${name} — ${role}`;
+    this.threatUntil = Date.now() + 2200;
+    sfx.bossWarning();
   }
 
   moveEnemies(dt: number): void {
@@ -1235,6 +1268,107 @@ export class MatchSim {
     if (this.overclockUntil > this.time) fire += 50;
     if (t.fireteamUntil > this.time && t.typeId === "sniper_nest") fire += 20;
     return { range, fire, detect, dmg };
+  }
+
+  auraUnits(): PlacedTower[] {
+    const units = [...this.towers];
+    if (this.ghost && this.placingType) {
+      units.push({
+        id: -1,
+        typeId: this.placingType === "hero" ? "hero" : this.placingType,
+        x: this.ghost.x,
+        y: this.ghost.y,
+        pathA: 0,
+        pathB: 0,
+        targeting: "first",
+        cooldown: 0,
+        spent: 0,
+        damageDealt: 0,
+        kills: 0,
+        angle: 0,
+        recoil: 0,
+        shotCount: 0,
+        abilityCd: 0,
+        abilityMax: 1,
+        targetZone: null,
+        onHighGround: onHighGround(this.ghost.x, this.ghost.y),
+        isHero: this.placingType === "hero",
+        heroId: this.placingType === "hero" ? this.config.heroId ?? undefined : undefined,
+        fireteamUntil: 0,
+        jammed: false,
+      });
+    }
+    return units;
+  }
+
+  isBuffer(t: PlacedTower): boolean {
+    return t.isHero || t.typeId === "radar_command_post" || t.typeId === "supply_depot";
+  }
+
+  bufferRadius(t: PlacedTower): number {
+    if (t.typeId === "radar_command_post") {
+      const st = this.towerStats(t);
+      return tilesToPx(st.range) * (1 + st.auraRadiusPct / 100);
+    }
+    if (t.typeId === "supply_depot") return tilesToPx(this.towerStats(t).range);
+    if (!t.isHero) return 0;
+    if (t.heroId === "col_ghost_mercer" || t.heroId === "gen_quartermaster_brooks") return 9999;
+    return tilesToPx(5.5);
+  }
+
+  bufferAffects(buffer: PlacedTower, target: PlacedTower): boolean {
+    if (buffer.id === target.id || target.isHero) return false;
+    const dist = Math.hypot(buffer.x - target.x, buffer.y - target.y);
+    if (buffer.typeId === "radar_command_post") {
+      return target.typeId !== "radar_command_post" && dist <= this.bufferRadius(buffer);
+    }
+    if (buffer.typeId === "supply_depot") return dist <= this.bufferRadius(buffer);
+    if (!buffer.isHero) return false;
+    if (buffer.heroId === "sgt_vance_ironclad") {
+      return dist < tilesToPx(5.5) && (target.typeId === "rifle_squad" || target.typeId === "bazooka_team");
+    }
+    if (buffer.heroId === "maj_elena_valkyrie_rostova") {
+      return dist < tilesToPx(5.5) && (target.typeId === "flak_cannon" || target.typeId === "attack_helicopter" || target.typeId === "airstrike_hangar");
+    }
+    if (buffer.heroId === "col_ghost_mercer") return target.typeId === "sniper_nest";
+    if (buffer.heroId === "capt_marcus_voltaic_cole") {
+      return dist < tilesToPx(5.5) && (target.typeId === "combat_engineer" || target.typeId === "cryo_emp_tower" || target.typeId === "railgun_emplacement");
+    }
+    if (buffer.heroId === "gen_quartermaster_brooks") return target.typeId === "supply_depot";
+    return false;
+  }
+
+  synergyLinks(): { x1: number; y1: number; x2: number; y2: number; tone: "radar" | "hero" | "depot" }[] {
+    const units = this.auraUnits();
+    const focus = this.placingType ? units.find((unit) => unit.id === -1) ?? null : this.selected();
+    if (!focus) return [];
+    const buffers = units.filter((unit) => this.isBuffer(unit));
+    const involved = new Set<number>();
+    if (this.isBuffer(focus)) involved.add(focus.id);
+    for (const buffer of buffers) {
+      if (this.bufferAffects(buffer, focus)) involved.add(buffer.id);
+    }
+    if (!involved.size) return [];
+    const links: { x1: number; y1: number; x2: number; y2: number; tone: "radar" | "hero" | "depot" }[] = [];
+    for (const buffer of buffers) {
+      if (!involved.has(buffer.id)) continue;
+      const tone = buffer.isHero ? "hero" : buffer.typeId === "supply_depot" ? "depot" : "radar";
+      for (const target of units) {
+        if (!this.bufferAffects(buffer, target)) continue;
+        links.push({ x1: buffer.x, y1: buffer.y, x2: target.x, y2: target.y, tone });
+      }
+    }
+    return links;
+  }
+
+  buffBadges(t: PlacedTower): string[] {
+    const badges: string[] = [];
+    if (this.towers.some((tower) => tower.typeId === "radar_command_post" && this.bufferAffects(tower, t))) badges.push("RADAR");
+    const hero = this.towers.find((tower) => tower.isHero);
+    if (hero && this.bufferAffects(hero, t)) badges.push("AURA");
+    if (this.towers.some((tower) => tower.typeId === "supply_depot" && this.bufferAffects(tower, t))) badges.push("SUPPLY");
+    if (t.onHighGround) badges.push("HIGH GROUND +15%");
+    return badges;
   }
 
   supportAuras(): void {
@@ -2100,7 +2234,6 @@ export class MatchSim {
     this.sirenUntil = this.time + 3;
     this.note(`${def.name} · ${def.role}`, 3);
     sfx.siren();
-    sfx.bossWarning();
   }
 
   payWeeklyPhaseBreak(e: Enemy): void {

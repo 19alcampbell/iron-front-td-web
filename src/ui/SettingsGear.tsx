@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { applyAudioSettings, sfx } from "../game/audio";
-import { persist, type SaveData } from "../meta/save";
+import { exportSaveCode, importSaveCode, persist, type SaveData } from "../meta/save";
 
 export function SettingsGear({
   save,
@@ -10,6 +10,8 @@ export function SettingsGear({
   onSave: (s: SaveData) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [backupNote, setBackupNote] = useState("");
+  const [importCode, setImportCode] = useState("");
   const settings = save.settings;
 
   function commit(next: SaveData) {
@@ -108,6 +110,43 @@ export function SettingsGear({
           >
             Reset Tips
           </button>
+          <div className="save-backup" data-testid="save-backup">
+            <b>SAVE BACKUP</b>
+            <button
+              data-testid="copy-save-code"
+              onClick={() => {
+                sfx.ui();
+                const code = exportSaveCode(save);
+                void navigator.clipboard?.writeText(code).catch(() => undefined);
+                setBackupNote("COPIED ✓");
+              }}
+            >
+              COPY SAVE CODE
+            </button>
+            <textarea
+              data-testid="import-save-input"
+              value={importCode}
+              onChange={(e) => setImportCode(e.target.value)}
+              placeholder="Paste save code"
+              rows={2}
+            />
+            <button
+              data-testid="import-save-code"
+              onClick={() => {
+                sfx.ui();
+                const restored = importSaveCode(save, importCode);
+                if (!restored) {
+                  setBackupNote("INVALID SAVE CODE");
+                  return;
+                }
+                onSave(restored);
+                setBackupNote("SAVE RESTORED ✓");
+              }}
+            >
+              IMPORT SAVE CODE
+            </button>
+            {backupNote && <small data-testid="save-backup-note">{backupNote}</small>}
+          </div>
         </div>
       )}
     </div>

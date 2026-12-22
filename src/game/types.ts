@@ -209,6 +209,7 @@ export interface MatchSnapshot {
   boss: { name: string; hp: number; maxHp: number; shield: number; maxShield: number; typeId: string } | null;
   bossIncoming: boolean;
   siren: string | null;
+  threatBanner: string | null;
   pendingObstacle: { id: number; cost: number } | null;
   abilities: AbilityButton[];
   heroLevel: number;

@@ -256,6 +256,67 @@ export function persist(save: SaveData): void {
   localStorage.setItem(KEY, JSON.stringify(save));
 }
 
+interface SaveBackup {
+  v: 1;
+  warCredits: number;
+  goldStars: number;
+  commandStars: number;
+  armoryRanks: Record<string, number>;
+  heroesOwned: string[];
+  heroSelected: string;
+  medals: Record<string, string[]>;
+  loginRewards: SaveData["loginRewards"];
+  daily: SaveData["daily"];
+  powers: SaveData["powers"];
+}
+
+export function exportSaveCode(save: SaveData): string {
+  const payload: SaveBackup = {
+    v: 1,
+    warCredits: save.warCredits,
+    goldStars: save.goldStars,
+    commandStars: save.commandStars,
+    armoryRanks: save.armoryRanks,
+    heroesOwned: save.heroesOwned,
+    heroSelected: save.heroSelected,
+    medals: save.medals,
+    loginRewards: save.loginRewards,
+    daily: save.daily,
+    powers: save.powers,
+  };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+}
+
+export function importSaveCode(save: SaveData, code: string): SaveData | null {
+  try {
+    const json = decodeURIComponent(escape(atob(code.trim())));
+    const parsed = JSON.parse(json) as Partial<SaveBackup>;
+    if (parsed.v !== 1) return null;
+    if (typeof parsed.warCredits !== "number" || typeof parsed.goldStars !== "number") return null;
+    if (!parsed.armoryRanks || typeof parsed.armoryRanks !== "object") return null;
+    if (!Array.isArray(parsed.heroesOwned) || !parsed.medals || typeof parsed.medals !== "object") return null;
+    if (!parsed.powers || typeof parsed.powers !== "object") return null;
+    if (!parsed.loginRewards || typeof parsed.loginRewards !== "object") return null;
+    const next: SaveData = {
+      ...save,
+      warCredits: Math.max(0, Math.floor(parsed.warCredits)),
+      goldStars: Math.max(0, Math.floor(parsed.goldStars)),
+      commandStars: typeof parsed.commandStars === "number" ? Math.max(0, Math.floor(parsed.commandStars)) : save.commandStars,
+      armoryRanks: { ...parsed.armoryRanks },
+      heroesOwned: [...parsed.heroesOwned],
+      heroSelected: typeof parsed.heroSelected === "string" ? parsed.heroSelected : save.heroSelected,
+      medals: { ...parsed.medals },
+      loginRewards: { ...save.loginRewards, ...parsed.loginRewards },
+      daily: parsed.daily && typeof parsed.daily === "object" ? { ...save.daily, ...parsed.daily } : save.daily,
+      powers: { ...save.powers, ...parsed.powers },
+    };
+    persist(next);
+    return next;
+  } catch {
+    return null;
+  }
+}
+
 export function awardCommandStars(save: SaveData, amount: number): number {
   if (amount <= 0) return 0;
   save.commandStars += amount;

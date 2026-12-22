@@ -297,6 +297,27 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .boss-fill { height: 100%; background: linear-gradient(90deg, #d9383a, #f26419); }
 .boss-pip { width: 22px; height: 22px; object-fit: contain; margin-left: 6px; vertical-align: middle; }
 .siren-banner { position: absolute; top: 52px; left: 8%; right: 8%; z-index: 6; text-align: center; background: #8f1d22; color: white; font-weight: 800; letter-spacing: 0.04em; padding: 8px 10px; border-radius: 10px; }
+.threat-banner {
+  position: absolute; top: calc(62px + var(--safe-t)); left: 50%; z-index: 7;
+  transform: translateX(-50%);
+  pointer-events: none;
+  max-width: min(560px, calc(100% - 24px));
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(28, 8, 10, 0.96); color: #fff4f4;
+  border: 1px solid #d9383a; font-weight: 800; letter-spacing: 0.04em;
+  font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: threat-fade 2.2s ease forwards;
+}
+@keyframes threat-fade {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+  14% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.has-boss .threat-banner { top: calc(168px + var(--safe-t)); }
+@media (max-width: 699px) {
+  .has-boss .threat-banner { top: calc(188px + var(--safe-t)); }
+}
 .radio-callout { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; gap: 8px; align-items: center; max-width: min(520px, calc(100% - 24px)); background: rgba(20,26,33,0.94); border: 1px solid var(--brass); color: var(--text); border-radius: 12px; padding: 8px 10px; text-align: left; }
 .radio-callout img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; }
 .obstacle-pop { position: absolute; top: 148px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(20,26,33,0.95); border: 1px solid var(--brass); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -395,6 +416,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   letter-spacing: 0.06em; font-size: 18px; line-height: 1.05;
 }
 .inspector-tags { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.buff-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.buff-badges em {
+  font-style: normal; font-size: 9px; letter-spacing: 0.06em; font-weight: 800;
+  border-radius: 999px; padding: 2px 6px; color: #9fe7ff; border: 1px solid #5ac4ff; background: #123044;
+}
 .tier-pill, .role-pill {
   font-style: normal; font-size: 10px; letter-spacing: 0.08em; border-radius: 999px; padding: 2px 8px; font-weight: 800;
 }
@@ -446,6 +472,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   width: 100%; min-height: 40px; margin-top: auto; background: #3A181C; border: 1.5px solid #D9383A; color: #fff;
   border-radius: 10px; font-weight: 800;
 }
+.upgrade-drawer[data-testid="upgrade-inspector"] .sell.armed {
+  background: #d9383a; color: #fff; animation: sell-pulse 0.8s ease-in-out infinite;
+}
+@keyframes sell-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 56, 58, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(217, 56, 58, 0); }
+}
 .inspect-hint {
   position: absolute; left: calc(10px + var(--safe-l)); bottom: calc(10px + var(--safe-b)); z-index: 8;
   background: rgba(20, 28, 38, 0.92); color: #c5d0da; border: 1px solid #3a5168; border-radius: 999px;
@@ -466,7 +499,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @media (max-aspect-ratio: 1/1) {
   .upgrade-drawer[data-testid="upgrade-inspector"] {
     left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b));
-    max-height: 52dvh; border-radius: 16px; padding: 10px;
+    max-height: 58dvh; border-radius: 16px; padding: 10px;
+    overflow: auto;
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
   .upgrade-drawer[data-testid="upgrade-inspector"] .paths { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -597,6 +631,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .settings-pop label { display: flex; flex-direction: column; gap: 4px; color: #d7e2ec; font-size: 13px; }
 .settings-toggle { flex-direction: row !important; justify-content: space-between; align-items: center; min-height: 36px; }
 .settings-pop input[type="range"] { width: 100%; accent-color: #f2b705; }
+.save-backup { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #3a5168; padding-top: 8px; }
+.save-backup b { color: #f2b705; letter-spacing: 0.08em; font-size: 12px; }
+.save-backup textarea {
+  width: 100%; resize: none; border-radius: 8px; border: 1px solid #3a5168;
+  background: #0b1622; color: #e8edf2; padding: 6px; font-size: 11px;
+}
+.save-backup small { color: #8dff9a; font-weight: 800; letter-spacing: 0.04em; }
 .debrief-card { border-width: 1px; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
 .debrief-card.win { box-shadow: 0 0 0 1px rgba(242,183,5,0.35), 0 18px 40px rgba(0,0,0,0.4); }
 

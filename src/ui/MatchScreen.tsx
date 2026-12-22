@@ -338,6 +338,42 @@ export function MatchScreen({
   useEffect(() => {
     setSellAsk(false);
   }, [hud?.selectedTowerId]);
+  useEffect(() => {
+    if (!sellAsk) return;
+    const timer = window.setTimeout(() => setSellAsk(false), 3000);
+    return () => window.clearTimeout(timer);
+  }, [sellAsk]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || target?.isContentEditable) return;
+      const sim = simRef.current;
+      if (!sim) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        const snap = sim.snapshot();
+        if (snap.canStartWave) sim.startWave();
+        else sim.setPaused(!sim.paused);
+        setHud(sim.snapshot());
+        return;
+      }
+      if (event.key === "1" || event.key === "2" || event.key === "3") {
+        sim.setSpeed(Number(event.key) as 1 | 2 | 3);
+        setHud(sim.snapshot());
+        return;
+      }
+      if (event.key === "Escape") {
+        sim.selectedTowerId = null;
+        sim.cancelPlace();
+        setSellAsk(false);
+        setShopOpen(false);
+        setHud(sim.snapshot());
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const difficulty = normalizeDifficulty(pending.difficulty);
   const diff = difficultyById[difficulty];
 
@@ -519,6 +555,11 @@ export function MatchScreen({
         </div>
       </div>
       {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
+      {hud?.threatBanner && (
+        <div className="threat-banner" data-testid="threat-banner" role="status">
+          {hud.threatBanner}
+        </div>
+      )}
       {hud?.weather && <div className="weather-pill" data-testid="weather-pill">{hud.weather}</div>}
       {waveOpen && (
         <div className="wave-pop" data-testid="wave-breakdown">
@@ -1118,6 +1159,8 @@ function UpgradeDrawer({
   const modes = ["first", "strong", "close", "last"] as const;
   const dps = stats.damage > 0 ? Math.round(stats.damage * Math.max(0.1, stats.fireRate)) : 0;
   const role = towerRoleTag(t.typeId, design?.category);
+  const badges = sim.buffBadges(t);
+  const needsSellConfirm = Math.max(t.pathA, t.pathB) >= 3 || refund >= 1500;
   const pathCard = (path: "A" | "B") => {
     const next = path === "A" ? nextA : nextB;
     const ok = path === "A" ? aOk : bOk;
@@ -1183,6 +1226,13 @@ function UpgradeDrawer({
             </em>
             <em className="role-pill">{role}</em>
           </div>
+          {badges.length > 0 && (
+            <div className="buff-badges" data-testid="buff-badges">
+              {badges.map((badge) => (
+                <em key={badge}>{badge}</em>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <div className="stat-strip" data-testid="stat-strip">
@@ -1219,14 +1269,15 @@ function UpgradeDrawer({
         {pathCard("B")}
       </div>
       <button
-        className="sell"
+        className={`sell ${sellAsk ? "armed" : ""}`}
         data-testid="sell-tower"
         onClick={() => {
-          if (!sellAsk) onSellAsk(true);
-          else {
-            sim.sellSelected();
-            onSellAsk(false);
+          if (needsSellConfirm && !sellAsk) {
+            onSellAsk(true);
+            return;
           }
+          sim.sellSelected();
+          onSellAsk(false);
         }}
       >
         {sellAsk ? `CONFIRM SELL · +$${refund}` : `SELL TOWER · +$${refund}`}
