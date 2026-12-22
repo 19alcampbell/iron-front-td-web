@@ -1,0 +1,169 @@
+{
+  "version": "1.0.0",
+  "count": 18,
+  "size": 256,
+  "icons": [
+    {
+      "id": "rifle_squad",
+      "name": "Rifle Squad",
+      "file": "rifle_squad.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "sniper_nest",
+      "name": "Sniper Nest",
+      "file": "sniper_nest.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "bazooka_team",
+      "name": "Bazooka Team",
+      "file": "bazooka_team.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "flak_cannon",
+      "name": "AA Flak Cannon",
+      "file": "flak_cannon.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "mortar_battery",
+      "name": "Mortar Battery",
+      "file": "mortar_battery.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "radar_command_post",
+      "name": "Radar Post",
+      "file": "radar_command_post.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "flamethrower_bunker",
+      "name": "Flame Bunker",
+      "file": "flamethrower_bunker.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "supply_depot",
+      "name": "Supply Depot",
+      "file": "supply_depot.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "combat_engineer",
+      "name": "Combat Engineer",
+      "file": "combat_engineer.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "attack_helicopter",
+      "name": "Attack Heli",
+      "file": "attack_helicopter.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "airstrike_hangar",
+      "name": "Airstrike Hangar",
+      "file": "airstrike_hangar.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "naval_gunboat",
+      "name": "Naval Gunboat",
+      "file": "naval_gunboat.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "cryo_emp_tower",
+      "name": "Cryo / EMP Tower",
+      "file": "cryo_emp_tower.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "railgun_emplacement",
+      "name": "Railgun",
+      "file": "railgun_emplacement.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "heavy_mg_nest",
+      "name": "Heavy MG Nest",
+      "file": "heavy_mg_nest.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "drone_operator_squad",
+      "name": "Drone Squad",
+      "file": "drone_operator_squad.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "ranger_barracks",
+      "name": "Ranger Barracks",
+      "file": "ranger_barracks.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "javelin_atgm_team",
+      "name": "Javelin ATGM",
+      "file": "javelin_atgm_team.png",
+      "size": [
+        256,
+        256
+      ]
+    }
+  ]
+}
