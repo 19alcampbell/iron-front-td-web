@@ -15,6 +15,7 @@ import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
 import { buyTowerMastery, canClaimLogin, claimLoginReward, persist, refreshLoginTrack, xpProgress, type SaveData } from "../meta/save";
 import { LOGIN_TRACK } from "../meta/loginRewards";
+import { LoginDayIcon, LoginHeaderEmblem, SupplyChest } from "./LoginRewardIcons";
 import { SPECIAL_OPS, SPECIAL_OPS_RIBBONS, type SpecialOpsId } from "../meta/specialOps";
 import { weeklyBossFor, weeklyBossKey } from "../meta/weeklyBoss";
 import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/dailyOps";
@@ -203,7 +204,7 @@ export function HomeScreen({
             <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
             <b>{save.commandStars.toLocaleString()}</b>
           </div>
-          <div className="hq-pill credits">
+          <div className="hq-pill credits" data-testid="war-credits">
             <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
             <b>{save.warCredits.toLocaleString()}</b>
           </div>
@@ -224,6 +225,8 @@ export function HomeScreen({
           <button className="hq-icon-btn" data-testid="medals-open" onClick={() => setMedalsOpen(true)}>
             <span>MEDALS</span>
           </button>
+        </div>
+        <div className="hq-settings-slot">
           <SettingsGear save={save} onSave={onSave} />
         </div>
       </header>}
@@ -237,20 +240,22 @@ export function HomeScreen({
       {view === "home" && (
         <section className="hq-stage">
           <div className="hq-main">
-            <button
-              className="daily-card"
-              data-testid="daily-ops"
-              onClick={() => setDailyOpen(true)}
-            >
-              <b>DAILY OPS</b>
-              <span>{daily.modifier}</span>
-              <small>{dailyDone ? "COMPLETED ✓" : countdown}</small>
-            </button>
-            <button className="weekly-card" data-testid="weekly-boss" onClick={() => setWeeklyOpen(true)}>
-              <b>WEEKLY BOSS</b>
-              <span>{weeklyBossFor().name}</span>
-              <small>{weeklyBossFor().role}</small>
-            </button>
+            <div className="hq-map-alerts">
+              <button
+                className="daily-card"
+                data-testid="daily-ops"
+                onClick={() => setDailyOpen(true)}
+              >
+                <b>DAILY OPS</b>
+                <span>{daily.modifier}</span>
+                <small>{dailyDone ? "COMPLETED ✓" : countdown}</small>
+              </button>
+              <button className="weekly-card" data-testid="weekly-boss" onClick={() => setWeeklyOpen(true)}>
+                <b>WEEKLY BOSS</b>
+                <span>{weeklyBossFor().name}</span>
+                <small>{weeklyBossFor().role}</small>
+              </button>
+            </div>
             <div className="island-viewport">
               <img
                 className="island-art"
@@ -498,7 +503,7 @@ export function HomeScreen({
       )}
 
       {view === "load" && (
-        <section className="panel" data-testid="load-game">
+        <section className="panel load-game" data-testid="load-game">
           <h2>Load Game</h2>
           {!run && (
             <div className="empty-save" data-testid="load-empty">
@@ -591,9 +596,13 @@ export function HomeScreen({
       )}
 
       {medalsOpen && (
-        <div className="daily-modal" data-testid="medals-modal">
-          <div className="daily-sheet medals-sheet">
-            <h2>MEDALS</h2>
+        <div className="daily-modal" data-testid="medals-modal" onClick={() => setMedalsOpen(false)}>
+          <div className="daily-sheet medals-sheet" onClick={(e) => e.stopPropagation()}>
+            <header className="sheet-head">
+              <h2>MEDALS</h2>
+              <button data-testid="medals-close" onClick={() => setMedalsOpen(false)}>Close</button>
+            </header>
+            <div className="medals-body">
             <div className="path-tabs" style={{ display: "flex" }}>
               <button className={medalTab === "campaign" ? "on" : ""} data-testid="medal-tab-campaign" onClick={() => setMedalTab("campaign")}>Campaign Medals</button>
               <button className={medalTab === "service" ? "on" : ""} data-testid="medal-tab-service" onClick={() => setMedalTab("service")}>Service Record</button>
@@ -648,7 +657,7 @@ export function HomeScreen({
                 })}
               </div>
             )}
-            <button data-testid="medals-close" onClick={() => setMedalsOpen(false)}>Close</button>
+            </div>
           </div>
         </div>
       )}
@@ -840,17 +849,67 @@ export function HomeScreen({
       )}
 
       {loginOpen && (
-        <div className="daily-modal" data-testid="login-modal">
-          <div className="daily-sheet login-sheet">
-            <h2>DAILY LOGIN REWARDS</h2>
-            <p>Streak {save.loginRewards?.streak ?? 0} · Day {save.loginRewards?.trackDay ?? 1}</p>
+        <div className="daily-modal" data-testid="login-modal" onClick={() => setLoginOpen(false)}>
+          <div className="daily-sheet login-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="login-head">
+              <span className="login-emblem">
+                <LoginHeaderEmblem />
+              </span>
+              <div>
+                <h2>DAILY LOGIN REWARDS</h2>
+                <em className="login-streak" data-testid="login-streak">
+                  STREAK: {save.loginRewards?.streak ?? 0} · DAY {save.loginRewards?.trackDay ?? 1} OF 7
+                </em>
+              </div>
+            </div>
             <div className="login-grid">
-              {LOGIN_TRACK.map((day) => (
-                <div key={day.day} className={`login-day ${day.day === (save.loginRewards?.trackDay ?? 1) ? "on" : ""}`} data-testid={`login-day-${day.day}`}>
-                  <b>DAY {day.day}</b>
-                  <small>{day.label}</small>
-                </div>
-              ))}
+              {LOGIN_TRACK.map((day) => {
+                const trackDay = save.loginRewards?.trackDay ?? 1;
+                const claimable = canClaimLogin(save);
+                const claimedThrough = claimable ? trackDay - 1 : trackDay === 1 ? 7 : trackDay - 1;
+                const today = claimable && day.day === trackDay;
+                const claimed = day.day <= claimedThrough;
+                const hero = day.day === 7;
+                return (
+                  <div
+                    key={day.day}
+                    className={`login-day ${hero ? "login-day-hero" : ""} ${today ? "on" : ""} ${claimed ? "claimed" : ""}`}
+                    data-testid={`login-day-${day.day}`}
+                  >
+                    {hero ? (
+                      <>
+                        <span className="login-chest">
+                          <SupplyChest />
+                        </span>
+                        <div className="login-hero-copy">
+                          <div className="login-day-top">
+                            <i className="login-grand">DAY 7 · GRAND REWARD</i>
+                            {today && <i className="login-today">TODAY</i>}
+                            {claimed && <i className="login-claimed">✓ CLAIMED</i>}
+                          </div>
+                          <div className="login-pills">
+                            <span>+500 WC</span>
+                            <span>+40 GS</span>
+                            <span>1× A-10 Carpet Bomb</span>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="login-day-top">
+                          <b>DAY {day.day}</b>
+                          {today && <i className="login-today">TODAY</i>}
+                          {claimed && <i className="login-claimed">✓ CLAIMED</i>}
+                        </div>
+                        <span className="login-icon-badge">
+                          <LoginDayIcon day={day.day} />
+                        </span>
+                        <small>{day.label}</small>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
             </div>
             <button
               className="cta"

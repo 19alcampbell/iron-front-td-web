@@ -275,7 +275,6 @@ export function MatchScreen({
     };
     canvas?.addEventListener("touchmove", blockScroll, { passive: false });
     canvas?.addEventListener("touchstart", blockScroll, { passive: false });
-    document.addEventListener("touchmove", blockScroll, { passive: false });
     return () => {
       const host = window as Window & { __ironFrontSim?: MatchSim };
       if (host.__ironFrontSim === sim) delete host.__ironFrontSim;
@@ -284,7 +283,6 @@ export function MatchScreen({
       window.visualViewport?.removeEventListener("resize", onResize);
       canvas?.removeEventListener("touchmove", blockScroll);
       canvas?.removeEventListener("touchstart", blockScroll);
-      document.removeEventListener("touchmove", blockScroll);
     };
     // Match is created once per deploy.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -534,16 +532,6 @@ export function MatchScreen({
           </button>
           <button
             className="hud-btn"
-            data-testid="hud-home"
-            onClick={() => {
-              simRef.current?.setPaused(true);
-              setPauseMenu(true);
-            }}
-          >
-            Home
-          </button>
-          <button
-            className="hud-btn"
             onClick={() => {
               simRef.current?.setPaused(true);
               setPauseMenu(true);
@@ -561,6 +549,9 @@ export function MatchScreen({
         </div>
       )}
       {hud?.weather && <div className="weather-pill" data-testid="weather-pill">{hud.weather}</div>}
+      {waveOpen && (
+        <button className="popover-backdrop" data-testid="wave-backdrop" aria-label="Close wave breakdown" onClick={() => setWaveOpen(false)} />
+      )}
       {waveOpen && (
         <div className="wave-pop" data-testid="wave-breakdown">
           <b>NEXT WAVE {(hud?.waveActive ? hud.wave : (hud?.wave ?? 0) + 1)}</b>
@@ -717,7 +708,20 @@ export function MatchScreen({
           POWERS
         </button>
         {powersOpen && (
-          <div className="powers-tray" data-testid="powers-tray">
+          <>
+            <button
+              className="powers-backdrop"
+              data-testid="powers-backdrop"
+              aria-label="Close powers"
+              onClick={() => setPowersOpen(false)}
+            />
+            <div className="powers-tray" data-testid="powers-tray">
+              <header className="powers-head">
+                <b>POWERS</b>
+                <button data-testid="powers-close" onClick={() => setPowersOpen(false)}>
+                  CLOSE
+                </button>
+              </header>
             {POWERS.map((power) => (
               <div key={power.id} className="power-card">
                 <button
@@ -767,7 +771,8 @@ export function MatchScreen({
                 </div>
               </div>
             ))}
-          </div>
+            </div>
+          </>
         )}
       </div>
       {hud?.sandbox && (
@@ -1264,9 +1269,11 @@ function UpgradeDrawer({
           ))}
         </div>
       </div>
-      <div className="paths">
-        {pathCard("A")}
-        {pathCard("B")}
+      <div className="inspector-paths">
+        <div className="paths">
+          {pathCard("A")}
+          {pathCard("B")}
+        </div>
       </div>
       <button
         className={`sell ${sellAsk ? "armed" : ""}`}

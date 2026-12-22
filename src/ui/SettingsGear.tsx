@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { applyAudioSettings, sfx } from "../game/audio";
 import { exportSaveCode, importSaveCode, persist, type SaveData } from "../meta/save";
 
@@ -13,8 +13,11 @@ export function SettingsGear({
   const [backupNote, setBackupNote] = useState("");
   const [importCode, setImportCode] = useState("");
   const settings = save.settings;
+  const saveRef = useRef(save);
+  saveRef.current = save;
 
   function commit(next: SaveData) {
+    saveRef.current = next;
     persist(next);
     applyAudioSettings(next.settings);
     onSave({ ...next });
@@ -22,7 +25,15 @@ export function SettingsGear({
 
   function patch(partial: Partial<SaveData["settings"]>) {
     sfx.ui();
-    commit({ ...save, settings: { ...settings, ...partial, sound: partial.muteAll === true ? false : partial.muteAll === false ? true : settings.sound } });
+    const current = saveRef.current;
+    commit({
+      ...current,
+      settings: {
+        ...current.settings,
+        ...partial,
+        sound: partial.muteAll === true ? false : partial.muteAll === false ? true : current.settings.sound,
+      },
+    });
   }
 
   return (
@@ -39,6 +50,8 @@ export function SettingsGear({
         ⚙
       </button>
       {open && (
+        <>
+        <button className="settings-backdrop" data-testid="settings-backdrop" aria-label="Close settings" onClick={() => setOpen(false)} />
         <div className="settings-pop" data-testid="settings-modal" role="dialog" aria-label="Settings">
           <header>
             <b>SETTINGS</b>
@@ -55,6 +68,7 @@ export function SettingsGear({
               max={100}
               step={1}
               value={Math.round(settings.musicVolume * 100)}
+              onInput={(e) => patch({ musicVolume: Number((e.target as HTMLInputElement).value) / 100, muteAll: false, sound: true })}
               onChange={(e) => patch({ musicVolume: Number(e.target.value) / 100, muteAll: false, sound: true })}
             />
           </label>
@@ -67,6 +81,7 @@ export function SettingsGear({
               max={100}
               step={1}
               value={Math.round(settings.sfxVolume * 100)}
+              onInput={(e) => patch({ sfxVolume: Number((e.target as HTMLInputElement).value) / 100, masterVolume: Number((e.target as HTMLInputElement).value) / 100, muteAll: false, sound: true })}
               onChange={(e) => patch({ sfxVolume: Number(e.target.value) / 100, masterVolume: Number(e.target.value) / 100, muteAll: false, sound: true })}
             />
           </label>
@@ -148,6 +163,7 @@ export function SettingsGear({
             {backupNote && <small data-testid="save-backup-note">{backupNote}</small>}
           </div>
         </div>
+        </>
       )}
     </div>
   );

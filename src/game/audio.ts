@@ -1,4 +1,7 @@
 let ctx: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+let musicGain: GainNode | null = null;
+let sfxGain: GainNode | null = null;
 let enabled = true;
 let muteAll = false;
 let sfxVol = 0.85;
@@ -14,29 +17,92 @@ let requestedMusic: "off" | "hq" | "battle" = "off";
 let unlocked = false;
 let hiddenPaused = false;
 const lastAt = new Map<string, number>();
-const musicEls: Partial<Record<"hq" | "battle", HTMLAudioElement>> = {};
-let activeMusic: "hq" | "battle" | null = null;
-let fadeTimer = 0;
-const cueCache = new Map<string, HTMLAudioElement>();
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+let musicVoice: { kind: "hq" | "battle"; source: AudioBufferSourceNode; gain: GainNode } | null = null;
+let musicToken = 0;
 
-function audio(): AudioContext | null {
-  if (!enabled || muteAll) return null;
+function ensureContext(): AudioContext | null {
   if (!ctx) {
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
     ctx = new Ctor();
+    masterGain = ctx.createGain();
+    musicGain = ctx.createGain();
+    sfxGain = ctx.createGain();
+    musicGain.connect(masterGain);
+    sfxGain.connect(masterGain);
+    masterGain.connect(ctx.destination);
+    applyGains(true);
   }
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
 }
 
+function audio(): AudioContext | null {
+  if (!enabled || muteAll) return null;
+  return ensureContext();
+}
+
+function ramp(node: GainNode | null, value: number): void {
+  if (!node || !ctx) return;
+  const now = ctx.currentTime;
+  const next = Math.max(0, value);
+  node.gain.cancelScheduledValues(now);
+  node.gain.setValueAtTime(next, now);
+  node.gain.setTargetAtTime(next, now, 0.015);
+  node.gain.value = next;
+}
+
+function applyGains(immediate = false): void {
+  if (!ctx || !masterGain || !musicGain || !sfxGain) return;
+  const master = !enabled || muteAll ? 0 : 1;
+  const music = Math.max(0, Math.min(1, musicVol));
+  const sfx = Math.max(0, Math.min(1, sfxVol));
+  if (immediate) {
+    masterGain.gain.value = master;
+    musicGain.gain.value = music;
+    sfxGain.gain.value = sfx;
+    publishGains();
+    return;
+  }
+  ramp(masterGain, master);
+  ramp(musicGain, music);
+  ramp(sfxGain, sfx);
+  publishGains();
+}
+
+function publishGains(): void {
+  const host = window as Window & {
+    __ironAudioGains?: { music: number; sfx: number; master: number; state: string };
+  };
+  host.__ironAudioGains = {
+    music: musicGain?.gain.value ?? 0,
+    sfx: sfxGain?.gain.value ?? 0,
+    master: masterGain?.gain.value ?? 0,
+    state: ctx?.state ?? "none",
+  };
+}
+
+export function readAudioGains(): { music: number; sfx: number; master: number; state: string } {
+  publishGains();
+  return {
+    music: musicGain?.gain.value ?? 0,
+    sfx: sfxGain?.gain.value ?? 0,
+    master: masterGain?.gain.value ?? 0,
+    state: ctx?.state ?? "none",
+  };
+}
+
 export function setAudioEnabled(on: boolean): void {
   enabled = on;
   if (!on) musicMode = "off";
+  applyGains();
 }
 
 export function setMasterVolume(v: number): void {
   sfxVol = Math.max(0, Math.min(1, v));
+  applyGains();
 }
 
 export function applyAudioSettings(settings: {
@@ -55,7 +121,9 @@ export function applyAudioSettings(settings: {
   haptics = settings.haptics !== false;
   screenShake = settings.screenShake !== false;
   musicMode = !enabled || muteAll ? "off" : requestedMusic;
-  syncMusicVolumes();
+  const audioCtx = ensureContext();
+  if (audioCtx?.state === "suspended") void audioCtx.resume();
+  applyGains();
   if (musicMode === "off") stopMusic(true);
   else if (unlocked) void startMusic(musicMode);
 }
@@ -97,6 +165,11 @@ function jitter(base: number): number {
   return base * (0.96 + Math.random() * 0.08);
 }
 
+function sfxBus(audioCtx: AudioContext): AudioNode {
+  ensureContext();
+  return sfxGain ?? audioCtx.destination;
+}
+
 function noiseBurst(
   audioCtx: AudioContext,
   when: number,
@@ -117,13 +190,13 @@ function noiseBurst(
   filter.frequency.value = jitter(freq);
   filter.Q.value = q;
   const gain = audioCtx.createGain();
-  const level = Math.max(0.0001, peak * sfxVol);
+  const level = Math.max(0.0001, peak);
   gain.gain.setValueAtTime(0.0001, when);
   gain.gain.exponentialRampToValueAtTime(level, when + Math.min(0.008, duration * 0.25));
   gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
   src.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(sfxBus(audioCtx));
   src.start(when);
   src.stop(when + duration + 0.01);
   src.onended = () => {
@@ -149,13 +222,13 @@ function subImpact(
   filter.type = "lowpass";
   filter.frequency.value = lowpass;
   const gain = audioCtx.createGain();
-  const level = Math.max(0.0001, peak * sfxVol);
+  const level = Math.max(0.0001, peak);
   gain.gain.setValueAtTime(0.0001, when);
   gain.gain.exponentialRampToValueAtTime(level, when + 0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
   osc.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
+  gain.connect(sfxBus(audioCtx));
   osc.start(when);
   osc.stop(when + duration + 0.02);
   osc.onended = () => {
@@ -167,74 +240,84 @@ function audioUrl(file: string): string {
   return `${import.meta.env.BASE_URL}audio/${file}`;
 }
 
-function musicEl(kind: "hq" | "battle"): HTMLAudioElement {
-  if (!musicEls[kind]) {
-    const el = new Audio(audioUrl(kind === "hq" ? "hq_theme_loop.mp3" : "battle_theme_loop.mp3"));
-    el.loop = true;
-    el.preload = "auto";
-    el.volume = 0;
-    musicEls[kind] = el;
-  }
-  return musicEls[kind]!;
-}
-
-function targetMusicVol(): number {
-  if (!enabled || muteAll) return 0;
-  return Math.max(0, Math.min(1, musicVol));
-}
-
-function syncMusicVolumes(): void {
-  const vol = targetMusicVol();
-  if (activeMusic && musicEls[activeMusic]) musicEls[activeMusic]!.volume = vol;
+async function loadBuffer(file: string): Promise<AudioBuffer | null> {
+  const cached = buffers.get(file);
+  if (cached) return cached;
+  const pending = loading.get(file);
+  if (pending) return pending;
+  const audioCtx = ensureContext();
+  if (!audioCtx) return null;
+  const task = fetch(audioUrl(file))
+    .then((res) => res.arrayBuffer())
+    .then((raw) => audioCtx.decodeAudioData(raw.slice(0)))
+    .then((decoded) => {
+      buffers.set(file, decoded);
+      return decoded;
+    })
+    .catch(() => null);
+  loading.set(file, task);
+  return task;
 }
 
 function stopMusic(immediate: boolean): void {
-  if (fadeTimer) window.clearInterval(fadeTimer);
-  fadeTimer = 0;
-  for (const el of Object.values(musicEls)) {
-    if (!el) continue;
-    if (immediate) {
-      el.pause();
-      el.volume = 0;
+  musicToken += 1;
+  const voice = musicVoice;
+  musicVoice = null;
+  if (!voice || !ctx) return;
+  const now = ctx.currentTime;
+  voice.gain.gain.cancelScheduledValues(now);
+  if (immediate) {
+    voice.gain.gain.value = 0;
+    try {
+      voice.source.stop();
+    } catch {
+      /* already stopped */
     }
+    return;
   }
-  if (immediate) activeMusic = null;
+  voice.gain.gain.setTargetAtTime(0, now, 0.08);
+  window.setTimeout(() => {
+    try {
+      voice.source.stop();
+    } catch {
+      /* already stopped */
+    }
+  }, 400);
 }
 
 async function startMusic(kind: "hq" | "battle"): Promise<void> {
   if (!unlocked || hiddenPaused || !enabled || muteAll) return;
-  const next = musicEl(kind);
-  const prevKind = activeMusic;
-  const prev = prevKind ? musicEls[prevKind] : null;
-  try {
-    if (next.paused) await next.play();
-  } catch {
-    return;
+  const audioCtx = ensureContext();
+  if (!audioCtx || !musicGain) return;
+  if (musicVoice?.kind === kind) return;
+  const token = ++musicToken;
+  const file = kind === "hq" ? "hq_theme_loop.mp3" : "battle_theme_loop.mp3";
+  const buffer = await loadBuffer(file);
+  if (!buffer || token !== musicToken || musicMode !== kind) return;
+  const source = audioCtx.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  const gain = audioCtx.createGain();
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(1, now + 0.6);
+  source.connect(gain);
+  gain.connect(musicGain);
+  source.start();
+  const prev = musicVoice;
+  musicVoice = { kind, source, gain };
+  if (prev) {
+    prev.gain.gain.cancelScheduledValues(now);
+    prev.gain.gain.setValueAtTime(prev.gain.gain.value, now);
+    prev.gain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+    window.setTimeout(() => {
+      try {
+        prev.source.stop();
+      } catch {
+        /* already stopped */
+      }
+    }, 650);
   }
-  activeMusic = kind;
-  const target = targetMusicVol();
-  if (!prev || prev === next) {
-    next.volume = target;
-    return;
-  }
-  const steps = 12;
-  let i = 0;
-  const fromPrev = prev.volume;
-  const fromNext = next.volume;
-  if (fadeTimer) window.clearInterval(fadeTimer);
-  fadeTimer = window.setInterval(() => {
-    i += 1;
-    const t = i / steps;
-    prev.volume = fromPrev * (1 - t);
-    next.volume = fromNext + (target - fromNext) * t;
-    if (i >= steps) {
-      window.clearInterval(fadeTimer);
-      fadeTimer = 0;
-      prev.pause();
-      prev.volume = 0;
-      next.volume = target;
-    }
-  }, 600 / steps);
 }
 
 function ensureMusic(): void {
@@ -244,40 +327,56 @@ function ensureMusic(): void {
     document.addEventListener("visibilitychange", () => {
       hiddenPaused = document.hidden;
       if (document.hidden) {
-        for (const el of Object.values(musicEls)) el?.pause();
+        stopMusic(true);
+        void ctx?.suspend();
       } else if (unlocked && musicMode !== "off") {
+        void ctx?.resume();
         void startMusic(musicMode);
       }
     });
   }
 }
 
+function bindUnlock(): void {
+  if (typeof window === "undefined") return;
+  if ((bindUnlock as { bound?: boolean }).bound) return;
+  (bindUnlock as { bound?: boolean }).bound = true;
+  const unlock = () => sfx.unlock();
+  window.addEventListener("pointerdown", unlock, { passive: true });
+  window.addEventListener("touchstart", unlock, { passive: true });
+  window.addEventListener("click", unlock, { passive: true });
+}
+
 export function setMusicMode(mode: "off" | "hq" | "battle"): void {
   requestedMusic = mode;
   musicMode = !enabled || muteAll ? "off" : mode;
   ensureMusic();
+  bindUnlock();
   if (musicMode === "off") stopMusic(true);
   else if (unlocked) void startMusic(musicMode);
 }
 
 function playCue(file: string): void {
   if (!enabled || muteAll || sfxVol <= 0.01) return;
-  let el = cueCache.get(file);
-  if (!el) {
-    el = new Audio(audioUrl(file));
-    cueCache.set(file, el);
-  }
-  const node = el.cloneNode(true) as HTMLAudioElement;
-  node.volume = Math.max(0, Math.min(1, sfxVol));
-  void node.play().catch(() => undefined);
+  const audioCtx = audio();
+  if (!audioCtx) return;
+  void loadBuffer(file).then((buffer) => {
+    if (!buffer || !enabled || muteAll) return;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(sfxBus(audioCtx));
+    src.start();
+  });
 }
 
 export const sfx = {
   unlock(): void {
-    audio();
+    ensureContext();
     unlocked = true;
     ensureMusic();
+    bindUnlock();
     if (musicMode !== "off") void startMusic(musicMode);
+    publishGains();
   },
   weapon(typeId: string): void {
     const audioCtx = audio();
@@ -412,3 +511,5 @@ export const sfx = {
     playCue("power_trigger.wav");
   },
 };
+
+bindUnlock();
