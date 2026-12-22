@@ -653,6 +653,7 @@ export function MatchScreen({
           }
           s.selectAt(p.x, p.y);
           setShopOpen(false);
+          setPowersOpen(false);
           setSellAsk(false);
           setHud(s.snapshot());
         }}
@@ -703,15 +704,22 @@ export function MatchScreen({
           </button>
         </div>
       )}
-      <div className="powers-dock">
+      <div className={`powers-dock ${shopOpen || inspecting || powersOpen ? "tucked" : ""}`}>
+        {!shopOpen && !inspecting && !powersOpen && (
         <button
           className="powers-toggle"
           data-testid="powers-toggle"
           disabled={Boolean(hud?.powersDisabled)}
-          onClick={() => setPowersOpen((v) => !v)}
+          onClick={() => {
+            setShopOpen(false);
+            const sim = simRef.current;
+            if (sim) sim.selectedTowerId = null;
+            setPowersOpen(true);
+          }}
         >
           POWERS
         </button>
+        )}
         {powersOpen && (
           <>
             <button
@@ -850,6 +858,7 @@ export function MatchScreen({
             sim.cancelPlace();
           }
           setSellAsk(false);
+          setPowersOpen(false);
           setShopOpen((open) => !open);
           setHud(simRef.current?.snapshot() ?? null);
         }}

@@ -17,7 +17,7 @@ import { buyTowerMastery, canClaimLogin, claimLoginReward, persist, refreshLogin
 import { LOGIN_TRACK } from "../meta/loginRewards";
 import { LoginDayIcon, LoginHeaderEmblem, SupplyChest } from "./LoginRewardIcons";
 import { SPECIAL_OPS, SPECIAL_OPS_RIBBONS, type SpecialOpsId } from "../meta/specialOps";
-import { weeklyBossFor, weeklyBossKey } from "../meta/weeklyBoss";
+import { WEEKLY_TIERS, weeklyBossFor, weeklyBossKey } from "../meta/weeklyBoss";
 import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/dailyOps";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
@@ -77,6 +77,21 @@ function dockIcon(id: string): string {
   if (id === "heroes") return "✪";
   if (id === "towers") return "▲";
   return "⚔";
+}
+
+function modifierBlurb(id: string): string {
+  if (id === "air") return "Air wings arrive early and in force.";
+  if (id === "fast") return "The column marches faster than standard.";
+  if (id === "hvt") return "Priority targets pay extra when destroyed.";
+  return "Heavy armor leads the assault column.";
+}
+
+function weeklyThreatTags(role: string): string[] {
+  const tags = ["3 PHASES"];
+  if (/stealth/i.test(role)) tags.unshift("STEALTH");
+  if (/air|gunship/i.test(role)) tags.unshift("AIR");
+  if (/armor|siege/i.test(role)) tags.unshift("ARMOR");
+  return tags;
 }
 
 function formatStamp(ts: number): string {
@@ -608,54 +623,80 @@ export function HomeScreen({
               <button className={medalTab === "campaign" ? "on" : ""} data-testid="medal-tab-campaign" onClick={() => setMedalTab("campaign")}>Campaign Medals</button>
               <button className={medalTab === "service" ? "on" : ""} data-testid="medal-tab-service" onClick={() => setMedalTab("service")}>Service Record</button>
             </div>
-            {medalTab === "campaign" && mapsDesign.maps.map((m) => (
-              <div key={m.id} className="medal-map" data-testid={`medal-map-${m.id}`}>
-                <b>{m.name}</b>
-                <span>
-                  {(["bronze", "silver", "gold", "black_ops_star"] as const).map((id, i) => (
-                    <i key={id} className={(save.medals[m.id] ?? []).includes(id) ? "on" : ""}>{["EASY", "MED", "HARD", "IRONMAN"][i]}</i>
-                  ))}
-                  {SPECIAL_OPS_RIBBONS.map((ribbon) => (
-                    <i key={ribbon.id} className={(save.medals[m.id] ?? []).includes(ribbon.id) || (save.specialOpsClears?.[m.id] ?? []).includes(ribbon.id) ? "on" : ""}>
-                      {ribbon.label}
-                    </i>
-                  ))}
-                </span>
-                <em>BEST W{save.bestWaveByMap?.[m.id] ?? 0}</em>
-              </div>
-            ))}
+            {medalTab === "campaign" && mapsDesign.maps.map((m) => {
+              const best = save.bestWaveByMap?.[m.id] ?? 0;
+              const earned = save.medals[m.id] ?? [];
+              const ops = save.specialOpsClears?.[m.id] ?? [];
+              return (
+                <article key={m.id} className="medal-card" data-testid={`medal-map-${m.id}`}>
+                  <header>
+                    <b>{m.name}</b>
+                    <em className="best-pill">{best > 0 ? `BEST W${best}` : "UNPLAYED"}</em>
+                  </header>
+                  <div className="medal-row">
+                    {(["bronze", "silver", "gold", "black_ops_star"] as const).map((id, i) => (
+                      <i key={id} className={`ribbon ${["easy", "med", "hard", "iron"][i]} ${earned.includes(id) ? "on" : ""}`}>
+                        {["EASY", "MED", "HARD", "IRONMAN"][i]}
+                      </i>
+                    ))}
+                  </div>
+                  <div className="medal-row ops">
+                    {SPECIAL_OPS_RIBBONS.map((ribbon) => (
+                      <i key={ribbon.id} className={`ops-pill ${earned.includes(ribbon.id) || ops.includes(ribbon.id) ? "on" : ""}`}>
+                        {ribbon.id === "half_cash" ? "HALF CASH" : ribbon.id === "air_superiority" ? "AIR" : ribbon.label.toUpperCase()}
+                      </i>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
             {medalTab === "service" && (
               <div data-testid="service-record">
-                <p>Total Enemies Defeated: {save.stats.enemiesDestroyed}</p>
-                <p>Bosses Destroyed: {save.stats.bossesDefeated}</p>
-                <p>Total Damage Dealt: {Math.round(save.career?.damageDealt ?? 0)}</p>
-                <p>Highest Wave: {save.career?.highestWave ?? 0}</p>
+                <div className="metric-grid">
+                  <div className="metric-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="#f2b705" strokeWidth="2"/><circle cx="12" cy="12" r="2" fill="#d9383a"/></svg><span>ENEMIES DEFEATED</span><b>{save.stats.enemiesDestroyed.toLocaleString()}</b></div>
+                  <div className="metric-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18V8l6-4 6 4v10H6z" fill="none" stroke="#f2b705" strokeWidth="2"/><path d="M9 18v-5h6v5" stroke="#d9383a" strokeWidth="2"/></svg><span>BOSSES DESTROYED</span><b>{save.stats.bossesDefeated.toLocaleString()}</b></div>
+                  <div className="metric-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l6-8 4 5 6-9" fill="none" stroke="#7eb6ff" strokeWidth="2"/></svg><span>TOTAL DAMAGE</span><b>{Math.round(save.career?.damageDealt ?? 0).toLocaleString()}</b></div>
+                  <div className="metric-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V7h14v12H5z" fill="none" stroke="#f2b705" strokeWidth="2"/><path d="M8 11h8M8 15h5" stroke="#7eb6ff" strokeWidth="2"/></svg><span>HIGHEST WAVE</span><b>W{save.career?.highestWave ?? 0}</b></div>
+                </div>
                 {ACHIEVEMENTS.map((ach) => {
-                  const progress = ach.progress(save);
+                  const progress = Math.min(ach.goal, ach.progress(save));
                   const claimed = Boolean(save.achievements?.[ach.id]?.claimed);
+                  const ready = !claimed && progress >= ach.goal;
+                  const pct = Math.round((progress / Math.max(1, ach.goal)) * 100);
                   return (
-                    <div key={ach.id} className="mastery-row">
-                      <div>
+                    <article key={ach.id} className="achieve-card">
+                      <span className="achieve-icon" aria-hidden="true">
+                        <svg viewBox="0 0 32 32"><circle cx="16" cy="13" r="8" fill="#f2b705" /><path d="M10 20l-3 9 9-4 9 4-3-9" fill="#d9383a" /></svg>
+                      </span>
+                      <div className="achieve-copy">
                         <b>{ach.name}</b>
-                        <small>{progress}/{ach.goal} · {ach.reward}</small>
+                        <div className="achieve-bar"><i style={{ width: `${pct}%` }} /></div>
+                        <small>{progress} / {ach.goal}</small>
+                        <em className="reward-chip">{ach.reward}</em>
                       </div>
-                      <button
-                        data-testid={`claim-${ach.id}`}
-                        disabled={claimed || progress < ach.goal}
-                        onClick={() => {
-                          const next = { ...save, achievements: { ...save.achievements }, warCredits: save.warCredits, goldStars: save.goldStars };
-                          if (claimed || progress < ach.goal) return;
-                          next.achievements[ach.id] = { progress, claimed: true };
-                          next.warCredits += ach.wc;
-                          next.goldStars += ach.gs;
-                          commit(next);
-                          setRewardPop(true);
-                          window.setTimeout(() => setRewardPop(false), 700);
-                        }}
-                      >
-                        {claimed ? "CLAIMED" : "CLAIM"}
-                      </button>
-                    </div>
+                      {claimed ? (
+                        <span className="claimed-pill">✓ CLAIMED</span>
+                      ) : ready ? (
+                        <button
+                          className="claim-gold"
+                          data-testid={`claim-${ach.id}`}
+                          onClick={() => {
+                            const next = { ...save, achievements: { ...save.achievements }, warCredits: save.warCredits, goldStars: save.goldStars };
+                            if (progress < ach.goal) return;
+                            next.achievements[ach.id] = { progress, claimed: true };
+                            next.warCredits += ach.wc;
+                            next.goldStars += ach.gs;
+                            commit(next);
+                            setRewardPop(true);
+                            window.setTimeout(() => setRewardPop(false), 700);
+                          }}
+                        >
+                          CLAIM
+                        </button>
+                      ) : (
+                        <span className="progress-pill">{pct}%</span>
+                      )}
+                    </article>
                   );
                 })}
               </div>
@@ -666,17 +707,42 @@ export function HomeScreen({
       )}
 
       {dailyOpen && (
-        <div className="daily-modal" data-testid="daily-modal">
-          <div className="daily-sheet">
-            <h2>Daily Ops</h2>
-            <p>
-              {mapsDesign.maps.find((m) => m.id === daily.mapId)?.name ?? daily.mapId} · {difficultyById[daily.difficulty]?.label}
-            </p>
-            <p>{daily.modifier}</p>
-            <p>
-              Reward +{daily.rewardWc} WC · +{daily.rewardGs} Gold Stars
-            </p>
-            <small>{dailyDone ? "COMPLETED ✓" : `Resets in ${countdown}`}</small>
+        <div className="daily-modal" data-testid="daily-modal" onClick={() => setDailyOpen(false)}>
+          <div className="daily-sheet brief-sheet" data-testid="daily-brief" onClick={(e) => e.stopPropagation()}>
+            <header className="brief-head">
+              <span className="brief-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="14" fill="none" stroke="#f2b705" strokeWidth="2" />
+                  <circle cx="20" cy="20" r="6" fill="none" stroke="#7eb6ff" strokeWidth="1.6" />
+                  <path d="M20 4v6M20 30v6M4 20h6M30 20h6" stroke="#f2b705" strokeWidth="2" />
+                </svg>
+              </span>
+              <h2>DAILY OPS</h2>
+              <em className="brief-count">{dailyDone ? "COMPLETED" : `RESETS IN ${countdown}`}</em>
+            </header>
+            <section className="brief-panel">
+              <div className="brief-title-row">
+                <b>{(mapsDesign.maps.find((m) => m.id === daily.mapId)?.name ?? daily.mapId).toUpperCase()}</b>
+                <i className={`diff-pill diff-${daily.difficulty}`}>{daily.difficulty === "medium" ? "MED" : daily.difficulty.toUpperCase()}</i>
+              </div>
+              <div className="brief-mod">
+                <span className="brief-icon small" aria-hidden="true">
+                  <svg viewBox="0 0 40 40">
+                    <path d="M6 24h28l-4-8H10z" fill="#7eb6ff" />
+                    <path d="M18 16V8h4v8" stroke="#f2b705" strokeWidth="2" />
+                    <circle cx="20" cy="26" r="3" fill="#f2b705" />
+                  </svg>
+                </span>
+                <div>
+                  <strong>{daily.modifier.toUpperCase()}</strong>
+                  <small>{modifierBlurb(daily.modifierId)}</small>
+                </div>
+              </div>
+            </section>
+            <div className="reward-strip">
+              <span className="reward-chip wc">+{daily.rewardWc} WC</span>
+              <span className="reward-chip gs">+{daily.rewardGs} GS</span>
+            </div>
             <button
               className="cta"
               data-testid="daily-launch"
@@ -942,18 +1008,47 @@ export function HomeScreen({
       )}
 
       {weeklyOpen && (
-        <div className="daily-modal" data-testid="weekly-modal">
-          <div className="daily-sheet">
-            <h2>WEEKLY BOSS</h2>
-            <p>
-              {weeklyBossFor().name} · {weeklyBossFor().role}
-            </p>
-            <p>{weeklyBossKey()}</p>
-            <p>
-              Best clear:{" "}
-              {save.weeklyBoss?.bestClearSec != null ? `${save.weeklyBoss.bestClearSec.toFixed(1)}s` : "—"}
-            </p>
-            <p>Tiers claimed: {(save.weeklyBoss?.tiersClaimed ?? []).join(", ") || "none"}</p>
+        <div className="daily-modal" data-testid="weekly-modal" onClick={() => setWeeklyOpen(false)}>
+          <div className="daily-sheet brief-sheet weekly-sheet" data-testid="weekly-dossier" onClick={(e) => e.stopPropagation()}>
+            <div className="threat-accent" />
+            <header className="brief-head">
+              <span className="brief-icon threat" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <circle cx="20" cy="18" r="10" fill="#3a181c" stroke="#d9383a" strokeWidth="2" />
+                  <circle cx="16" cy="17" r="1.6" fill="#f2b705" />
+                  <circle cx="24" cy="17" r="1.6" fill="#f2b705" />
+                  <path d="M15 23h10" stroke="#f2b705" strokeWidth="1.6" />
+                </svg>
+              </span>
+              <div>
+                <h2>WEEKLY BOSS</h2>
+                <em className="week-pill">{weeklyBossKey()}</em>
+              </div>
+            </header>
+            <b className="boss-name">{weeklyBossFor().name.toUpperCase()}</b>
+            <div className="threat-tags">
+              {weeklyThreatTags(weeklyBossFor().role).map((tag) => (
+                <i key={tag}>{tag}</i>
+              ))}
+            </div>
+            <div className="intel-grid">
+              <div><span>BEST CLEAR</span><b>{save.weeklyBoss?.bestClearSec != null ? `${save.weeklyBoss.bestClearSec.toFixed(1)}s` : "—"}</b></div>
+              <div><span>START CASH</span><b>$18,000</b></div>
+            </div>
+            <div className="tier-ladder">
+              {WEEKLY_TIERS.map((tier) => {
+                const claimed = (save.weeklyBoss?.tiersClaimed ?? []).includes(tier.tier);
+                return (
+                  <div key={tier.tier} className={`tier-row-card ${claimed ? "claimed" : ""}`}>
+                    <b>TIER {tier.tier} · {tier.tier === 3 ? "FULL KILL" : `PHASE ${tier.tier}`}</b>
+                    <span className="reward-chip wc">+{tier.warCredits} WC</span>
+                    {tier.goldStars > 0 && <span className="reward-chip gs">+{tier.goldStars} GS</span>}
+                    {tier.a10 > 0 && <span className="reward-chip">1× A-10</span>}
+                    <em>{claimed ? "✓" : "LOCKED"}</em>
+                  </div>
+                );
+              })}
+            </div>
             <button
               className="cta"
               data-testid="weekly-deploy"

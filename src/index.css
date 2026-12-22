@@ -356,6 +356,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .sandbox-pill.on { background: #f2b705; color: #1a1408; border-color: #f2b705; }
 .powers-dock { position: absolute; left: calc(68px + var(--safe-l)); bottom: calc(78px + var(--safe-b)); z-index: 13; }
 .powers-toggle { min-height: 36px; padding: 6px 10px; border-radius: 10px; border: 1px solid #f2b705; background: #1a1408; color: #f2b705; font-weight: 800; }
+.powers-dock.tucked .powers-toggle { display: none; }
 .powers-toggle:disabled { opacity: 0.45; }
 .powers-backdrop, .popover-backdrop, .settings-backdrop {
   position: fixed; inset: 0; z-index: 11; border: 0; padding: 0; background: transparent;
@@ -1357,6 +1358,67 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 @keyframes inspector-in { from { transform: translateX(16px); opacity: 0.5; } to { transform: none; opacity: 1; } }
 @keyframes tray-pop { from { transform: translateY(8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
 .reward-pop .hq-pill.gold, .reward-pop .hq-pill.credits { animation: reward-pop 520ms ease; }
+.brief-sheet { width: min(460px, 100%); max-height: calc(100dvh - 24px); overflow: auto; gap: 10px; }
+.daily-sheet.medals-sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); overflow: hidden; }
+.brief-head { display: flex; align-items: center; gap: 8px; }
+.brief-head h2 { margin: 0; color: #f2b705; font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.08em; }
+.brief-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: #101820; border: 1px solid #f2b705; }
+.brief-icon.small { width: 32px; height: 32px; }
+.brief-icon svg { width: 28px; height: 28px; }
+.brief-count, .week-pill, .best-pill {
+  margin-left: auto; white-space: nowrap; font-style: normal; font-size: 11px; font-weight: 800;
+  border: 1px solid #f2b705; color: #f2b705; border-radius: 999px; padding: 3px 8px; background: #342A10;
+}
+.brief-panel, .brief-mod, .intel-grid > div, .tier-row-card, .medal-card, .achieve-card, .metric-tile {
+  background: #101820; border: 1px solid #3a5168; border-radius: 12px;
+}
+.brief-panel { padding: 10px; display: grid; gap: 8px; }
+.brief-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.brief-title-row b, .boss-name { color: #f4efe4; letter-spacing: 0.04em; }
+.diff-pill { font-style: normal; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+.diff-easy { background: #1A3E22; color: #8dff9a; }
+.diff-medium { background: #1C3862; color: #d7e6ff; }
+.diff-hard { background: #342A10; color: #f2b705; }
+.diff-ironman { background: #3A181C; color: #ffb4b6; }
+.brief-mod { display: flex; gap: 8px; align-items: center; padding: 8px; }
+.brief-mod strong, .brief-mod small { display: block; }
+.brief-mod small { color: #c5d0da; }
+.reward-strip, .threat-tags, .medal-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.medal-row.ops { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.reward-chip { font-style: normal; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 4px 8px; border: 1px solid #3a5168; }
+.reward-chip.wc { color: #7ec8ff; border-color: #3a86f5; }
+.reward-chip.gs { color: #f2b705; border-color: #f2b705; }
+.threat-accent { height: 4px; border-radius: 99px; background: linear-gradient(90deg, #d9383a, #f2b705); }
+.threat-tags i { font-style: normal; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 2px 7px; border: 1px solid #d9383a; color: #ffb4b6; }
+.intel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.intel-grid > div { padding: 8px; }
+.intel-grid span, .metric-tile span { display: block; color: #9aa6b2; font-size: 10px; letter-spacing: 0.06em; }
+.intel-grid b, .metric-tile b { display: block; font-size: 18px; color: #f2b705; }
+.tier-ladder { display: grid; gap: 6px; }
+.tier-row-card { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; }
+.tier-row-card em { margin-left: auto; font-style: normal; color: #9aa6b2; font-weight: 800; }
+.tier-row-card.claimed em { color: #8dff9a; }
+.metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.metric-tile { padding: 8px; }
+.metric-tile svg { width: 18px; height: 18px; display: block; margin-bottom: 2px; }
+.medal-card { padding: 8px; display: grid; gap: 6px; margin-top: 8px; }
+.medal-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.medal-card header b { min-width: 0; }
+.ribbon, .ops-pill { font-style: normal; font-size: 9px; font-weight: 800; border-radius: 999px; padding: 3px 4px; border: 1px solid #3a5168; color: #6b7785; text-align: center; white-space: nowrap; }
+.ribbon.on.easy { color: #e0b080; border-color: #b87333; background: #3a2414; }
+.ribbon.on.med { color: #e8edf2; border-color: #c5d0da; background: #2a3340; }
+.ribbon.on.hard { color: #f2b705; border-color: #f2b705; background: #342A10; }
+.ribbon.on.iron { color: #ffb4b6; border-color: #d9383a; background: #3A181C; }
+.ops-pill.on { color: #9fe7ff; border-color: #5ac4ff; box-shadow: 0 0 8px rgba(90,196,255,0.35); }
+.achieve-card { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px; margin-top: 8px; }
+.achieve-icon svg { width: 32px; height: 32px; }
+.achieve-bar { height: 6px; background: #0b121a; border-radius: 99px; overflow: hidden; margin: 4px 0; }
+.achieve-bar i { display: block; height: 100%; background: #f2b705; }
+.claim-gold { background: #f2b705; color: #1a1408; border: 0; font-weight: 800; box-shadow: 0 0 10px rgba(242,183,5,0.45); }
+.claimed-pill, .progress-pill { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 4px 8px; white-space: nowrap; }
+.claimed-pill { color: #8dff9a; border: 1px solid #39B54A; background: #1A3E22; }
+.progress-pill { color: #9aa6b2; border: 1px solid #3a5168; }
+.brief-sheet .cta { width: 100%; }
 @keyframes reward-pop { 40% { transform: scale(1.08); } }
 @media (max-height: 450px) {
   .privacy-card, .privacy-sheet { padding: 10px 12px; gap: 8px; }
