@@ -1,4 +1,4 @@
-import { artUrl, towerIconPath } from "../game/assets";
+import { towerIconUrl } from "../game/assets";
 import { designTowerById, difficultyLabel, mapsDesign } from "../game/catalog";
 import type { MatchResult } from "../game/types";
 import { specialOpsById } from "../meta/specialOps";
@@ -66,7 +66,7 @@ export function Debrief({
 
         {mvp && (
           <div className="mvp-card" data-testid="summary-mvp">
-            <img src={artUrl(towerIconPath(mvp.typeId))} alt="" />
+            <img src={towerIconUrl(mvp.typeId)} alt="" />
             <div>
               <span className="mvp-badge">★ MVP</span>
               <b>{towerName(mvp.typeId)}</b>

@@ -14,7 +14,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, enemyIconPath, heroSkinSprite, towerIconPath } from "../game/assets";
+import { artUrl, enemyIconPath, heroSkinSprite, towerIconUrl } from "../game/assets";
 import { setAudioEnabled, setMasterVolume } from "../game/audio";
 import { mapCoordsIndex } from "../game/catalog";
 import type { DifficultyId } from "../game/types";
@@ -316,7 +316,7 @@ export function CommandHQ({
               <div className="tower-grid">
                 {towersDesign.map((t) => (
                   <button key={t.id} className={towerId === t.id ? "on" : ""} onClick={() => setTowerId(t.id)}>
-                    <img src={artUrl(towerIconPath(t.id))} alt="" />
+                    <img src={towerIconUrl(t.id)} alt="" />
                     {t.name}
                     {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Armory only</small>}
                   </button>

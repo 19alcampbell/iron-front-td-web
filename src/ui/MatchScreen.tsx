@@ -13,7 +13,7 @@ import {
   enemyDesignById,
   enemyById,
 } from "../game/catalog";
-import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconPath } from "../game/assets";
+import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconUrl } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { applyAudioSettings, setMusicMode, sfx } from "../game/audio";
@@ -863,7 +863,7 @@ export function MatchScreen({
           setHud(simRef.current?.snapshot() ?? null);
         }}
       >
-        <img src={artUrl(towerIconPath("rifle_squad"))} alt="" />
+        <img src={towerIconUrl("rifle_squad")} alt="" />
         <span>
           <b>BUILD</b>
           <em>${hud?.cash ?? 0}</em>
@@ -899,7 +899,7 @@ export function MatchScreen({
                     setHud(simRef.current?.snapshot() ?? null);
                   }}
                 >
-                  <img src={artUrl(towerIconPath(t.id))} alt="" />
+                  <img src={towerIconUrl(t.id)} alt="" />
                   <span>
                     <b>{t.short}</b>
                     <small>{design?.role}</small>
@@ -1236,7 +1236,7 @@ function UpgradeDrawer({
   return (
     <div className="upgrade-drawer" data-testid="upgrade-inspector">
       <div className="inspector-head">
-        <img src={artUrl(towerIconPath(t.typeId))} alt="" />
+        <img src={towerIconUrl(t.typeId)} alt="" />
         <div>
           <strong>{(design?.name ?? t.typeId).toUpperCase()}</strong>
           <div className="inspector-tags">

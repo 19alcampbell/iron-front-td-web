@@ -131,7 +131,11 @@ export function paintedSprite(id: string): string | null {
 }
 
 export function towerIconPath(id: string): string {
-  return paintedSprite(id) ?? `Towers.atlas/${id}_base_t0.png`;
+  return `tower-icons/${id}.png`;
+}
+
+export function towerIconUrl(id: string): string {
+  return publicUrl(`assets/tower-icons/${id}.png`);
 }
 
 export function enemyIconPath(id: string): string {

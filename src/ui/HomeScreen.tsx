@@ -8,7 +8,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, heroPortraitPath, paintedMapPath, paintedMapThumb, PLAYABLE_MAPS, towerIconPath } from "../game/assets";
+import { artUrl, heroPortraitPath, paintedMapPath, paintedMapThumb, PLAYABLE_MAPS, towerIconUrl } from "../game/assets";
 import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
@@ -22,6 +22,7 @@ import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 import { IslandAmbience } from "./IslandAmbience";
+import { SupplyShop } from "./SupplyShop";
 import { HeroesScreen } from "./HeroesScreen";
 import { ArmoryScreen } from "./ArmoryScreen";
 import { TowersScreen } from "./TowersScreen";
@@ -123,6 +124,8 @@ export function HomeScreen({
   const [techId, setTechId] = useState("logistics");
   const [masteryOpen, setMasteryOpen] = useState(false);
   const [medalsOpen, setMedalsOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
+  const [shopToast, setShopToast] = useState<string | null>(null);
   const [medalTab, setMedalTab] = useState<"campaign" | "service">("campaign");
   const [run, setRun] = useState<ActiveRunSave | null>(() => loadActiveRun());
   const [dailyOpen, setDailyOpen] = useState(false);
@@ -224,10 +227,10 @@ export function HomeScreen({
             <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
             <b>{save.warCredits.toLocaleString()}</b>
           </div>
-          <div className="hq-pill gold" data-testid="gold-stars">
+          <button className="hq-pill gold" data-testid="gold-stars" onClick={() => setShopOpen(true)}>
             <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
             <b>{save.goldStars.toLocaleString()} GS</b>
-          </div>
+          </button>
         </div>
         <div className="hq-top-actions">
           <button className="hq-icon-btn" data-testid="active-hero-badge" onClick={() => openSection("heroes")}>
@@ -237,6 +240,9 @@ export function HomeScreen({
           <button className="hq-icon-btn daily-login-btn" data-testid="daily-login-open" onClick={() => setLoginOpen(true)}>
             <span>DAILY</span>
             {canClaimLogin(save) && <i className="notify-dot" data-testid="daily-login-dot" />}
+          </button>
+          <button className="hq-icon-btn" data-testid="shop-open" onClick={() => setShopOpen(true)}>
+            <span>SHOP</span>
           </button>
           <button className="hq-icon-btn" data-testid="medals-open" onClick={() => setMedalsOpen(true)}>
             <span>MEDALS</span>
@@ -837,7 +843,7 @@ export function HomeScreen({
           <div className="tower-grid">
             {towersDesign.map((t) => (
               <button key={t.id} className={towerId === t.id ? "on" : ""} data-testid={`tower-${t.id}`} onClick={() => setTowerId(t.id)}>
-                <img src={artUrl(towerIconPath(t.id))} alt="" />
+                <img src={towerIconUrl(t.id)} alt="" />
                 {t.name}
                 {!MVP_TOWERS.includes(t.id as (typeof MVP_TOWERS)[number]) && <small>Locked</small>}
               </button>
@@ -845,7 +851,7 @@ export function HomeScreen({
           </div>
           <div className="tower-detail" data-testid="tower-detail">
             <div className="hero-art">
-              <img src={artUrl(towerIconPath(selectedTower.id))} alt="" />
+              <img src={towerIconUrl(selectedTower.id)} alt="" />
               <div>
                 <h3>{selectedTower.name}</h3>
                 <p>{selectedTower.role}</p>
@@ -1005,6 +1011,26 @@ export function HomeScreen({
             </button>
           </div>
         </div>
+      )}
+
+      {shopToast && (
+        <div className="shop-toast" data-testid="shop-toast">
+          {shopToast}
+        </div>
+      )}
+
+      {shopOpen && (
+        <SupplyShop
+          save={save}
+          onClose={() => setShopOpen(false)}
+          onBuy={(next, message) => {
+            commit(next);
+            setRewardPop(true);
+            setShopToast(message);
+            window.setTimeout(() => setRewardPop(false), 700);
+            window.setTimeout(() => setShopToast(null), 1400);
+          }}
+        />
       )}
 
       {weeklyOpen && (

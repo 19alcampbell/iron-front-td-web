@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { designTowerById, towerById, towersDesign, upgradeCost } from "../game/catalog";
-import { artUrl, towerIconPath } from "../game/assets";
+import { artUrl, towerIconUrl } from "../game/assets";
 import { sfx } from "../game/audio";
 import type { SaveData } from "../meta/save";
 
@@ -95,7 +95,7 @@ export function TowersScreen({
             data-testid={`tower-${tower.id}`}
             onClick={() => select(tower.id)}
           >
-            <img src={artUrl(towerIconPath(tower.id))} alt="" />
+            <img src={towerIconUrl(tower.id)} alt="" />
             <span className="hero-tile-copy">
               <b>{tower.name}</b>
               <small>{ROLE[tower.id] ?? tower.category}</small>
@@ -107,7 +107,7 @@ export function TowersScreen({
 
       <div className="hero-dossier tower-dossier" data-testid="tower-dossier" key={design.id}>
         <div className="hero-head tower-head">
-          <img src={artUrl(towerIconPath(design.id))} alt="" />
+          <img src={towerIconUrl(design.id)} alt="" />
           <div className="hero-head-copy">
             <h3>{design.name}</h3>
             <span className="role-pill">{ROLE[design.id] ?? design.category}</span>
