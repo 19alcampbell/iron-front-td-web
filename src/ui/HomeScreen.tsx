@@ -101,6 +101,7 @@ export function HomeScreen({
   const [specialOps, setSpecialOps] = useState<SpecialOpsId | null>(null);
   const [sandbox, setSandbox] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [rewardPop, setRewardPop] = useState(false);
   const [weeklyOpen, setWeeklyOpen] = useState(false);
   const [heroId, setHeroId] = useState(save.heroSelected);
   const [towerId, setTowerId] = useState("rifle_squad");
@@ -179,7 +180,7 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
+    <div className={`home-screen hq-home ${rewardPop ? "reward-pop" : ""} ${view === "home" || view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" || view === "maps" || view === "towers" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
       {view !== "heroes" && view !== "armory" && view !== "maps" && view !== "towers" && <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
@@ -648,6 +649,8 @@ export function HomeScreen({
                           next.warCredits += ach.wc;
                           next.goldStars += ach.gs;
                           commit(next);
+                          setRewardPop(true);
+                          window.setTimeout(() => setRewardPop(false), 700);
                         }}
                       >
                         {claimed ? "CLAIMED" : "CLAIM"}
@@ -925,6 +928,8 @@ export function HomeScreen({
                 if (!msg) return;
                 commit(next);
                 setLoginOpen(false);
+                setRewardPop(true);
+                window.setTimeout(() => setRewardPop(false), 700);
               }}
             >
               {canClaimLogin(save) ? "CLAIM TODAY" : "CLAIMED TODAY"}

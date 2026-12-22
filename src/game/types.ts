@@ -145,6 +145,7 @@ export interface Particle {
   color: string;
   size: number;
   kind: "spark" | "smoke" | "flash" | "ring" | "text" | "sprite";
+  angle?: number;
   text?: string;
   sprite?: string;
   frames?: number;
@@ -210,6 +211,7 @@ export interface MatchSnapshot {
   bossIncoming: boolean;
   siren: string | null;
   threatBanner: string | null;
+  radioCallout: string | null;
   pendingObstacle: { id: number; cost: number } | null;
   abilities: AbilityButton[];
   heroLevel: number;

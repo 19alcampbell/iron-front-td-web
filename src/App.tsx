@@ -5,6 +5,7 @@ import type { DifficultyId, MatchResult, SpecialOpsId } from "./game/types";
 import { applyMatchResult, applySpecialOpsAndWeekly, discover, loadSave, persist, type SaveData } from "./meta/save";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "./meta/runSave";
 import { HomeScreen } from "./ui/HomeScreen";
+import { PrivacyGate, privacyAccepted } from "./ui/PrivacyGate";
 import { MatchScreen } from "./ui/MatchScreen";
 import { Debrief } from "./ui/Debrief";
 
@@ -36,6 +37,7 @@ export default function App() {
   const [motion, setMotion] = useState("");
   const prevScreen = useRef(screen);
   const [portraitOk, setPortraitOk] = useState(() => sessionStorage.getItem("iron-front-portrait-ok") === "1");
+  const [privacyOk, setPrivacyOk] = useState(() => privacyAccepted());
 
   useEffect(() => {
     void loadArt();
@@ -67,7 +69,8 @@ export default function App() {
           </button>
         </div>
       )}
-      {screen === "home" && (
+      {!privacyOk && <PrivacyGate onAccept={() => setPrivacyOk(true)} />}
+      {privacyOk && screen === "home" && (
         <HomeScreen
           save={save}
           onSave={(next) => {
@@ -80,7 +83,7 @@ export default function App() {
           }}
         />
       )}
-      {screen === "match" && pending && (
+      {privacyOk && screen === "match" && pending && (
         <MatchScreen
           save={save}
           pending={pending}
@@ -121,7 +124,7 @@ export default function App() {
           }}
         />
       )}
-      {screen === "debrief" && result && payout && (
+      {privacyOk && screen === "debrief" && result && payout && (
         <Debrief
           result={result}
           payout={payout}

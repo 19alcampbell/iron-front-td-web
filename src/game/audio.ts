@@ -456,6 +456,13 @@ export const sfx = {
     noiseBurst(audioCtx, now, 0.12, 0.08, "bandpass", 450, 0.7);
     buzz(40);
   },
+  radioChirp(): void {
+    const audioCtx = audio();
+    if (!audioCtx || !allow("radio", 180)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.035, 0.06, "bandpass", 1400, 1.4);
+    noiseBurst(audioCtx, now + 0.05, 0.028, 0.05, "bandpass", 1900, 1.6);
+  },
   siren(): void {
     const audioCtx = audio();
     if (!audioCtx || !allow("siren", 200)) return;

@@ -594,6 +594,11 @@ export function MatchScreen({
           <span>{radio.text}</span>
         </button>
       )}
+      {hud?.radioCallout && (
+        <div className="tactical-radio" data-testid="tactical-radio" role="status">
+          {hud.radioCallout}
+        </div>
+      )}
       {hud?.message && <div className="match-toast">{hud.message}</div>}
       {hud?.pendingObstacle && (
         <div className="obstacle-pop">

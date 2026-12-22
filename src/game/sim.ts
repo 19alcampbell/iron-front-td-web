@@ -63,6 +63,15 @@ import type {
 
 const STEP = 1 / 60;
 
+function heroRadioLine(heroId: string | null, slot: number): string {
+  if (heroId === "sgt_vance_ironclad") return slot === 1 ? "VANCE: SUPPRESSIVE FIRE — PIN THEM DOWN" : "VANCE: ARMOR VOLLEY — HIT THE HEAVIES";
+  if (heroId === "maj_elena_valkyrie_rostova") return slot === 1 ? "ROSTOVA: RECON SWEEP — STEALTH MARKED" : "ROSTOVA: AIRSTRIKE INBOUND — CLEAR THE ROAD";
+  if (heroId === "capt_marcus_voltaic_cole") return slot === 1 ? "COLE: SHIELD BREAKER — STRIP THEIR SHIELDS" : "COLE: CAPACITOR SURGE — WEAPONS HOT";
+  if (heroId === "col_ghost_mercer") return slot === 1 ? "MERCER: EXPOSE — NO COVER LEFT" : "MERCER: DESIGNATOR LIVE — MARK THE BOSS";
+  if (heroId === "gen_quartermaster_brooks") return slot === 1 ? "BROOKS: SUPPLY DROP — CASH INBOUND" : "BROOKS: LOGISTICS PUSH — KEEP FIRING";
+  return slot === 1 ? "HERO: ABILITY ACTIVE" : "HERO: SECOND ABILITY ACTIVE";
+}
+
 function bossRole(typeId: string): string {
   if (typeId === "m1_titan_heavy_dropship") return "Heavy Dropship";
   if (typeId === "valkyrie_gunship_fortress") return "Gunship Fortress";
@@ -118,6 +127,8 @@ export class MatchSim {
   bossIncoming = false;
   threatBanner: string | null = null;
   threatUntil = 0;
+  radioCallout: string | null = null;
+  radioCalloutUntil = 0;
   spawnQueue: { at: number; typeId: string; stealthInherit: boolean }[] = [];
   idSeq = 1;
   heroXp = 0;
@@ -249,6 +260,7 @@ export class MatchSim {
       bossIncoming: this.bossIncoming,
       siren: this.time < this.sirenUntil ? this.sirenText : null,
       threatBanner: Date.now() < this.threatUntil ? this.threatBanner : null,
+      radioCallout: Date.now() < this.radioCalloutUntil ? this.radioCallout : null,
       pendingObstacle: this.pendingObstacleId
         ? {
             id: this.pendingObstacleId,
@@ -894,6 +906,7 @@ export class MatchSim {
     else this.heroAbility2Cd = ab.cooldownSec * (this.heroLevel >= 20 && this.config.heroId === "col_ghost_mercer" ? 0.7 : this.heroLevel >= 20 && this.config.heroId === "maj_elena_valkyrie_rostova" ? 0.75 : 1);
     this.abilitiesUsed += 1;
     sfx.ability();
+    this.radio(heroRadioLine(this.config.heroId, slot));
     const id = this.config.heroId;
     if (id === "sgt_vance_ironclad") {
       if (slot === 1) {
@@ -1135,6 +1148,13 @@ export class MatchSim {
     this.threatBanner = `⚠ BOSS INBOUND · ${name} — ${role}`;
     this.threatUntil = Date.now() + 2200;
     sfx.bossWarning();
+    this.radio(`${name}: ON THE FIELD — HOLD THE LINE`);
+  }
+
+  radio(text: string): void {
+    this.radioCallout = text;
+    this.radioCalloutUntil = Date.now() + 2400;
+    sfx.radioChirp();
   }
 
   moveEnemies(dt: number): void {
@@ -1562,6 +1582,7 @@ export class MatchSim {
       }
       this.projectiles.push(proj);
       this.burst(t.x + Math.cos(t.angle) * 16, t.y + Math.sin(t.angle) * 16, "#F2B705", 4);
+      this.muzzleFlash(t.x + Math.cos(t.angle) * 18, t.y + Math.sin(t.angle) * 18, t.angle, proj.kind);
       if (t.typeId === "bazooka_team" && t.pathB >= 3) {
         const extra = this.makeProj(t, dest.x + 12, dest.y + 8, aim?.id ?? null, "rocket", stats);
         extra.damage = dmg;
@@ -1730,6 +1751,19 @@ export class MatchSim {
       }
       p.x += (dx / dist) * step;
       p.y += (dy / dist) * step;
+      if (!this.config.reducedVfx && (p.kind === "rocket" || p.kind === "missile" || p.kind === "drone") && this.particles.length < 80) {
+        this.particles.push({
+          x: p.x - (dx / dist) * 8,
+          y: p.y - (dy / dist) * 8,
+          vx: 0,
+          vy: -8,
+          life: 0.28,
+          maxLife: 0.28,
+          color: "rgba(190,198,206,0.7)",
+          size: 3.2,
+          kind: "smoke",
+        });
+      }
       if (p.kind === "bullet" || p.kind === "sniper") {
         const hit = this.enemies.find(
           (e) => !p.hitIds.includes(e.id) && Math.hypot(e.x - p.x, e.y - p.y) < e.radius + 4 && (e.domain === "air" ? p.canHitAir : p.canHitGround || true),
@@ -1777,6 +1811,7 @@ export class MatchSim {
         hits++;
       }
       this.burst(cx, cy, p.color, this.config.reducedVfx ? 4 : 10);
+      this.ring(cx, cy, Math.max(16, radius), "#F2B705");
       this.spriteFx(cx, cy, p.stripsStealth ? "VFX.atlas/vfx_stealth_strip.png" : "VFX.atlas/vfx_explosion_0.png", p.stripsStealth ? 1 : 4, 42);
       if (p.damage > 0) sfx.explosion();
     } else if (target) {
@@ -2089,6 +2124,23 @@ export class MatchSim {
     this.particles.push({ x, y, vx: r, vy: 0, life: 0.35, maxLife: 0.35, color, size: r, kind: "ring" });
   }
 
+  muzzleFlash(x: number, y: number, angle: number, kind: Projectile["kind"]): void {
+    if (this.config.reducedVfx) return;
+    if (kind !== "bullet" && kind !== "sniper" && kind !== "shell" && kind !== "flak") return;
+    this.particles.push({
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      life: 0.08,
+      maxLife: 0.08,
+      color: "#ffe08a",
+      size: kind === "shell" ? 16 : 11,
+      kind: "flash",
+      angle,
+    });
+  }
+
   floatCash(x: number, y: number, text: string, color = "#F2B705"): void {
     this.floaters.push({ x, y, text, life: 0.9, color });
   }
@@ -2178,6 +2230,7 @@ export class MatchSim {
     const p = pointOnPath(BOOT_PATH, dist);
     if (!this.config.reducedVfx && Math.floor(this.time * 20) % 2 === 0) {
       this.burst(p.x, p.y, "#F26419", 6);
+      this.ring(p.x, p.y, 28, "#F2B705");
       this.scorch(p.x, p.y);
     }
     for (const e of this.enemies) {
@@ -2260,6 +2313,7 @@ export class MatchSim {
         for (const id of escorts) this.spawnEnemy(id, Math.max(0, e.dist - 40), false, null);
         this.note(`Phase ${i + 1} shield up`, 2.4);
         sfx.siren();
+        this.radio(`COMMAND: PHASE ${i + 1} SHIELD UP — FOCUS FIRE`);
       }
     });
   }

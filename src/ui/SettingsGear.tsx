@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { PrivacyPolicyBody } from "./PrivacyGate";
 import { applyAudioSettings, sfx } from "../game/audio";
 import { exportSaveCode, importSaveCode, persist, type SaveData } from "../meta/save";
 
@@ -12,6 +13,7 @@ export function SettingsGear({
   const [open, setOpen] = useState(false);
   const [backupNote, setBackupNote] = useState("");
   const [importCode, setImportCode] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const settings = save.settings;
   const saveRef = useRef(save);
   saveRef.current = save;
@@ -106,6 +108,12 @@ export function SettingsGear({
               onChange={(e) => patch({ tacticalTips: e.target.checked })}
             />
           </label>
+          <button data-testid="settings-privacy" onClick={() => setPrivacyOpen(true)}>
+            PRIVACY POLICY
+          </button>
+          <a className="settings-link" data-testid="settings-support" href="./support.html" target="_blank" rel="noreferrer">
+            SUPPORT
+          </a>
           <button
             data-testid="replay-boot-camp"
             onClick={() => {
@@ -164,6 +172,22 @@ export function SettingsGear({
           </div>
         </div>
         </>
+      )}
+      {privacyOpen && (
+        <div className="privacy-sheet-back" data-testid="settings-privacy-sheet">
+          <div className="privacy-sheet">
+            <header>
+              <b>PRIVACY POLICY</b>
+              <button data-testid="settings-privacy-close" onClick={() => setPrivacyOpen(false)}>
+                Close
+              </button>
+            </header>
+            <PrivacyPolicyBody />
+            <a href="./privacy.html" target="_blank" rel="noreferrer">
+              Open privacy.html
+            </a>
+          </div>
+        </div>
       )}
     </div>
   );

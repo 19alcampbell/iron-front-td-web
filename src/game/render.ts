@@ -917,6 +917,18 @@ function drawProjectile(
 ) {
   const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
   const size = p.kind === "sniper" ? 28 : p.kind === "shell" || p.kind === "rocket" || p.kind === "missile" ? 22 : 18;
+  if (p.kind === "bullet" || p.kind === "sniper") {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(ang);
+    ctx.strokeStyle = p.kind === "sniper" ? "rgba(242,183,5,0.95)" : "rgba(255,236,170,0.9)";
+    ctx.lineWidth = p.kind === "sniper" ? 2.2 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-18, 0);
+    ctx.lineTo(4, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
   if (drawImageCentered(ctx, projectileSprite(p.kind), p.x, p.y, size, ang)) return;
   ctx.save();
   ctx.translate(p.x, p.y);
@@ -945,9 +957,23 @@ function drawFx(ctx: CanvasRenderingContext2D, sim: MatchSim) {
       drawImageCentered(ctx, path, p.x, p.y, p.size, 0, Math.max(0, p.life / p.maxLife));
     } else if (p.kind === "ring") {
       ctx.strokeStyle = p.color;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size * (1 - p.life / p.maxLife + 0.2), 0, Math.PI * 2);
       ctx.stroke();
+    } else if (p.kind === "flash") {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle ?? 0);
+      ctx.fillStyle = "#fff4c2";
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(p.size, -p.size * 0.35);
+      ctx.lineTo(p.size * 1.35, 0);
+      ctx.lineTo(p.size, p.size * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     } else {
       ctx.fillStyle = p.color;
       ctx.beginPath();
