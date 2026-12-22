@@ -1,9 +1,0 @@
-{
-  "name": "Iron Front TD",
-  "short_name": "Iron Front",
-  "display": "standalone",
-  "orientation": "landscape",
-  "background_color": "#141A21",
-  "theme_color": "#141A21",
-  "start_url": "./"
-}
