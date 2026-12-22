@@ -73,6 +73,11 @@ export interface SaveData {
   settings: {
     sound: boolean;
     masterVolume: number;
+    sfxVolume: number;
+    musicVolume: number;
+    muteAll: boolean;
+    haptics: boolean;
+    screenShake: boolean;
     reducedVfx: boolean;
     autoStart: boolean;
   };
@@ -156,7 +161,17 @@ function defaultSave(): SaveData {
       },
     ],
     discovered: ["rifleman"],
-    settings: { sound: true, masterVolume: 0.8, reducedVfx: false, autoStart: false },
+    settings: {
+      sound: true,
+      masterVolume: 0.8,
+      sfxVolume: 0.85,
+      musicVolume: 0.35,
+      muteAll: false,
+      haptics: true,
+      screenShake: true,
+      reducedVfx: false,
+      autoStart: false,
+    },
     lastMatch: null,
     radioSeen: [],
   };
@@ -172,6 +187,7 @@ export function loadSave(): SaveData {
       return s;
     }
     const parsed = { ...defaultSave(), ...JSON.parse(raw) } as SaveData;
+    parsed.settings = { ...defaultSave().settings, ...(parsed.settings ?? {}) };
     if (!Array.isArray(parsed.radioSeen)) parsed.radioSeen = [];
     if (typeof parsed.commandStars !== "number") parsed.commandStars = 30;
     if (!parsed.towerMastery || typeof parsed.towerMastery !== "object") parsed.towerMastery = {};

@@ -443,7 +443,7 @@ export class MatchSim {
     if (path === "A") t.pathA = next;
     else t.pathB = next;
     this.cashSpentByTower[t.typeId] = (this.cashSpentByTower[t.typeId] ?? 0) + cost;
-    sfx.place();
+    sfx.upgrade();
     return true;
   }
 
@@ -476,6 +476,7 @@ export class MatchSim {
     }
     this.wave += 1;
     this.waveActive = true;
+    sfx.horn();
     this.selectedTowerId = null;
     this.autoStartAt = 0;
     const def = waveDef(this.wave);
@@ -1230,10 +1231,7 @@ export class MatchSim {
       if (t.typeId === "combat_engineer" && t.shotCount % 4 === 0 && aim) {
         this.mines.push({ x: aim.x, y: aim.y, armed: true });
       }
-      if (t.typeId === "flak_cannon") sfx.flak();
-      else if (t.typeId === "sniper_nest" || t.typeId === "railgun_emplacement") sfx.sniper();
-      else if (t.typeId === "bazooka_team" || t.typeId === "mortar_battery" || t.typeId === "airstrike_hangar") sfx.rocket();
-      else sfx.gun();
+      sfx.weapon(t.typeId);
     }
   }
 
@@ -1255,7 +1253,7 @@ export class MatchSim {
     }
     if (hero.heroId === "gen_quartermaster_brooks") proj.damage = 1;
     this.projectiles.push(proj);
-    sfx.gun();
+    sfx.weapon(hero.heroId ?? "rifle_squad");
     if (hero.heroId === "col_ghost_mercer" && Math.floor(this.time) % 6 === 0) {
       const strong = [...this.enemies].sort((a, b) => b.maxHp - a.maxHp)[0];
       if (strong) strong.markedUntil = this.time + 6;

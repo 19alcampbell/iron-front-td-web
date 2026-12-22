@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
   "defaultAnchor": [
@@ -92,6 +92,48 @@
       ],
       "tier": "beginner",
       "alignedToCoords": "design/maps/desert_highway.json"
+    },
+    "river_crossing": {
+      "ios": "maps/river_crossing_bg.png",
+      "web": "maps/river_crossing_bg_web.jpg",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "tier": "intermediate",
+      "alignedToCoords": "design/maps/river_crossing.json"
+    },
+    "alpine_pass": {
+      "ios": "maps/alpine_pass_bg.png",
+      "web": "maps/alpine_pass_bg_web.jpg",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "tier": "intermediate",
+      "alignedToCoords": "design/maps/alpine_pass.json"
+    },
+    "refinery_complex": {
+      "ios": "maps/refinery_complex_bg.png",
+      "web": "maps/refinery_complex_bg_web.jpg",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "tier": "intermediate",
+      "alignedToCoords": "design/maps/refinery_complex.json"
     }
   }
 }

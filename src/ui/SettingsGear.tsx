@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { applyAudioSettings, sfx } from "../game/audio";
+import { persist, type SaveData } from "../meta/save";
+
+export function SettingsGear({
+  save,
+  onSave,
+}: {
+  save: SaveData;
+  onSave: (s: SaveData) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const settings = save.settings;
+
+  function commit(next: SaveData) {
+    persist(next);
+    applyAudioSettings(next.settings);
+    onSave({ ...next });
+  }
+
+  function patch(partial: Partial<SaveData["settings"]>) {
+    sfx.ui();
+    commit({ ...save, settings: { ...settings, ...partial, sound: partial.muteAll === true ? false : partial.muteAll === false ? true : settings.sound } });
+  }
+
+  return (
+    <div className="settings-wrap">
+      <button
+        className="settings-gear"
+        data-testid="settings-gear"
+        aria-label="Settings"
+        onClick={() => {
+          sfx.ui();
+          setOpen((v) => !v);
+        }}
+      >
+        ⚙
+      </button>
+      {open && (
+        <div className="settings-pop" data-testid="settings-modal" role="dialog" aria-label="Settings">
+          <header>
+            <b>SETTINGS</b>
+            <button data-testid="settings-close" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </header>
+          <label>
+            SFX Volume
+            <input
+              data-testid="sfx-volume"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={settings.sfxVolume}
+              onChange={(e) => patch({ sfxVolume: Number(e.target.value), masterVolume: Number(e.target.value), muteAll: false, sound: true })}
+            />
+          </label>
+          <label>
+            Music Volume
+            <input
+              data-testid="music-volume"
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={settings.musicVolume}
+              onChange={(e) => patch({ musicVolume: Number(e.target.value), muteAll: false, sound: true })}
+            />
+          </label>
+          <label className="settings-toggle">
+            <span>Mute All</span>
+            <input data-testid="mute-all" type="checkbox" checked={settings.muteAll} onChange={(e) => patch({ muteAll: e.target.checked, sound: !e.target.checked })} />
+          </label>
+          <label className="settings-toggle">
+            <span>Haptics</span>
+            <input data-testid="haptics-toggle" type="checkbox" checked={settings.haptics} onChange={(e) => patch({ haptics: e.target.checked })} />
+          </label>
+          <label className="settings-toggle">
+            <span>Screen Shake</span>
+            <input data-testid="shake-toggle" type="checkbox" checked={settings.screenShake} onChange={(e) => patch({ screenShake: e.target.checked })} />
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}

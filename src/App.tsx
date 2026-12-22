@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { loadArt } from "./game/assets";
-import { setAudioEnabled, setMasterVolume, sfx } from "./game/audio";
+import { applyAudioSettings, setMusicMode, sfx } from "./game/audio";
 import type { DifficultyId, MatchResult } from "./game/types";
 import { applyMatchResult, discover, loadSave, persist, type SaveData } from "./meta/save";
 import { clearActiveRun, type ActiveRunSave } from "./meta/runSave";
@@ -21,8 +21,7 @@ export interface PendingMatch {
 export default function App() {
   const [save, setSave] = useState<SaveData>(() => {
     const s = loadSave();
-    setAudioEnabled(s.settings.sound);
-    setMasterVolume(s.settings.masterVolume);
+    applyAudioSettings(s.settings);
     return s;
   });
   const [screen, setScreen] = useState<Screen>("home");
@@ -38,6 +37,8 @@ export default function App() {
 
   useEffect(() => {
     if (prevScreen.current === screen) return;
+    sfx.whoosh();
+    setMusicMode(screen === "match" ? "battle" : screen === "home" ? "hq" : "off");
     setMotion(screen === "match" ? "to-battle" : "to-home");
     prevScreen.current = screen;
     const timer = window.setTimeout(() => setMotion(""), 260);

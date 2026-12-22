@@ -13,7 +13,8 @@ import {
 import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
-import { setAudioEnabled } from "../game/audio";
+import { applyAudioSettings, setMusicMode, sfx } from "../game/audio";
+import { SettingsGear } from "./SettingsGear";
 import type { MatchSnapshot } from "../game/types";
 import { awardCommandStars, type SaveData } from "../meta/save";
 import { persistActiveRun } from "../meta/runSave";
@@ -112,7 +113,8 @@ export function MatchScreen({
   }
 
   useEffect(() => {
-    setAudioEnabled(save.settings.sound);
+    applyAudioSettings(save.settings);
+    setMusicMode("battle");
     void loadArt();
     const sim = new MatchSim({
       difficulty: pending.difficulty,
@@ -314,6 +316,7 @@ export function MatchScreen({
         >
           II
         </button>
+        <SettingsGear save={save} onSave={onSave} />
       </div>
       {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
       {hud?.boss && (

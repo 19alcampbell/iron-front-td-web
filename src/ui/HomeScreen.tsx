@@ -9,8 +9,9 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, heroPortraitPath, paintedMapPath, publicUrl, towerIconPath } from "../game/assets";
-import { setAudioEnabled } from "../game/audio";
+import { artUrl, heroPortraitPath, paintedMapPath, PLAYABLE_MAPS, towerIconPath } from "../game/assets";
+import { setMusicMode, sfx } from "../game/audio";
+import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
 import { buyHero, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
@@ -28,11 +29,10 @@ const SECTIONS = [
 ] as const;
 
 const PLAYABLE_MAP = "boot_camp_proving_grounds";
-const PLAYABLE_MAPS = new Set(["boot_camp_proving_grounds", "coastal_airbase", "desert_highway"]);
 
-function mapPreview(mapId: string): string {
-  if (PLAYABLE_MAPS.has(mapId)) return artUrl(paintedMapPath(mapId));
-  return publicUrl("style-keyart-topdown.png");
+function mapPreview(mapId: string): string | null {
+  const painted = paintedMapPath(mapId);
+  return painted ? artUrl(painted) : null;
 }
 
 function formatStamp(ts: number): string {
@@ -74,21 +74,22 @@ export function HomeScreen({
   };
 
   const openSection = (id: (typeof SECTIONS)[number]["id"]) => {
+    sfx.whoosh();
     setRun(loadActiveRun());
     setViewMotion("page-forward");
     setView(id);
   };
 
   const goHome = () => {
+    sfx.whoosh();
     setViewMotion("page-back");
     setView("home");
   };
 
-  const toggleAudio = () => {
-    const next = { ...save, settings: { ...save.settings, sound: !save.settings.sound } };
-    setAudioEnabled(next.settings.sound);
-    commit(next);
-  };
+  useEffect(() => {
+    setMusicMode("hq");
+    return () => setMusicMode("off");
+  }, []);
 
   useEffect(() => {
     root.current?.scrollTo({ top: 0 });
@@ -146,10 +147,7 @@ export function HomeScreen({
             <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
             <span>HERO</span>
           </button>
-          <button className="hq-icon-btn" data-testid="audio-toggle" onClick={toggleAudio}>
-            <span className="hq-audio-glyph">{save.settings.sound ? "♪" : "✕"}</span>
-            <span>{save.settings.sound ? "AUDIO" : "MUTED"}</span>
-          </button>
+          <SettingsGear save={save} onSave={onSave} />
         </div>
       </header>
 
@@ -255,7 +253,14 @@ export function HomeScreen({
           <h2>Map Select</h2>
           <div className="map-select-layout">
             <div className="map-preview">
-              <img src={mapPreview(selectedMap.id)} alt={selectedMap.name} />
+              {mapPreview(selectedMap.id) ? (
+                <img src={mapPreview(selectedMap.id) ?? ""} alt={selectedMap.name} />
+              ) : (
+                <div className="dossier-plate" data-testid={`dossier-${selectedMap.id}`}>
+                  <span>CLASSIFIED</span>
+                  <b>{selectedMap.name}</b>
+                </div>
+              )}
               <span className={`biome ${selectedMap.difficulty}`}>{selectedMap.difficulty}</span>
               <h3>{selectedMap.name}</h3>
               <p>{selectedMap.theme}</p>
@@ -281,7 +286,14 @@ export function HomeScreen({
                   data-testid={`map-${m.id}`}
                   onClick={() => setMapId(m.id)}
                 >
-                  <img className="map-thumb" src={mapPreview(m.id)} alt="" />
+                  {mapPreview(m.id) ? (
+                    <img className="map-thumb" src={mapPreview(m.id) ?? ""} alt="" />
+                  ) : (
+                    <div className="dossier-plate thumb">
+                      <span>{m.difficulty}</span>
+                      <b>{m.name}</b>
+                    </div>
+                  )}
                   <span className={`biome ${m.difficulty}`}>{m.difficulty}</span>
                   <b>{m.name}</b>
                   <small>{m.theme}</small>
@@ -335,7 +347,7 @@ export function HomeScreen({
           )}
           {run && (
             <article className="save-card" data-testid="save-card">
-              <img src={mapPreview(run.mapId)} alt="" />
+              {mapPreview(run.mapId) ? <img src={mapPreview(run.mapId) ?? ""} alt="" /> : <div className="dossier-plate thumb" />}
               <div>
                 <b>{mapsDesign.maps.find((m) => m.id === run.mapId)?.name ?? run.mapId}</b>
                 <span className="diff-badge">{difficultyById[run.difficulty]?.label ?? run.difficulty}</span>

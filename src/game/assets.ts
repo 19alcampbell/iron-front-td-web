@@ -153,10 +153,15 @@ export const PAINTED_MAPS: Record<string, string> = {
   boot_camp_proving_grounds: PAINTED_BOOT_CAMP_MAP,
   coastal_airbase: "painted-sprites-v2/maps/coastal_airbase_bg_web.jpg",
   desert_highway: "painted-sprites-v2/maps/desert_highway_bg_web.jpg",
+  river_crossing: "painted-sprites-v2/maps/river_crossing_bg_web.jpg",
+  alpine_pass: "painted-sprites-v2/maps/alpine_pass_bg_web.jpg",
+  refinery_complex: "painted-sprites-v2/maps/refinery_complex_bg_web.jpg",
 };
 
-export function paintedMapPath(mapId: string): string {
-  return PAINTED_MAPS[mapId] ?? PAINTED_BOOT_CAMP_MAP;
+export const PLAYABLE_MAPS = new Set(Object.keys(PAINTED_MAPS));
+
+export function paintedMapPath(mapId: string): string | null {
+  return PAINTED_MAPS[mapId] ?? null;
 }
 
 export function heroPortraitPath(heroId: string): string {
@@ -181,6 +186,9 @@ export function loadArt(): Promise<void> {
     PAINTED_BOOT_CAMP_MAP,
     PAINTED_MAPS.coastal_airbase,
     PAINTED_MAPS.desert_highway,
+    PAINTED_MAPS.river_crossing,
+    PAINTED_MAPS.alpine_pass,
+    PAINTED_MAPS.refinery_complex,
     "VFX.atlas/prop_sandbag_light_intact.png",
     "VFX.atlas/prop_sandbag_light_cleared.png",
     "VFX.atlas/proj_bullet_tracer.png",

@@ -281,6 +281,46 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .debrief-actions { display: flex; gap: 8px; margin-top: 12px; }
 .debrief-actions button { flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid #314050; background: #1c2530; color: white; }
 .debrief-actions .primary { background: #2d6cdf; border: 0; }
+.star-row { display: flex; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.star-row i { font-style: normal; font-size: 28px; color: #314050; text-shadow: 0 2px 0 #0b1016; }
+.star-row i.on { color: #f2b705; }
+.mvp-card {
+  display: flex; gap: 10px; align-items: center; margin: 8px 0;
+  background: #10161d; border: 1px solid #d4a017; border-radius: 12px; padding: 8px;
+}
+.mvp-card img { width: 52px; height: 52px; object-fit: contain; }
+.mvp-card span { display: block; color: var(--muted); font-size: 12px; letter-spacing: 0.08em; }
+.mvp-card b { text-transform: capitalize; }
+.dossier-plate {
+  min-height: 92px; display: grid; place-items: center; text-align: center; gap: 4px; padding: 12px;
+  background:
+    linear-gradient(180deg, rgba(20,32,48,0.2), rgba(8,14,22,0.55)),
+    repeating-linear-gradient(135deg, #1a2838 0 8px, #152232 8px 16px);
+  border: 1px dashed #8a6a2a; border-radius: 10px; color: #e8edf2;
+}
+.dossier-plate span { letter-spacing: 0.14em; color: #f2b705; font-size: 11px; font-family: "Barlow Condensed", sans-serif; }
+.dossier-plate.thumb { min-height: 72px; }
+.map-card, .panel, .debrief-card, .hud-chip, .settings-pop {
+  border-color: #3a5168;
+}
+.settings-wrap { position: relative; }
+.settings-gear {
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 12px;
+  border: 1px solid #d4a017; background: linear-gradient(180deg, #1a2c40, #0c1826);
+  color: #f2b705; font-size: 22px; line-height: 1;
+}
+.settings-pop {
+  position: absolute; top: 50px; right: 0; z-index: 12; width: min(280px, calc(100vw - 24px));
+  background: linear-gradient(180deg, #142538, #0c1826); border: 1px solid #d4a017; border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 32px rgba(0,0,0,0.45);
+}
+.settings-pop header { display: flex; justify-content: space-between; align-items: center; }
+.settings-pop header b { font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.1em; color: #f2b705; }
+.settings-pop label { display: flex; flex-direction: column; gap: 4px; color: #d7e2ec; font-size: 13px; }
+.settings-toggle { flex-direction: row !important; justify-content: space-between; align-items: center; min-height: 36px; }
+.settings-pop input[type="range"] { width: 100%; accent-color: #f2b705; }
+.debrief-card { border-width: 1px; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.debrief-card.win { box-shadow: 0 0 0 1px rgba(242,183,5,0.35), 0 18px 40px rgba(0,0,0,0.4); }
 
 .home-screen {
   min-height: 100%;

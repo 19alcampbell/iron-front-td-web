@@ -1,3 +1,4 @@
+import { readShake } from "./audio";
 import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, paintedMapPath, paintedSprite, towerTierKey } from "./assets";
 import { MAP_H, MAP_W, TILE } from "./catalog";
 import { BOOT_PATH, HIGH_GROUNDS, WATER_ZONES, onHighGround, tilesToPx } from "./map";
@@ -289,7 +290,9 @@ function drawMilitaryEnemy(ctx: CanvasRenderingContext2D, e: Enemy) {
 
 export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: number, cssH: number): void {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const shake = readShake();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (shake) ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
   ctx.fillStyle = "#1a2418";
   ctx.fillRect(0, 0, cssW, cssH);
   const view = viewXform(cssW, cssH);
@@ -323,7 +326,8 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
 }
 
 function drawTerrain(ctx: CanvasRenderingContext2D, mapId: string) {
-  const painted = getArt(paintedMapPath(mapId));
+  const paintedPath = paintedMapPath(mapId);
+  const painted = paintedPath ? getArt(paintedPath) : null;
   if (painted) {
     ctx.drawImage(painted, 0, 0, MAP_W, MAP_H);
     return;
