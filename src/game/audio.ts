@@ -6,6 +6,8 @@ let musicVol = 0.35;
 let haptics = true;
 let screenShake = true;
 let shakeAmp = 0;
+let shakeUntil = 0;
+let shakeHold = 0;
 let voices = 0;
 let musicMode: "off" | "hq" | "battle" = "off";
 let requestedMusic: "off" | "hq" | "battle" = "off";
@@ -52,10 +54,17 @@ export function applyAudioSettings(settings: {
 }
 
 export function readShake(): number {
+  if (performance.now() < shakeUntil) return shakeHold;
   const amount = shakeAmp;
   shakeAmp *= 0.78;
   if (shakeAmp < 0.15) shakeAmp = 0;
   return amount;
+}
+
+export function pulseShake(px: number, ms = 180): void {
+  if (!screenShake) return;
+  shakeHold = Math.max(2, Math.min(4, px));
+  shakeUntil = performance.now() + ms;
 }
 
 function allow(kind: string, gap: number): boolean {

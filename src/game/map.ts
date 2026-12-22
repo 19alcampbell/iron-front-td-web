@@ -68,6 +68,7 @@ type CoordMap = {
 };
 
 export let ACTIVE_MAP_ID = "boot_camp_proving_grounds";
+export let ACTIVE_REVERSE = false;
 export let BOOT_PATH = buildPath([]);
 export let PATH_LENGTH_TILES = 0;
 export let ROAD_HALF_TILES = 0.75;
@@ -89,10 +90,12 @@ function zonePolygon(zone: CoordMap["highGroundZones"][number]): Vec2[] {
   });
 }
 
-export function setActiveMap(mapId: string): void {
+export function setActiveMap(mapId: string, reverse = false): void {
   const data = (MAP_COORDS as Record<string, CoordMap>)[mapId] ?? (MAP_COORDS.boot_camp_proving_grounds as unknown as CoordMap);
   ACTIVE_MAP_ID = data.mapId;
-  BOOT_PATH = buildPath(data.groundPath.map((p) => tileToWorld(p.x, p.y)));
+  ACTIVE_REVERSE = reverse;
+  const points = data.groundPath.map((p) => tileToWorld(p.x, p.y));
+  BOOT_PATH = buildPath(reverse ? [...points].reverse() : points);
   PATH_LENGTH_TILES = data.pathLengthTiles;
   ROAD_HALF_TILES = data.roadHalfWidthTiles;
   ROAD_HALF = ROAD_HALF_TILES * TILE;
@@ -156,6 +159,20 @@ export function pathAngle(path: PathSample, distance: number): number {
     return Math.atan2(a.y - c.y, a.x - c.x);
   }
   return Math.atan2(b.y - a.y, b.x - a.x);
+}
+
+export function nearestPathDistance(path: PathSample, x: number, y: number): number {
+  let best = 0;
+  let bestD = Infinity;
+  for (let d = 0; d <= path.total; d += 8) {
+    const p = pointOnPath(path, d);
+    const dist = Math.hypot(p.x - x, p.y - y);
+    if (dist < bestD) {
+      bestD = dist;
+      best = d;
+    }
+  }
+  return best;
 }
 
 export function nearestPathDist(path: PathSample, x: number, y: number): number {
@@ -256,7 +273,12 @@ export function lanePolylines(): Vec2[][] {
   const lanes = data.groundPaths?.length
     ? data.groundPaths.map((lane) => (lane.sharpControlPoints?.length ? lane.sharpControlPoints : [lane.spawnPoint, lane.exitPoint].filter(Boolean) as { x: number; y: number }[]))
     : [data.groundPath];
-  return lanes.filter((lane) => lane.length >= 2).map((lane) => lane.map((p) => tileToWorld(p.x, p.y)));
+  return lanes
+    .filter((lane) => lane.length >= 2)
+    .map((lane) => {
+      const points = lane.map((p) => tileToWorld(p.x, p.y));
+      return ACTIVE_REVERSE ? [...points].reverse() : points;
+    });
 }
 
 export function tilesToPx(tiles: number): number {

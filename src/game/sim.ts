@@ -35,12 +35,15 @@ import {
   pathAngle,
   placementValid,
   pointOnPath,
+  nearestPathDistance,
   snapPlacement,
   tilesToPx,
   TOWER_RADIUS,
 } from "./map";
-import { sfx } from "./audio";
+import { pulseShake, sfx } from "./audio";
 import { enemyPayout } from "./enemyEconomy";
+import { emptyPowers, type PowerId } from "../meta/powers";
+import { weeklyBossFor } from "../meta/weeklyBoss";
 import type {
   AbilityButton,
   DamageType,
@@ -132,7 +135,16 @@ export class MatchSim {
   sapperUntilWave = 0;
   sapperCd = 0;
   consumableUses: Record<string, number> = {};
-  mines: { x: number; y: number; armed: boolean }[] = [];
+  mines: { x: number; y: number; armed: boolean; damage?: number; pierceArmor?: boolean }[] = [];
+  scorches: { x: number; y: number; life: number; maxLife: number }[] = [];
+  powers: Record<PowerId, number> = emptyPowers();
+  weeklyBossId: number | null = null;
+  weeklyPhasesBroken = 0;
+  weeklyKilled = false;
+  weeklyPhaseMask = 0;
+  a10Until = 0;
+  a10Started = 0;
+  a10Hit = new Set<number>();
   discovered = new Set<string>();
   firstTowerOfType = new Set<string>();
   sellRatio = 0.7;
@@ -142,9 +154,10 @@ export class MatchSim {
   constructor(config: MatchConfig) {
     const difficulty = normalizeDifficulty(config.difficulty);
     this.config = { ...config, difficulty, mapId: config.mapId ?? "boot_camp_proving_grounds" };
-    setActiveMap(this.config.mapId ?? "boot_camp_proving_grounds");
+    setActiveMap(this.config.mapId ?? "boot_camp_proving_grounds", this.config.specialOps === "reverse");
     const diff = difficultyById[difficulty];
-    this.endWave = diff.end_wave;
+    this.endWave = this.config.weeklyBoss ? 1 : this.config.specialOps === "half_cash" || this.config.specialOps === "apopalypse" ? 60 : diff.end_wave;
+    this.powers = { ...emptyPowers(), ...(config.powers ?? {}) };
     const ranks = config.armoryRanks ?? {};
     const logistics = ranks.logistics ?? 0;
     const perimeter = ranks.perimeter ?? 0;
@@ -159,6 +172,17 @@ export class MatchSim {
     if (config.perks.includes("reinforced_base") && difficulty !== "ironman") {
       this.lives += 10;
       this.maxLives += 10;
+    }
+    if (this.config.specialOps === "half_cash") this.cash = Math.round(this.cash * 0.5);
+    if (this.config.specialOps === "air_assault") this.cash = Math.round(this.cash * 1.25);
+    if (this.config.sandbox) {
+      this.cash = 999999;
+      this.lives = 999;
+      this.maxLives = 999;
+    }
+    if (this.config.specialOps === "apopalypse") this.autoStart = true;
+    if (this.config.weeklyBoss) {
+      this.cash = Math.max(this.cash, 900);
     }
     let light = obstacleClearCost(difficulty);
     if (config.perks.includes("demolition_permit")) light = round5(light * 0.85);
@@ -194,7 +218,7 @@ export class MatchSim {
       targetingAbility: this.targetingAbility,
       boss: boss
         ? {
-            name: enemyById[boss.typeId]?.name ?? "Boss",
+            name: this.config.weeklyBoss ? weeklyBossFor().name : (enemyById[boss.typeId]?.name ?? "Boss"),
             hp: boss.hp,
             maxHp: boss.maxHp,
             shield: boss.shield,
@@ -214,7 +238,7 @@ export class MatchSim {
       heroLevel: this.heroLevel,
       heroXp: this.heroXp,
       heroXpNext: HERO_LEVEL_XP[Math.min(20, this.heroLevel + 1)] ?? HERO_LEVEL_XP[20],
-      canStartWave: !this.waveActive && !this.victory && !this.defeat && (this.freeplay || this.wave < this.endWave),
+      canStartWave: !this.config.sandbox && !this.waveActive && !this.victory && !this.defeat && (this.freeplay || this.wave < this.endWave),
       autoStart: this.autoStart,
       autoStartIn: this.autoStart && this.autoStartAt > this.time ? this.autoStartAt - this.time : 0,
       message: this.time < this.messageUntil ? this.message : null,
@@ -224,6 +248,11 @@ export class MatchSim {
       continueUsed: this.continueUsed,
       enemiesAlive: this.enemies.length,
       obstacles: this.obstacles.map((o) => ({ id: o.id, cleared: o.cleared, cost: o.cost })),
+      sandbox: Boolean(this.config.sandbox),
+      specialOps: this.config.specialOps ?? null,
+      weeklyBoss: Boolean(this.config.weeklyBoss),
+      powers: { ...this.powers },
+      powersDisabled: this.config.difficulty === "ironman",
     };
   }
 
@@ -262,6 +291,11 @@ export class MatchSim {
       mvpTower: mvp,
       continueUsed: this.continueUsed,
       isDailyOp: Boolean(this.config.isDailyOp),
+      sandbox: Boolean(this.config.sandbox),
+      specialOps: this.config.specialOps ?? null,
+      weeklyBoss: Boolean(this.config.weeklyBoss),
+      weeklyPhasesBroken: this.weeklyPhasesBroken,
+      weeklyKilled: this.weeklyKilled,
     };
   }
 
@@ -543,7 +577,38 @@ export class MatchSim {
     t.targeting = mode;
   }
 
+  cashMul(): number {
+    if (this.config.specialOps === "half_cash") return 0.5;
+    if (this.config.specialOps === "apopalypse") return 1.2;
+    return 1;
+  }
+
+  waveGroups(wave: number): { enemy_id: string; count: number; spacing_sec: number; start_delay_sec: number }[] {
+    if (this.config.specialOps === "air_assault") {
+      const groups = [
+        { enemy_id: "recon_drone", count: 8 + wave, spacing_sec: 0.55, start_delay_sec: 0 },
+        { enemy_id: "attack_chopper", count: 2 + Math.floor(wave / 3), spacing_sec: 1.1, start_delay_sec: 1.2 },
+      ];
+      if (wave >= 8) groups.push({ enemy_id: "phantom_stealth_bomber", count: wave >= 30 ? 2 : 1, spacing_sec: 2.2, start_delay_sec: 2 });
+      if (wave % 10 === 0) groups.push({ enemy_id: "valkyrie_gunship_fortress", count: 1, spacing_sec: 4, start_delay_sec: 0.4 });
+      return groups;
+    }
+    if (this.config.specialOps === "apopalypse") {
+      const pool = ["rifleman", "shock_trooper", "recon_humvee", "armored_apc", "recon_drone", "attack_chopper", "main_battle_tank", "ghillie_stealth_scout"];
+      const groups = [];
+      const picks = 2 + (wave % 3);
+      for (let i = 0; i < picks; i++) {
+        const enemy_id = pool[(wave * 3 + i * 5) % pool.length];
+        groups.push({ enemy_id, count: 4 + Math.floor(wave / 4) + i, spacing_sec: 0.45 + (i % 3) * 0.15, start_delay_sec: i * 0.4 });
+      }
+      if (wave % 10 === 0) groups.push({ enemy_id: "m1_titan_heavy_dropship", count: 1, spacing_sec: 3, start_delay_sec: 1 });
+      return groups;
+    }
+    return waveDef(wave).groups;
+  }
+
   startWave(): void {
+    if (this.config.sandbox) return;
     if (this.waveActive || this.victory || this.defeat) return;
     if (this.wave >= this.endWave && !this.replayPending && !this.freeplay) return;
     if (this.waveActive === false && this.enemies.length > 0) {
@@ -566,7 +631,7 @@ export class MatchSim {
     const hpMul = hpScaleForWave(this.wave);
     void hpMul;
     let t = this.time;
-    for (const g of def.groups) {
+    for (const g of this.waveGroups(this.wave)) {
       t = this.time + g.start_delay_sec;
       for (let i = 0; i < g.count; i++) {
         this.spawnQueue.push({ at: t, typeId: g.enemy_id, stealthInherit: false });
@@ -620,6 +685,9 @@ export class MatchSim {
     }
     if (id.startsWith("item:")) {
       this.useConsumable(id.slice(5), at);
+    }
+    if (id.startsWith("power:")) {
+      this.usePower(id.slice(6) as PowerId, at);
     }
   }
 
@@ -907,6 +975,9 @@ export class MatchSim {
     this.finishClearing();
     this.spawnDue();
     this.moveEnemies(dt);
+    this.updateWeeklyBoss();
+    this.updateA10();
+    this.updateScorches(dt);
     this.supportAuras();
     this.deployRangers();
     this.aimUnits(dt);
@@ -989,7 +1060,7 @@ export class MatchSim {
       spawnedAt: this.time,
       isBoss: def.class === "boss",
       leakValue: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).leak,
-      cash: Math.round(enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty * (this.config.dailyModifier === "hvt" ? 1.25 : 1)),
+      cash: Math.round(enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty * (this.config.dailyModifier === "hvt" ? 1.25 : 1) * this.cashMul()),
       radius: def.class === "boss" ? 28 : def.class === "heavy_armor" ? 16 : def.class === "infantry" ? 9 : 13,
       domain: def.domain as "ground" | "air",
       angle: pathAngle(BOOT_PATH, dist),
@@ -1014,6 +1085,19 @@ export class MatchSim {
       e.x = pos.x;
       e.y = pos.y + (e.domain === "air" ? -10 : 0);
       e.angle = pathAngle(BOOT_PATH, e.dist);
+      if (!this.config.reducedVfx && e.hp < e.maxHp * 0.4 && (e.isBoss || hasTrait(e, "heavy_armor") || e.radius >= 16) && Math.random() < 0.18) {
+        this.particles.push({
+          x: e.x,
+          y: e.y - 6,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -18 - Math.random() * 10,
+          life: 0.7,
+          maxLife: 0.7,
+          color: "rgba(40,44,48,0.7)",
+          size: 4 + Math.random() * 3,
+          kind: "smoke",
+        });
+      }
       if (e.dist >= BOOT_PATH.total) {
         this.lives -= e.leakValue;
         this.leaks += 1;
@@ -1255,6 +1339,7 @@ export class MatchSim {
       t.cooldown = 1 / Math.max(0.15, fireRate);
       t.recoil = 1;
       t.shotCount += 1;
+      if (stats.damageType === "ballistic" || stats.damageType === "ballistic+explosive") this.ejectCasing(t.x, t.y);
       const aim = target ?? this.enemies[0];
       let dmg = stats.damage + aura.dmg;
       if (this.suppressUntil > this.time && this.heroLevel >= 20 && t.typeId === "rifle_squad") dmg += 1;
@@ -1397,8 +1482,11 @@ export class MatchSim {
       if (hit) {
         m.armed = false;
         for (const e of this.enemies) {
-          if (Math.hypot(e.x - m.x, e.y - m.y) < 36) this.applyDamage(e, 90, "explosive", "mines", true, true);
+          if (Math.hypot(e.x - m.x, e.y - m.y) < (m.damage ? 48 : 36)) {
+            this.applyDamage(e, m.damage ?? 90, m.pierceArmor ? "ap_thermal" : "explosive", "mines", true, true);
+          }
         }
+        this.scorch(m.x, m.y);
         this.burst(m.x, m.y, "#F26419", 12);
         sfx.explosion();
       }
@@ -1596,6 +1684,7 @@ export class MatchSim {
       e.slowFactor = Math.min(e.slowFactor, 0.7);
     }
     if (e.hp <= 0) this.kill(e);
+    else if (this.config.weeklyBoss && e.id === this.weeklyBossId) this.checkWeeklyPhases(e);
   }
 
   deployRangers(): void {
@@ -1617,7 +1706,7 @@ export class MatchSim {
   kill(e: Enemy): void {
     if (!this.enemies.includes(e)) return;
     this.enemies = this.enemies.filter((x) => x.id !== e.id);
-    const cash = e.cash;
+    const cash = this.config.sandbox ? 0 : e.cash;
     this.cash += cash;
     this.enemiesDestroyed += 1;
     if (e.lastHitTowerId != null) {
@@ -1630,7 +1719,14 @@ export class MatchSim {
     if (e.isBoss) {
       this.bossesDefeated += 1;
       if (e.typeId === "m1_titan_heavy_dropship") this.titanDefeated = true;
+      pulseShake(3, 180);
+      if (this.config.weeklyBoss && e.id === this.weeklyBossId) {
+        this.weeklyKilled = true;
+        this.victory = true;
+        sfx.victory();
+      }
     }
+    this.scorch(e.x, e.y);
     if (e.parentId && this.time - e.spawnedAt <= 3) this.bailoutsQuick += 1;
     this.floatCash(e.x, e.y, `+$${Math.round(cash)}`);
     this.burst(e.x, e.y, e.isBoss ? "#F2B705" : "#F26419", e.isBoss ? 24 : 8);
@@ -1704,6 +1800,10 @@ export class MatchSim {
   }
 
   checkWaveEnd(): void {
+    if (this.config.sandbox) {
+      if (this.waveActive && this.enemies.length === 0 && this.spawnQueue.length === 0) this.waveActive = false;
+      return;
+    }
     if (!this.waveActive) {
       if (this.autoStart && this.autoStartAt > 0 && this.time >= this.autoStartAt && this.wave < this.endWave) this.startWave();
       return;
@@ -1716,8 +1816,12 @@ export class MatchSim {
         bonus = Math.round(bonus * 1.25);
         this.warEconomyWaves -= 1;
       }
-      this.cash += bonus;
-      this.floatCash(MAP_W / 2, 60, `Wave clear +$${bonus}`);
+      if (this.config.specialOps === "half_cash") bonus = Math.round(bonus * 0.5);
+      if (this.config.specialOps === "apopalypse" || this.config.sandbox || this.config.weeklyBoss) bonus = 0;
+      if (bonus > 0) {
+        this.cash += bonus;
+        this.floatCash(MAP_W / 2, 60, `Wave clear +$${bonus}`);
+      }
       const depots = this.towers.filter((t) => t.typeId === "supply_depot").length;
       if (depots > 0) {
         const income = depots * 120;
@@ -1747,9 +1851,13 @@ export class MatchSim {
         this.cash += 75;
         this.note("Freeplay bonus +$75");
       }
-      if (!this.freeplay && this.wave >= this.endWave) {
+      if (this.config.weeklyBoss && !this.weeklyKilled) {
+        this.waveActive = true;
+      } else if (!this.freeplay && this.wave >= this.endWave) {
         this.victory = true;
         sfx.victory();
+      } else if (this.config.specialOps === "apopalypse") {
+        this.startWave();
       } else if (this.autoStart) {
         this.autoStartAt = this.time + 3;
       }
@@ -1814,6 +1922,169 @@ export class MatchSim {
     this.floaters.push({ x, y, text, life: 0.9, color });
   }
 
+  scorch(x: number, y: number): void {
+    if (this.config.reducedVfx) return;
+    this.scorches.push({ x, y, life: 4.5, maxLife: 4.5 });
+    if (this.scorches.length > 40) this.scorches.shift();
+  }
+
+  updateScorches(dt: number): void {
+    for (const s of this.scorches) s.life -= dt;
+    this.scorches = this.scorches.filter((s) => s.life > 0);
+  }
+
+  ejectCasing(x: number, y: number): void {
+    if (this.config.reducedVfx) return;
+    this.particles.push({
+      x: x + 6,
+      y: y - 4,
+      vx: 18 + Math.random() * 16,
+      vy: -22 - Math.random() * 10,
+      life: 0.28,
+      maxLife: 0.28,
+      color: "#d4a017",
+      size: 2,
+      kind: "spark",
+    });
+  }
+
+  usePower(id: PowerId, at?: Vec2): boolean {
+    if (this.config.difficulty === "ironman") {
+      this.note("Powers disabled in Ironman");
+      return false;
+    }
+    if ((this.powers[id] ?? 0) <= 0) return false;
+    if (id === "road_landmines" && !at) {
+      this.targetingAbility = "power:road_landmines";
+      this.note("Tap a road segment");
+      return false;
+    }
+    this.powers[id] -= 1;
+    this.abilitiesUsed += 1;
+    sfx.ability();
+    if (id === "road_landmines" && at) {
+      for (let i = 0; i < 5; i++) {
+        const dist = Math.max(20, Math.min(BOOT_PATH.total - 20, nearestPathDistance(BOOT_PATH, at.x, at.y) + (i - 2) * 18));
+        const p = pointOnPath(BOOT_PATH, dist);
+        this.mines.push({ x: p.x, y: p.y, armed: true, damage: 250, pierceArmor: true });
+      }
+      this.note("Road mines armed");
+    } else if (id === "emp_stun") {
+      for (const e of this.enemies) {
+        e.shield = 0;
+        e.shieldLockUntil = this.time + 5;
+        if (e.isBoss) {
+          e.slowedUntil = this.time + 4;
+          e.slowFactor = Math.min(e.slowFactor, 0.4);
+        } else {
+          e.disabledUntil = this.time + 5;
+        }
+        e.revealedUntil = Math.max(e.revealedUntil, this.time + 5);
+      }
+      this.burst(MAP_W / 2, MAP_H / 2, "#7EB6FF", 28);
+      this.note("EMP pulse");
+    } else if (id === "supply_drop") {
+      this.cash += 500;
+      this.floatCash(MAP_W / 2, 80, "+$500");
+      this.spriteFx(MAP_W / 2, 120, "VFX.atlas/vfx_parachute_drop_0.png", 4, 48);
+      sfx.cash();
+    } else if (id === "a10_carpet_bomb") {
+      this.a10Started = this.time;
+      this.a10Until = this.time + 1.4;
+      this.a10Hit = new Set();
+      pulseShake(4, 180);
+      this.note("A-10 inbound");
+    }
+    return true;
+  }
+
+  updateA10(): void {
+    if (this.time > this.a10Until || this.a10Started <= 0) return;
+    const t = (this.time - this.a10Started) / 1.4;
+    const dist = BOOT_PATH.total * Math.max(0, Math.min(1, t));
+    const p = pointOnPath(BOOT_PATH, dist);
+    if (!this.config.reducedVfx && Math.floor(this.time * 20) % 2 === 0) {
+      this.burst(p.x, p.y, "#F26419", 6);
+      this.scorch(p.x, p.y);
+    }
+    for (const e of this.enemies) {
+      if (!this.a10Hit.has(e.id) && Math.hypot(e.x - p.x, e.y - p.y) < 70 && (e.domain === "ground" || e.y > p.y - 28)) {
+        this.a10Hit.add(e.id);
+        this.applyDamage(e, 900, "explosive", "a10", true, true);
+      }
+    }
+    if (this.time + 1 / 60 >= this.a10Until) pulseShake(4, 180);
+  }
+
+  sandboxSpawn(typeId: string, count: number): void {
+    if (!this.config.sandbox) return;
+    this.wave = Math.max(1, this.wave);
+    this.waveActive = true;
+    for (let i = 0; i < count; i++) this.spawnEnemy(typeId, 0, false, null);
+  }
+
+  sandboxClear(): void {
+    this.enemies = [];
+    this.spawnQueue = [];
+    this.projectiles = [];
+    this.waveActive = false;
+  }
+
+  sandboxResetStats(): void {
+    for (const t of this.towers) {
+      t.kills = 0;
+      t.damageDealt = 0;
+    }
+    this.enemiesDestroyed = 0;
+    this.damageByTower = {};
+    this.note("Sandbox stats reset");
+  }
+
+  beginWeeklyBoss(): void {
+    if (!this.config.weeklyBoss || this.weeklyBossId) return;
+    const def = weeklyBossFor();
+    this.wave = 1;
+    this.waveActive = true;
+    const boss = this.spawnEnemy(def.typeId, 0, false, null);
+    boss.hp = def.hp;
+    boss.maxHp = def.hp;
+    boss.isBoss = true;
+    if (def.id === "phantom_dreadnought" && !boss.traits.includes("stealth")) boss.traits.push("stealth");
+    if (def.id === "valkyrie_prime") {
+      boss.shield = Math.round(def.hp * 0.2);
+      boss.maxShield = boss.shield;
+    }
+    this.weeklyBossId = boss.id;
+    this.bossIncoming = true;
+    this.sirenText = `⚠ ${def.name.toUpperCase()} INBOUND`;
+    this.sirenUntil = this.time + 3;
+    this.note(`${def.name} · ${def.role}`, 3);
+    sfx.siren();
+  }
+
+  checkWeeklyPhases(e: Enemy): void {
+    const ratio = e.hp / Math.max(1, e.maxHp);
+    const marks = [0.75, 0.5, 0.25];
+    marks.forEach((mark, i) => {
+      const bit = 1 << i;
+      if (ratio <= mark && (this.weeklyPhaseMask & bit) === 0) {
+        this.weeklyPhaseMask |= bit;
+        this.weeklyPhasesBroken = Math.max(this.weeklyPhasesBroken, i + 1);
+        e.shield = Math.round(e.maxHp * 0.12);
+        e.maxShield = Math.max(e.maxShield, e.shield);
+        const escorts = i === 0 ? ["recon_drone", "recon_drone", "attack_chopper"] : i === 1 ? ["attack_chopper", "attack_chopper", "phantom_stealth_bomber"] : ["valkyrie_gunship_fortress"];
+        for (const id of escorts) this.spawnEnemy(id, Math.max(0, e.dist - 40), false, null);
+        this.note(`Phase ${i + 1} shield up`, 2.4);
+        sfx.siren();
+      }
+    });
+  }
+
+  updateWeeklyBoss(): void {
+    if (!this.config.weeklyBoss) return;
+    if (!this.weeklyBossId) this.beginWeeklyBoss();
+  }
+
   exportRun(awardedWaves: number[] = []): ActiveRunSave {
     return {
       version: 1,
@@ -1855,12 +2126,15 @@ export class MatchSim {
       isDailyOp: Boolean(this.config.isDailyOp),
       continueUsed: this.continueUsed,
       freeplay: this.freeplay,
+      specialOps: this.config.specialOps ?? null,
+      sandbox: Boolean(this.config.sandbox),
+      weeklyBoss: Boolean(this.config.weeklyBoss),
     };
   }
 
   restoreRun(run: ActiveRunSave): void {
-    this.config = { ...this.config, mapId: run.mapId };
-    setActiveMap(run.mapId);
+    this.config = { ...this.config, mapId: run.mapId, specialOps: run.specialOps ?? this.config.specialOps, sandbox: run.sandbox ?? this.config.sandbox, weeklyBoss: run.weeklyBoss ?? this.config.weeklyBoss };
+    setActiveMap(run.mapId, (run.specialOps ?? this.config.specialOps) === "reverse");
     this.obstacles = makeObstacles(200);
     this.freeplay = Boolean(run.freeplay);
     this.cash = run.cash;

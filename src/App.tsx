@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { loadArt } from "./game/assets";
 import { applyAudioSettings, setMusicMode, sfx } from "./game/audio";
-import type { DifficultyId, MatchResult } from "./game/types";
-import { applyMatchResult, discover, loadSave, persist, type SaveData } from "./meta/save";
+import type { DifficultyId, MatchResult, SpecialOpsId } from "./game/types";
+import { applyMatchResult, applySpecialOpsAndWeekly, discover, loadSave, persist, type SaveData } from "./meta/save";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "./meta/runSave";
 import { HomeScreen } from "./ui/HomeScreen";
 import { MatchScreen } from "./ui/MatchScreen";
@@ -18,6 +18,9 @@ export interface PendingMatch {
   resume: ActiveRunSave | null;
   isDailyOp?: boolean;
   dailyModifier?: "armored" | "air" | "fast" | "hvt" | null;
+  specialOps?: SpecialOpsId | null;
+  sandbox?: boolean;
+  weeklyBoss?: boolean;
 }
 
 export default function App() {
@@ -93,7 +96,10 @@ export default function App() {
             const next = { ...loadSave() };
             discover(next, discovered);
             const pay = applyMatchResult(next, res);
-            if (res.victory && res.isDailyOp) {
+            const extra = applySpecialOpsAndWeekly(next, res);
+            pay.warCredits += extra.warCredits;
+            pay.notes = [...pay.notes, ...extra.notes];
+            if (res.victory && res.isDailyOp && !res.sandbox) {
               const today = new Date();
               const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
               if (next.dailyOpsDate !== key) {
@@ -129,6 +135,9 @@ export default function App() {
               consumables: [],
               mapId: result.mapId,
               resume: null,
+              specialOps: result.specialOps,
+              sandbox: result.sandbox,
+              weeklyBoss: result.weeklyBoss,
             });
             setScreen("match");
           }}

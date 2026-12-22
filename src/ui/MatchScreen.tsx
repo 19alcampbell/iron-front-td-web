@@ -11,6 +11,7 @@ import {
   upgradeCost,
   priceOf,
   enemyDesignById,
+  enemyById,
 } from "../game/catalog";
 import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
@@ -19,7 +20,8 @@ import { applyAudioSettings, setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import { enemyForPreviewTag, previewTagsForEnemies, tipForEnemy, type ThreatTag } from "../game/tacticalTips";
 import type { MatchSnapshot } from "../game/types";
-import { awardCommandStars, type SaveData } from "../meta/save";
+import { awardCommandStars, buyPower, type SaveData } from "../meta/save";
+import { POWERS, type PowerId } from "../meta/powers";
 import { persistActiveRun } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 
@@ -92,6 +94,9 @@ export function MatchScreen({
   const prevCash = useRef<number | null>(null);
   const [pauseMenu, setPauseMenu] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [powersOpen, setPowersOpen] = useState(false);
+  const [sandboxEnemy, setSandboxEnemy] = useState("rifleman");
+  const [sandboxCount, setSandboxCount] = useState<1 | 5 | 25>(1);
   const finished = useRef(false);
   const dragging = useRef(false);
   const shopDragged = useRef(false);
@@ -182,9 +187,15 @@ export function MatchScreen({
       armoryRanks: save.armoryRanks,
       isDailyOp: Boolean(pending.isDailyOp || pending.resume?.isDailyOp),
       dailyModifier: pending.dailyModifier ?? null,
+      specialOps: pending.specialOps ?? pending.resume?.specialOps ?? null,
+      sandbox: Boolean(pending.sandbox || pending.resume?.sandbox),
+      weeklyBoss: Boolean(pending.weeklyBoss || pending.resume?.weeklyBoss),
+      powers: save.powers,
     });
     if (pending.resume) sim.restoreRun(pending.resume);
     if (pending.resume?.freeplay) sim.enterFreeplay();
+    if ((pending.weeklyBoss || pending.resume?.weeklyBoss) && !pending.resume) sim.beginWeeklyBoss();
+    if ((pending.specialOps ?? pending.resume?.specialOps) === "apopalypse" && !pending.resume) sim.startWave();
     simRef.current = sim;
     (window as Window & { __ironFrontSim?: MatchSim }).__ironFrontSim = sim;
     lastWaveActive.current = sim.waveActive;
@@ -531,7 +542,13 @@ export function MatchScreen({
           const p = worldFromEvent(e);
           if (s.tapCrate(p.x, p.y)) return;
           if (s.targetingAbility) {
+            const before = s.targetingAbility.startsWith("power:") ? s.powers[s.targetingAbility.slice(6) as PowerId] ?? 0 : null;
             s.confirmAbilityTarget(p.x, p.y);
+            if (before != null) {
+              const id = "road_landmines" as PowerId;
+              if ((s.powers[id] ?? 0) < before) onSave({ ...save, powers: { ...save.powers, [id]: s.powers[id] } });
+            }
+            setHud(s.snapshot());
             return;
           }
           if (s.placingType) {
@@ -590,6 +607,112 @@ export function MatchScreen({
             }}
           >
             <img src={artUrl("UI.atlas/ui_cancel_x.png")} alt="Cancel" />
+          </button>
+        </div>
+      )}
+      <div className="powers-dock">
+        <button
+          className="powers-toggle"
+          data-testid="powers-toggle"
+          disabled={Boolean(hud?.powersDisabled)}
+          onClick={() => setPowersOpen((v) => !v)}
+        >
+          POWERS
+        </button>
+        {powersOpen && (
+          <div className="powers-tray" data-testid="powers-tray">
+            {POWERS.map((power) => (
+              <div key={power.id} className="power-card">
+                <button
+                  data-testid={`power-${power.id}`}
+                  disabled={Boolean(hud?.powersDisabled) || (hud?.powers?.[power.id] ?? 0) <= 0}
+                  onClick={() => {
+                    const sim = simRef.current;
+                    if (!sim) return;
+                    const before = sim.powers[power.id] ?? 0;
+                    sim.usePower(power.id);
+                    if ((sim.powers[power.id] ?? 0) < before) {
+                      const next = { ...save, powers: { ...save.powers, [power.id]: sim.powers[power.id] } };
+                      onSave(next);
+                    }
+                    setHud(sim.snapshot());
+                    if (!power.targeted) setPowersOpen(false);
+                  }}
+                >
+                  <b>{power.short}</b>
+                  <small>×{hud?.powers?.[power.id] ?? 0}</small>
+                </button>
+                <div className="power-buy">
+                  <button
+                    data-testid={`buy-${power.id}-wc`}
+                    onClick={() => {
+                      const next = { ...save, powers: { ...save.powers }, warCredits: save.warCredits, goldStars: save.goldStars };
+                      if (!buyPower(next, power.id, "wc", power.warCredits, power.goldStars)) return;
+                      onSave(next);
+                      if (simRef.current) simRef.current.powers[power.id] = next.powers[power.id];
+                      setHud(simRef.current?.snapshot() ?? null);
+                    }}
+                  >
+                    {power.warCredits} WC
+                  </button>
+                  <button
+                    data-testid={`buy-${power.id}-gs`}
+                    onClick={() => {
+                      const next = { ...save, powers: { ...save.powers }, warCredits: save.warCredits, goldStars: save.goldStars };
+                      if (!buyPower(next, power.id, "gs", power.warCredits, power.goldStars)) return;
+                      onSave(next);
+                      if (simRef.current) simRef.current.powers[power.id] = next.powers[power.id];
+                      setHud(simRef.current?.snapshot() ?? null);
+                    }}
+                  >
+                    {power.goldStars} GS
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {hud?.sandbox && (
+        <div className="sandbox-bar" data-testid="sandbox-bar">
+          <select data-testid="sandbox-enemy" value={sandboxEnemy} onChange={(e) => setSandboxEnemy(e.target.value)}>
+            {Object.values(enemyById).map((enemy) => (
+              <option key={enemy.id} value={enemy.id}>
+                {enemy.name}
+              </option>
+            ))}
+          </select>
+          {([1, 5, 25] as const).map((n) => (
+            <button key={n} className={sandboxCount === n ? "on" : ""} data-testid={`sandbox-count-${n}`} onClick={() => setSandboxCount(n)}>
+              {n}×
+            </button>
+          ))}
+          <button
+            data-testid="sandbox-spawn"
+            onClick={() => {
+              simRef.current?.sandboxSpawn(sandboxEnemy, sandboxCount);
+              setHud(simRef.current?.snapshot() ?? null);
+            }}
+          >
+            SPAWN
+          </button>
+          <button
+            data-testid="sandbox-clear"
+            onClick={() => {
+              simRef.current?.sandboxClear();
+              setHud(simRef.current?.snapshot() ?? null);
+            }}
+          >
+            CLEAR ENEMIES
+          </button>
+          <button
+            data-testid="sandbox-reset"
+            onClick={() => {
+              simRef.current?.sandboxResetStats();
+              setHud(simRef.current?.snapshot() ?? null);
+            }}
+          >
+            RESET STATS
           </button>
         </div>
       )}

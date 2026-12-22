@@ -11,7 +11,11 @@ import {
   rankTitle,
   xpToNext,
 } from "../game/catalog";
-import type { DifficultyId, MatchResult } from "../game/types";
+import type { DifficultyId, MatchResult, PowerId } from "../game/types";
+import { POWER_CAP, starterPowers } from "./powers";
+import { LOGIN_TRACK, calendarDayDiff, grantPowers, localDateKey } from "./loginRewards";
+import { specialOpsById } from "./specialOps";
+import { WEEKLY_TIERS, weeklyBossKey } from "./weeklyBoss";
 
 const KEY = "iron-front-td-save-v1";
 
@@ -89,6 +93,11 @@ export interface SaveData {
   lastMatch: { mapId: string; difficulty: DifficultyId } | null;
   radioSeen: string[];
   tipsSeen: string[];
+  powers: Record<PowerId, number>;
+  powersGranted: boolean;
+  specialOpsClears: Record<string, string[]>;
+  loginRewards: { lastClaimDate: string | null; trackDay: number; streak: number };
+  weeklyBoss: { weekKey: string; tiersClaimed: number[]; bestClearSec: number | null };
 }
 
 function todayKey(d = new Date()): string {
@@ -186,6 +195,11 @@ function defaultSave(): SaveData {
     lastMatch: null,
     radioSeen: [],
     tipsSeen: [],
+    powers: starterPowers(),
+    powersGranted: true,
+    specialOpsClears: {},
+    loginRewards: { lastClaimDate: null, trackDay: 1, streak: 0 },
+    weeklyBoss: { weekKey: "", tiersClaimed: [], bestClearSec: null },
   };
 }
 
@@ -208,6 +222,22 @@ export function loadSave(): SaveData {
     if (!parsed.bestWaveByMap || typeof parsed.bestWaveByMap !== "object") parsed.bestWaveByMap = {};
     if (!parsed.career || typeof parsed.career !== "object") parsed.career = { damageDealt: 0, highestWave: 0 };
     if (parsed.dailyOpsDate !== null && typeof parsed.dailyOpsDate !== "string") parsed.dailyOpsDate = null;
+    if (!parsed.powers || typeof parsed.powers !== "object") parsed.powers = starterPowers();
+    if (!parsed.powersGranted) {
+      parsed.powers = { ...starterPowers(), ...parsed.powers };
+      for (const [id, count] of Object.entries(starterPowers())) {
+        parsed.powers[id as PowerId] = Math.max(parsed.powers[id as PowerId] ?? 0, count);
+      }
+      parsed.powersGranted = true;
+    }
+    if (!parsed.specialOpsClears || typeof parsed.specialOpsClears !== "object") parsed.specialOpsClears = {};
+    if (!parsed.loginRewards || typeof parsed.loginRewards !== "object") {
+      parsed.loginRewards = { lastClaimDate: null, trackDay: 1, streak: 0 };
+    }
+    if (!parsed.weeklyBoss || typeof parsed.weeklyBoss !== "object") {
+      parsed.weeklyBoss = { weekKey: "", tiersClaimed: [], bestClearSec: null };
+    }
+    refreshWeeklyBoss(parsed);
     if (parsed.lastMatch) {
       parsed.lastMatch = { ...parsed.lastMatch, difficulty: normalizeDifficulty(parsed.lastMatch.difficulty) };
     }
@@ -412,6 +442,10 @@ export function unlockPerk(save: SaveData, perkId: string, cost: number, branchI
 
 export function applyMatchResult(save: SaveData, result: MatchResult): { warCredits: number; commandXp: number; commandStars: number; notes: string[] } {
   const notes: string[] = [];
+  if (result.sandbox) {
+    persist(save);
+    return { warCredits: 0, commandXp: 0, commandStars: 0, notes: ["Sandbox pays no meta rewards."] };
+  }
   save.stats.matchesPlayed += 1;
   if (result.victory) save.stats.matchesWon += 1;
   save.stats.enemiesDestroyed += result.enemiesDestroyed;
@@ -609,6 +643,100 @@ export function discover(save: SaveData, ids: string[]): number {
 
 export function canClaimDaily(save: SaveData): boolean {
   return save.daily.lastClaimDate !== todayKey();
+}
+
+export function canClaimLogin(save: SaveData): boolean {
+  return save.loginRewards.lastClaimDate !== localDateKey();
+}
+
+export function refreshLoginTrack(save: SaveData): void {
+  const today = localDateKey();
+  const last = save.loginRewards.lastClaimDate;
+  if (!last || last === today) return;
+  const diff = calendarDayDiff(last, today);
+  if (diff > 1) {
+    save.loginRewards.trackDay = 1;
+    save.loginRewards.streak = 0;
+  }
+}
+
+export function claimLoginReward(save: SaveData): string | null {
+  refreshLoginTrack(save);
+  const today = localDateKey();
+  if (save.loginRewards.lastClaimDate === today) return null;
+  const day = Math.min(7, Math.max(1, save.loginRewards.trackDay || 1));
+  const reward = LOGIN_TRACK[day - 1] ?? LOGIN_TRACK[0];
+  save.warCredits += reward.warCredits ?? 0;
+  save.goldStars += reward.goldStars ?? 0;
+  if (reward.powers) save.powers = grantPowers(save.powers, reward.powers) as Record<PowerId, number>;
+  save.loginRewards.lastClaimDate = today;
+  save.loginRewards.streak += 1;
+  save.loginRewards.trackDay = day >= 7 ? 1 : day + 1;
+  persist(save);
+  return `Day ${day} claimed. Streak ${save.loginRewards.streak}.`;
+}
+
+export function buyPower(save: SaveData, id: PowerId, currency: "wc" | "gs", warCredits: number, goldStars: number): boolean {
+  if ((save.powers[id] ?? 0) >= POWER_CAP) return false;
+  if (currency === "wc") {
+    if (save.warCredits < warCredits) return false;
+    save.warCredits -= warCredits;
+  } else {
+    if (save.goldStars < goldStars) return false;
+    save.goldStars -= goldStars;
+  }
+  save.powers[id] = (save.powers[id] ?? 0) + 1;
+  persist(save);
+  return true;
+}
+
+function refreshWeeklyBoss(save: SaveData): void {
+  const key = weeklyBossKey();
+  if (save.weeklyBoss.weekKey !== key) {
+    save.weeklyBoss = { weekKey: key, tiersClaimed: [], bestClearSec: null };
+  }
+}
+
+export function applySpecialOpsAndWeekly(save: SaveData, result: MatchResult): { warCredits: number; goldStars: number; notes: string[] } {
+  const notes: string[] = [];
+  let warCredits = 0;
+  let goldStars = 0;
+  if (result.sandbox) return { warCredits, goldStars, notes };
+  if (result.victory && result.specialOps) {
+    const def = specialOpsById[result.specialOps];
+    const cleared = save.specialOpsClears[result.mapId] ?? [];
+    if (def && !cleared.includes(def.ribbon)) {
+      cleared.push(def.ribbon);
+      save.specialOpsClears[result.mapId] = cleared;
+      const medals = save.medals[result.mapId] ?? [];
+      if (!medals.includes(def.ribbon)) medals.push(def.ribbon);
+      save.medals[result.mapId] = medals;
+      warCredits += def.warCredits;
+      goldStars += def.goldStars;
+      notes.push(`${def.name} first clear: +${def.warCredits} WC, +${def.goldStars} GS`);
+    }
+  }
+  if (result.weeklyBoss) {
+    refreshWeeklyBoss(save);
+    const claimed = new Set(save.weeklyBoss.tiersClaimed);
+    const reached = result.weeklyKilled ? 3 : result.weeklyPhasesBroken >= 2 ? 2 : result.weeklyPhasesBroken >= 1 ? 1 : 0;
+    for (const tier of WEEKLY_TIERS) {
+      if (tier.tier > reached || claimed.has(tier.tier)) continue;
+      claimed.add(tier.tier);
+      warCredits += tier.warCredits;
+      goldStars += tier.goldStars;
+      if (tier.a10) save.powers.a10_carpet_bomb = Math.min(POWER_CAP, (save.powers.a10_carpet_bomb ?? 0) + tier.a10);
+      notes.push(`Weekly Boss Tier ${tier.tier}: +${tier.warCredits} WC${tier.goldStars ? `, +${tier.goldStars} GS` : ""}${tier.a10 ? ", +1 A-10" : ""}`);
+    }
+    save.weeklyBoss.tiersClaimed = [...claimed];
+    if (result.weeklyKilled) {
+      const prev = save.weeklyBoss.bestClearSec;
+      if (prev == null || result.durationSec < prev) save.weeklyBoss.bestClearSec = result.durationSec;
+    }
+  }
+  save.warCredits += warCredits;
+  save.goldStars += goldStars;
+  return { warCredits, goldStars, notes };
 }
 
 export function xpProgress(save: SaveData): { cur: number; next: number; title: string } {

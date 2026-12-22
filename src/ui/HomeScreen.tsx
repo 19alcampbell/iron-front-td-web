@@ -13,7 +13,10 @@ import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
-import { buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
+import { buyTowerMastery, canClaimLogin, claimLoginReward, persist, refreshLoginTrack, xpProgress, type SaveData } from "../meta/save";
+import { LOGIN_TRACK } from "../meta/loginRewards";
+import { SPECIAL_OPS, SPECIAL_OPS_RIBBONS, type SpecialOpsId } from "../meta/specialOps";
+import { weeklyBossFor, weeklyBossKey } from "../meta/weeklyBoss";
 import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/dailyOps";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
@@ -94,6 +97,10 @@ export function HomeScreen({
   const [index, setIndex] = useState(0);
   const [mapId, setMapId] = useState(PLAYABLE_MAP);
   const [difficulty, setDifficulty] = useState<DifficultyId>("easy");
+  const [specialOps, setSpecialOps] = useState<SpecialOpsId | null>(null);
+  const [sandbox, setSandbox] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [weeklyOpen, setWeeklyOpen] = useState(false);
   const [heroId, setHeroId] = useState(save.heroSelected);
   const [towerId, setTowerId] = useState("rifle_squad");
   const [techId, setTechId] = useState("logistics");
@@ -147,6 +154,12 @@ export function HomeScreen({
   useEffect(() => {
     root.current?.scrollTo({ top: 0 });
   }, [view]);
+
+  useEffect(() => {
+    const next = { ...save, loginRewards: { ...save.loginRewards } };
+    refreshLoginTrack(next);
+    if (canClaimLogin(next)) setLoginOpen(true);
+  }, []);
 
   useEffect(() => {
     if (!viewMotion && !cardMotion) return;
@@ -204,6 +217,10 @@ export function HomeScreen({
             <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
             <span>HERO</span>
           </button>
+          <button className="hq-icon-btn daily-login-btn" data-testid="daily-login-open" onClick={() => setLoginOpen(true)}>
+            <span>DAILY</span>
+            {canClaimLogin(save) && <i className="notify-dot" data-testid="daily-login-dot" />}
+          </button>
           <button className="hq-icon-btn" data-testid="medals-open" onClick={() => setMedalsOpen(true)}>
             <span>MEDALS</span>
           </button>
@@ -228,6 +245,11 @@ export function HomeScreen({
               <b>DAILY OPS</b>
               <span>{daily.modifier}</span>
               <small>{dailyDone ? "COMPLETED ✓" : countdown}</small>
+            </button>
+            <button className="weekly-card" data-testid="weekly-boss" onClick={() => setWeeklyOpen(true)}>
+              <b>WEEKLY BOSS</b>
+              <span>{weeklyBossFor().name}</span>
+              <small>{weeklyBossFor().role}</small>
             </button>
             <div className="island-viewport">
               <img
@@ -402,6 +424,35 @@ export function HomeScreen({
                   </button>
                 ))}
               </div>
+              <div className="ops-special" data-testid="special-ops">
+                <b>SPECIAL OPS</b>
+                <div className="ops-special-grid">
+                  {SPECIAL_OPS.map((mode) => (
+                    <button
+                      key={mode.id}
+                      className={specialOps === mode.id ? "on" : ""}
+                      data-testid={`special-${mode.id}`}
+                      onClick={() => {
+                        setSandbox(false);
+                        setSpecialOps((cur) => (cur === mode.id ? null : mode.id));
+                      }}
+                    >
+                      <b>{mode.name}</b>
+                      <small>{mode.blurb}</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                className={`sandbox-pill ${sandbox ? "on" : ""}`}
+                data-testid="sandbox-toggle"
+                onClick={() => {
+                  setSandbox((v) => !v);
+                  setSpecialOps(null);
+                }}
+              >
+                SANDBOX
+              </button>
               <div className="ops-launch">
                 <button className="ops-general" data-testid="map-equipped-hero" onClick={() => openSection("heroes")}>
                   <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
@@ -419,7 +470,15 @@ export function HomeScreen({
                   onClick={() => {
                     const next = { ...save, lastMatch: { mapId, difficulty } };
                     commit(next);
-                    onDeploy({ difficulty, heroId: save.heroSelected, consumables: [], mapId, resume: null });
+                    onDeploy({
+                      difficulty,
+                      heroId: save.heroSelected,
+                      consumables: [],
+                      mapId,
+                      resume: null,
+                      specialOps: sandbox ? null : specialOps,
+                      sandbox,
+                    });
                   }}
                 >
                   {playable ? "▶ DEPLOY" : "Map Locked"}
@@ -545,6 +604,11 @@ export function HomeScreen({
                 <span>
                   {(["bronze", "silver", "gold", "black_ops_star"] as const).map((id, i) => (
                     <i key={id} className={(save.medals[m.id] ?? []).includes(id) ? "on" : ""}>{["EASY", "MED", "HARD", "IRONMAN"][i]}</i>
+                  ))}
+                  {SPECIAL_OPS_RIBBONS.map((ribbon) => (
+                    <i key={ribbon.id} className={(save.medals[m.id] ?? []).includes(ribbon.id) || (save.specialOpsClears?.[m.id] ?? []).includes(ribbon.id) ? "on" : ""}>
+                      {ribbon.label}
+                    </i>
                   ))}
                 </span>
                 <em>BEST W{save.bestWaveByMap?.[m.id] ?? 0}</em>
@@ -773,6 +837,81 @@ export function HomeScreen({
             ))}
           </nav>
         </>
+      )}
+
+      {loginOpen && (
+        <div className="daily-modal" data-testid="login-modal">
+          <div className="daily-sheet login-sheet">
+            <h2>DAILY LOGIN REWARDS</h2>
+            <p>Streak {save.loginRewards?.streak ?? 0} · Day {save.loginRewards?.trackDay ?? 1}</p>
+            <div className="login-grid">
+              {LOGIN_TRACK.map((day) => (
+                <div key={day.day} className={`login-day ${day.day === (save.loginRewards?.trackDay ?? 1) ? "on" : ""}`} data-testid={`login-day-${day.day}`}>
+                  <b>DAY {day.day}</b>
+                  <small>{day.label}</small>
+                </div>
+              ))}
+            </div>
+            <button
+              className="cta"
+              data-testid="login-claim"
+              disabled={!canClaimLogin(save)}
+              onClick={() => {
+                const next = {
+                  ...save,
+                  loginRewards: { ...save.loginRewards },
+                  powers: { ...save.powers },
+                };
+                const msg = claimLoginReward(next);
+                if (!msg) return;
+                commit(next);
+                setLoginOpen(false);
+              }}
+            >
+              {canClaimLogin(save) ? "CLAIM TODAY" : "CLAIMED TODAY"}
+            </button>
+            <button data-testid="login-close" onClick={() => setLoginOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {weeklyOpen && (
+        <div className="daily-modal" data-testid="weekly-modal">
+          <div className="daily-sheet">
+            <h2>WEEKLY BOSS</h2>
+            <p>
+              {weeklyBossFor().name} · {weeklyBossFor().role}
+            </p>
+            <p>{weeklyBossKey()}</p>
+            <p>
+              Best clear:{" "}
+              {save.weeklyBoss?.bestClearSec != null ? `${save.weeklyBoss.bestClearSec.toFixed(1)}s` : "—"}
+            </p>
+            <p>Tiers claimed: {(save.weeklyBoss?.tiersClaimed ?? []).join(", ") || "none"}</p>
+            <button
+              className="cta"
+              data-testid="weekly-deploy"
+              onClick={() => {
+                setWeeklyOpen(false);
+                onDeploy({
+                  difficulty: "easy",
+                  heroId: save.heroSelected,
+                  consumables: [],
+                  mapId: "boot_camp_proving_grounds",
+                  resume: null,
+                  weeklyBoss: true,
+                });
+              }}
+            >
+              DEPLOY HUNT
+            </button>
+            <button data-testid="weekly-close" onClick={() => setWeeklyOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

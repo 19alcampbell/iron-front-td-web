@@ -1,4 +1,6 @@
 export type DifficultyId = "easy" | "medium" | "hard" | "ironman";
+export type SpecialOpsId = "reverse" | "half_cash" | "air_assault" | "apopalypse";
+export type PowerId = "road_landmines" | "emp_stun" | "supply_drop" | "a10_carpet_bomb";
 export type TargetingMode = "first" | "last" | "close" | "strong" | "target_zone";
 export type DamageType =
   | "ballistic"
@@ -183,6 +185,10 @@ export interface MatchConfig {
   armoryRanks?: Record<string, number>;
   dailyModifier?: "armored" | "air" | "fast" | "hvt" | null;
   isDailyOp?: boolean;
+  specialOps?: SpecialOpsId | null;
+  sandbox?: boolean;
+  weeklyBoss?: boolean;
+  powers?: Partial<Record<PowerId, number>>;
 }
 
 export interface MatchSnapshot {
@@ -218,6 +224,11 @@ export interface MatchSnapshot {
   continueUsed: boolean;
   enemiesAlive: number;
   obstacles: { id: number; cleared: boolean; cost: number }[];
+  sandbox: boolean;
+  specialOps: SpecialOpsId | null;
+  weeklyBoss: boolean;
+  powers: Record<PowerId, number>;
+  powersDisabled: boolean;
 }
 
 export interface MatchResult {
@@ -246,4 +257,9 @@ export interface MatchResult {
   mvpTower: string | null;
   continueUsed: boolean;
   isDailyOp: boolean;
+  sandbox: boolean;
+  specialOps: SpecialOpsId | null;
+  weeklyBoss: boolean;
+  weeklyPhasesBroken: number;
+  weeklyKilled: boolean;
 }

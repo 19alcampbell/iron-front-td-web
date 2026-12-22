@@ -306,7 +306,9 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
     ctx.scale(view.scale, view.scale);
   }
   drawTerrain(ctx, sim.config.mapId ?? "boot_camp_proving_grounds");
+  drawScorches(ctx, sim);
   drawWeather(ctx, sim);
+  drawA10(ctx, sim);
   drawPathTelegraph(ctx, sim, view.rotated);
   drawHighGround(ctx, sim, view.rotated);
   drawObstacles(ctx, sim, view.rotated);
@@ -324,6 +326,34 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
     ctx.fillStyle = "rgba(242,183,5,0.12)";
     ctx.fillRect(0, 0, MAP_W, MAP_H);
   }
+  ctx.restore();
+}
+
+function drawScorches(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  for (const s of sim.scorches) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, s.life / s.maxLife) * 0.38;
+    ctx.fillStyle = "#1a120c";
+    ctx.beginPath();
+    ctx.ellipse(s.x, s.y, 16, 9, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawA10(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  if (sim.time > sim.a10Until || sim.a10Started <= 0) return;
+  const t = (sim.time - sim.a10Started) / 1.4;
+  const dist = BOOT_PATH.total * Math.max(0, Math.min(1, t));
+  const p = pointOnPath(BOOT_PATH, dist);
+  const ang = pathAngle(BOOT_PATH, dist);
+  ctx.save();
+  ctx.translate(p.x, p.y - 28);
+  ctx.rotate(ang);
+  ctx.fillStyle = "#c5ced6";
+  ctx.fillRect(-18, -4, 36, 8);
+  ctx.fillStyle = "#8b97a3";
+  ctx.fillRect(-6, -12, 10, 24);
   ctx.restore();
 }
 

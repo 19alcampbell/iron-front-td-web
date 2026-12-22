@@ -1,4 +1,4 @@
-import type { DifficultyId, Enemy, PlacedTower } from "../game/types";
+import type { DifficultyId, Enemy, PlacedTower, SpecialOpsId } from "../game/types";
 
 const RUN_KEY = "iron-front-td-run-v1";
 
@@ -9,6 +9,9 @@ export interface ActiveRunSave {
   isDailyOp?: boolean;
   continueUsed?: boolean;
   freeplay?: boolean;
+  specialOps?: SpecialOpsId | null;
+  sandbox?: boolean;
+  weeklyBoss?: boolean;
   heroId: string | null;
   consumables: string[];
   cash: number;
