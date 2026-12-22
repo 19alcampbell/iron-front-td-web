@@ -8,6 +8,7 @@ export interface ActiveRunSave {
   difficulty: DifficultyId;
   isDailyOp?: boolean;
   continueUsed?: boolean;
+  freeplay?: boolean;
   heroId: string | null;
   consumables: string[];
   cash: number;

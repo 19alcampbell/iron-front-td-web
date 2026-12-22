@@ -3,7 +3,7 @@ import { loadArt } from "./game/assets";
 import { applyAudioSettings, setMusicMode, sfx } from "./game/audio";
 import type { DifficultyId, MatchResult } from "./game/types";
 import { applyMatchResult, discover, loadSave, persist, type SaveData } from "./meta/save";
-import { clearActiveRun, type ActiveRunSave } from "./meta/runSave";
+import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "./meta/runSave";
 import { HomeScreen } from "./ui/HomeScreen";
 import { MatchScreen } from "./ui/MatchScreen";
 import { Debrief } from "./ui/Debrief";
@@ -32,6 +32,7 @@ export default function App() {
   const [payout, setPayout] = useState<{ warCredits: number; commandXp: number; commandStars: number; notes: string[] } | null>(null);
   const [motion, setMotion] = useState("");
   const prevScreen = useRef(screen);
+  const [portraitOk, setPortraitOk] = useState(() => sessionStorage.getItem("iron-front-portrait-ok") === "1");
 
   useEffect(() => {
     void loadArt();
@@ -49,6 +50,20 @@ export default function App() {
 
   return (
     <div className={`app-shell ${motion}`} onPointerDown={() => sfx.unlock()}>
+      {!portraitOk && (
+        <div className="rotate-banner" data-testid="rotate-banner">
+          <span>Rotate phone to Landscape for the best Iron Front experience</span>
+          <button
+            data-testid="play-portrait"
+            onClick={() => {
+              sessionStorage.setItem("iron-front-portrait-ok", "1");
+              setPortraitOk(true);
+            }}
+          >
+            Play in Portrait
+          </button>
+        </div>
+      )}
       {screen === "home" && (
         <HomeScreen
           save={save}
@@ -90,7 +105,6 @@ export default function App() {
               }
             }
             persist(next);
-            clearActiveRun();
             setSave({ ...next });
             setResult(res);
             setPayout(pay);
@@ -103,14 +117,30 @@ export default function App() {
         <Debrief
           result={result}
           payout={payout}
-          onHome={() => setScreen("home")}
+          onHome={() => {
+            clearActiveRun();
+            setScreen("home");
+          }}
           onRetry={() => {
+            clearActiveRun();
             setPending({
               difficulty: result.difficulty,
               heroId: result.heroId,
               consumables: [],
               mapId: result.mapId,
               resume: null,
+            });
+            setScreen("match");
+          }}
+          onFreeplay={() => {
+            const run = loadActiveRun();
+            if (!run) return;
+            setPending({
+              difficulty: run.difficulty,
+              heroId: run.heroId,
+              consumables: run.consumables,
+              mapId: run.mapId,
+              resume: { ...run, freeplay: true, waveActive: false },
             });
             setScreen("match");
           }}

@@ -16,11 +16,13 @@ export function Debrief({
   payout,
   onHome,
   onRetry,
+  onFreeplay,
 }: {
   result: MatchResult;
   payout: { warCredits: number; commandXp: number; commandStars: number; notes: string[] };
   onHome: () => void;
   onRetry: () => void;
+  onFreeplay?: () => void;
 }) {
   const stars = starsFor(result);
   const damage = Math.round(Object.values(result.damageByTower).reduce((sum, n) => sum + n, 0));
@@ -77,6 +79,11 @@ export function Debrief({
           </p>
         ))}
         <div className="debrief-actions">
+          {result.victory && onFreeplay && (
+            <button className="primary" data-testid="summary-freeplay" onClick={onFreeplay}>
+              CONTINUE INTO FREEPLAY
+            </button>
+          )}
           <button data-testid="summary-replay" onClick={onRetry}>
             Replay
           </button>

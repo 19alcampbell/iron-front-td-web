@@ -78,7 +78,10 @@ export class MatchSim {
   endWave: number;
   waveActive = false;
   paused = false;
-  speed: 1 | 2 = 1;
+  speed: 1 | 2 | 3 = 1;
+  freeplay = false;
+  weatherUntil = 0;
+  weatherWave = 0;
   time = 0;
   towers: PlacedTower[] = [];
   enemies: Enemy[] = [];
@@ -159,7 +162,7 @@ export class MatchSim {
     }
     let light = obstacleClearCost(difficulty);
     if (config.perks.includes("demolition_permit")) light = round5(light * 0.85);
-    this.obstacles = makeObstacles(light);
+    this.obstacles = makeObstacles(200);
     for (const c of config.consumables) this.consumableUses[c] = 0;
     this.startedAt = performance.now();
   }
@@ -183,6 +186,8 @@ export class MatchSim {
       waveActive: this.waveActive,
       paused: this.paused,
       speed: this.speed,
+      freeplay: this.freeplay,
+      weather: this.weatherLabel(),
       selectedTowerId: this.selectedTowerId,
       placingType: this.placingType,
       ghost: this.ghost,
@@ -209,7 +214,7 @@ export class MatchSim {
       heroLevel: this.heroLevel,
       heroXp: this.heroXp,
       heroXpNext: HERO_LEVEL_XP[Math.min(20, this.heroLevel + 1)] ?? HERO_LEVEL_XP[20],
-      canStartWave: !this.waveActive && !this.victory && !this.defeat && this.wave < this.endWave,
+      canStartWave: !this.waveActive && !this.victory && !this.defeat && (this.freeplay || this.wave < this.endWave),
       autoStart: this.autoStart,
       autoStartIn: this.autoStart && this.autoStartAt > this.time ? this.autoStartAt - this.time : 0,
       message: this.time < this.messageUntil ? this.message : null,
@@ -296,7 +301,22 @@ export class MatchSim {
   }
 
   toggleSpeed(): void {
-    this.speed = this.speed === 1 ? 2 : 1;
+    this.speed = this.speed === 1 ? 2 : this.speed === 2 ? 3 : 1;
+  }
+
+  enterFreeplay(): void {
+    this.freeplay = true;
+    this.victory = false;
+    this.paused = false;
+    this.note("Freeplay unlocked — endless waves ahead", 3);
+  }
+
+  weatherLabel(): string | null {
+    if (this.time >= this.weatherUntil) return null;
+    const mapId = this.config.mapId ?? "";
+    if (mapId === "desert_highway") return "SANDSTORM: -15% Range (Radar Immune)";
+    if (mapId === "frozen_missile_silo") return "BLIZZARD: -15% Range (Radar Immune)";
+    return null;
   }
 
   setAutoStart(v: boolean): void {
@@ -445,8 +465,11 @@ export class MatchSim {
       return;
     }
     this.cash -= o.cost;
-    o.clearingUntil = this.time + 2;
-    this.note("Clearing sandbags…");
+    o.cleared = true;
+    o.clearingUntil = 0;
+    this.burst(o.x, o.y, "#C4A46A", 16);
+    this.note("Obstacle cleared");
+    sfx.place();
   }
 
   cancelClearObstacle(): void {
@@ -521,7 +544,7 @@ export class MatchSim {
 
   startWave(): void {
     if (this.waveActive || this.victory || this.defeat) return;
-    if (this.wave >= this.endWave && !this.replayPending) return;
+    if (this.wave >= this.endWave && !this.replayPending && !this.freeplay) return;
     if (this.waveActive === false && this.enemies.length > 0) {
       const bonus = Math.min(60, 10 + this.wave + 1);
       this.cash += bonus;
@@ -530,6 +553,11 @@ export class MatchSim {
     if (this.replayPending) this.replayPending = false;
     else this.wave += 1;
     this.waveActive = true;
+    const mapId = this.config.mapId ?? "";
+    if ((mapId === "desert_highway" || mapId === "frozen_missile_silo") && this.wave % 8 === 0) {
+      this.weatherUntil = this.time + 10;
+      this.weatherWave = this.wave;
+    }
     sfx.wave();
     this.selectedTowerId = null;
     this.autoStartAt = 0;
@@ -859,7 +887,7 @@ export class MatchSim {
     if (this.paused || this.victory || this.defeat) return;
     this.acc += dtReal * this.speed;
     let steps = 0;
-    while (this.acc >= STEP && steps < 8) {
+    while (this.acc >= STEP && steps < 24) {
       this.step(STEP);
       this.acc -= STEP;
       steps++;
@@ -916,12 +944,14 @@ export class MatchSim {
     const hpMul = hpScaleForWave(this.wave);
     const spdMul =
       speedScaleForWave(this.wave) *
+      (this.freeplay && this.wave > this.endWave ? Math.min(1.5, 1 + 0.015 * (this.wave - this.endWave)) : 1) *
       difficultyById[this.config.difficulty].enemy_speed_multiplier *
       mapSpeedMultiplier(this.config.mapId) *
       mapEnemySpeedModifier(this.config.mapId);
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
-    const hp = Math.max(1, Math.round(def.hp * hpMul));
+    const freeplayMul = this.freeplay && this.wave > this.endWave ? Math.pow(1.08, this.wave - this.endWave) : 1;
+    const hp = Math.max(1, Math.round(def.hp * hpMul * freeplayMul));
     if (typeId === "airborne_commando" && dist <= 0 && parentId == null) {
       dist = BOOT_PATH.total * (0.3 + Math.random() * 0.2);
     }
@@ -1019,10 +1049,8 @@ export class MatchSim {
       };
     }
     const stats = applyTowerMastery(mergeStats(t.typeId, t.pathA, t.pathB), t.typeId, this.config.towerMastery);
-    if (t.onHighGround && (t.typeId === "rifle_squad" || t.typeId === "flak_cannon")) {
-      const upgraded = t.pathA >= 2 || t.pathB >= 2;
-      stats.range *= upgraded ? 1.2 : 1.15;
-    }
+    if (t.onHighGround && stats.range < 90) stats.range *= 1.15;
+    if (this.weatherLabel() && !stats.stealthDetect && t.typeId !== "radar_command_post" && stats.range < 90) stats.range *= 0.85;
     if (t.onHighGround && t.typeId === "sniper_nest") stats.fireRate *= 1.1;
     if (this.config.perks.includes("ext_drills") && t.typeId === "rifle_squad") stats.fireRate *= 1.05;
     if (this.config.perks.includes("marksman_school") && t.typeId === "sniper_nest") stats.pierce += 1;
@@ -1706,7 +1734,11 @@ export class MatchSim {
       if (this.config.difficulty !== "easy" && this.wave % 10 === 0) {
         this.crate = { x: 480, y: 270, until: this.time + 8 + (this.config.perks.includes("crate_spotter") ? 3 : 0) };
       }
-      if (this.wave >= this.endWave) {
+      if (this.freeplay && this.wave > this.endWave && (this.wave - this.endWave) % 10 === 0) {
+        this.cash += 75;
+        this.note("Freeplay bonus +$75");
+      }
+      if (!this.freeplay && this.wave >= this.endWave) {
         this.victory = true;
         sfx.victory();
       } else if (this.autoStart) {
@@ -1813,13 +1845,15 @@ export class MatchSim {
       timestamp: Date.now(),
       isDailyOp: Boolean(this.config.isDailyOp),
       continueUsed: this.continueUsed,
+      freeplay: this.freeplay,
     };
   }
 
   restoreRun(run: ActiveRunSave): void {
     this.config = { ...this.config, mapId: run.mapId };
     setActiveMap(run.mapId);
-    this.obstacles = makeObstacles(obstacleClearCost(this.config.difficulty));
+    this.obstacles = makeObstacles(200);
+    this.freeplay = Boolean(run.freeplay);
     this.cash = run.cash;
     this.lives = run.lives;
     this.maxLives = run.maxLives;

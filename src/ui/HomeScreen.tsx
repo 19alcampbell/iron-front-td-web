@@ -55,6 +55,18 @@ function traitOf(map: (typeof mapsDesign.maps)[number]): string {
   return "1 Lane";
 }
 
+const ACHIEVEMENTS = [
+  { id: "first_blood", name: "First Blood", goal: 1, wc: 50, gs: 0, reward: "+50 WC", progress: (s: SaveData) => s.stats.enemiesDestroyed },
+  { id: "boss_slayer", name: "Boss Slayer", goal: 1, wc: 100, gs: 0, reward: "+100 WC", progress: (s: SaveData) => s.stats.bossesDefeated },
+  { id: "ironman_victor", name: "Ironman Victor", goal: 1, wc: 0, gs: 15, reward: "+15 GS", progress: (s: SaveData) => Object.values(s.medals).some((m) => m.includes("black_ops_star")) ? 1 : 0 },
+  { id: "freeplay_veteran", name: "Freeplay Veteran W100", goal: 100, wc: 250, gs: 0, reward: "+250 WC", progress: (s: SaveData) => s.career?.highestWave ?? 0 },
+  { id: "master_tactician", name: "Master Tactician", goal: 10, wc: 150, gs: 0, reward: "+150 WC", progress: (s: SaveData) => s.stats.matchesWon },
+  { id: "air_hunter", name: "Air Hunter", goal: 25, wc: 75, gs: 0, reward: "+75 WC", progress: (s: SaveData) => s.stats.airDestroyed },
+  { id: "stealth_breaker", name: "Stealth Breaker", goal: 15, wc: 75, gs: 0, reward: "+75 WC", progress: (s: SaveData) => s.stats.stealthDestroyed },
+  { id: "heavy_breaker", name: "Heavy Breaker", goal: 20, wc: 100, gs: 0, reward: "+100 WC", progress: (s: SaveData) => s.stats.heavyDestroyed },
+  { id: "campaign_victor", name: "Campaign Victor", goal: 1, wc: 80, gs: 0, reward: "+80 WC", progress: (s: SaveData) => s.stats.matchesWon },
+];
+
 function dockIcon(id: string): string {
   if (id === "maps") return "▣";
   if (id === "load") return "▤";
@@ -86,6 +98,8 @@ export function HomeScreen({
   const [towerId, setTowerId] = useState("rifle_squad");
   const [techId, setTechId] = useState("logistics");
   const [masteryOpen, setMasteryOpen] = useState(false);
+  const [medalsOpen, setMedalsOpen] = useState(false);
+  const [medalTab, setMedalTab] = useState<"campaign" | "service">("campaign");
   const [run, setRun] = useState<ActiveRunSave | null>(() => loadActiveRun());
   const [dailyOpen, setDailyOpen] = useState(false);
   const [countdown, setCountdown] = useState(() => formatCountdown(msUntilTomorrow()));
@@ -189,6 +203,9 @@ export function HomeScreen({
           <button className="hq-icon-btn" data-testid="active-hero-badge" onClick={() => openSection("heroes")}>
             <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
             <span>HERO</span>
+          </button>
+          <button className="hq-icon-btn" data-testid="medals-open" onClick={() => setMedalsOpen(true)}>
+            <span>MEDALS</span>
           </button>
           <SettingsGear save={save} onSave={onSave} />
         </div>
@@ -345,7 +362,7 @@ export function HomeScreen({
                           </small>
                         </span>
                         <em className={locked ? "locked" : medals.length ? "stars" : "ready"}>
-                          {locked ? "LOCKED" : medals.length ? "★★★" : "READY"}
+                          {locked ? "LOCKED" : `BEST: W${save.bestWaveByMap?.[m.id] ?? 0}`}
                         </em>
                       </button>
                     );
@@ -368,7 +385,7 @@ export function HomeScreen({
               </div>
               <div className="ops-diff-head">
                 <b>DIFFICULTY</b>
-                <span>BEST: {(save.medals[selectedMap.id] ?? []).length ? "★★★" : "—"}</span>
+                <span data-testid="map-best">BEST: W{save.bestWaveByMap?.[selectedMap.id] ?? 0}</span>
               </div>
               <div className="ops-diffs">
                 {(
@@ -512,6 +529,64 @@ export function HomeScreen({
             ))}
           </nav>
         </>
+      )}
+
+      {medalsOpen && (
+        <div className="daily-modal" data-testid="medals-modal">
+          <div className="daily-sheet medals-sheet">
+            <h2>MEDALS</h2>
+            <div className="path-tabs" style={{ display: "flex" }}>
+              <button className={medalTab === "campaign" ? "on" : ""} data-testid="medal-tab-campaign" onClick={() => setMedalTab("campaign")}>Campaign Medals</button>
+              <button className={medalTab === "service" ? "on" : ""} data-testid="medal-tab-service" onClick={() => setMedalTab("service")}>Service Record</button>
+            </div>
+            {medalTab === "campaign" && mapsDesign.maps.map((m) => (
+              <div key={m.id} className="medal-map" data-testid={`medal-map-${m.id}`}>
+                <b>{m.name}</b>
+                <span>
+                  {(["bronze", "silver", "gold", "black_ops_star"] as const).map((id, i) => (
+                    <i key={id} className={(save.medals[m.id] ?? []).includes(id) ? "on" : ""}>{["EASY", "MED", "HARD", "IRONMAN"][i]}</i>
+                  ))}
+                </span>
+                <em>BEST W{save.bestWaveByMap?.[m.id] ?? 0}</em>
+              </div>
+            ))}
+            {medalTab === "service" && (
+              <div data-testid="service-record">
+                <p>Total Enemies Defeated: {save.stats.enemiesDestroyed}</p>
+                <p>Bosses Destroyed: {save.stats.bossesDefeated}</p>
+                <p>Total Damage Dealt: {Math.round(save.career?.damageDealt ?? 0)}</p>
+                <p>Highest Wave: {save.career?.highestWave ?? 0}</p>
+                {ACHIEVEMENTS.map((ach) => {
+                  const progress = ach.progress(save);
+                  const claimed = Boolean(save.achievements?.[ach.id]?.claimed);
+                  return (
+                    <div key={ach.id} className="mastery-row">
+                      <div>
+                        <b>{ach.name}</b>
+                        <small>{progress}/{ach.goal} · {ach.reward}</small>
+                      </div>
+                      <button
+                        data-testid={`claim-${ach.id}`}
+                        disabled={claimed || progress < ach.goal}
+                        onClick={() => {
+                          const next = { ...save, achievements: { ...save.achievements }, warCredits: save.warCredits, goldStars: save.goldStars };
+                          if (claimed || progress < ach.goal) return;
+                          next.achievements[ach.id] = { progress, claimed: true };
+                          next.warCredits += ach.wc;
+                          next.goldStars += ach.gs;
+                          commit(next);
+                        }}
+                      >
+                        {claimed ? "CLAIMED" : "CLAIM"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <button data-testid="medals-close" onClick={() => setMedalsOpen(false)}>Close</button>
+          </div>
+        </div>
       )}
 
       {dailyOpen && (

@@ -44,6 +44,8 @@ export interface SaveData {
   inventory: Record<string, number>;
   medals: Record<string, string[]>;
   bestWave: Record<string, number>;
+  bestWaveByMap: Record<string, number>;
+  career: { damageDealt: number; highestWave: number };
   achievements: Record<string, { progress: number; claimed: boolean }>;
   stats: {
     matchesPlayed: number;
@@ -138,6 +140,8 @@ function defaultSave(): SaveData {
     },
     medals: { boot_camp_proving_grounds: [] },
     bestWave: {},
+    bestWaveByMap: {},
+    career: { damageDealt: 0, highestWave: 0 },
     achievements: {},
     stats: {
       matchesPlayed: 0,
@@ -201,6 +205,8 @@ export function loadSave(): SaveData {
     if (typeof parsed.commandStars !== "number") parsed.commandStars = 30;
     if (!parsed.towerMastery || typeof parsed.towerMastery !== "object") parsed.towerMastery = {};
     if (!parsed.armoryRanks || typeof parsed.armoryRanks !== "object") parsed.armoryRanks = {};
+    if (!parsed.bestWaveByMap || typeof parsed.bestWaveByMap !== "object") parsed.bestWaveByMap = {};
+    if (!parsed.career || typeof parsed.career !== "object") parsed.career = { damageDealt: 0, highestWave: 0 };
     if (parsed.dailyOpsDate !== null && typeof parsed.dailyOpsDate !== "string") parsed.dailyOpsDate = null;
     if (parsed.lastMatch) {
       parsed.lastMatch = { ...parsed.lastMatch, difficulty: normalizeDifficulty(parsed.lastMatch.difficulty) };
@@ -427,6 +433,10 @@ export function applyMatchResult(save: SaveData, result: MatchResult): { warCred
   const medalKey = `${result.mapId}:${difficulty}`;
   const prevBest = save.bestWave[medalKey] ?? 0;
   save.bestWave[medalKey] = Math.max(prevBest, result.victory ? result.endWave : result.wave);
+  const reached = result.victory ? Math.max(result.endWave, result.wave) : result.wave;
+  save.bestWaveByMap[result.mapId] = Math.max(save.bestWaveByMap[result.mapId] ?? 0, reached);
+  save.career.highestWave = Math.max(save.career.highestWave ?? 0, reached);
+  save.career.damageDealt = (save.career.damageDealt ?? 0) + Object.values(result.damageByTower).reduce((sum, n) => sum + n, 0);
   const medals = save.medals[result.mapId] ?? [];
   const medalId =
     difficulty === "easy" ? "bronze" : difficulty === "medium" ? "silver" : difficulty === "hard" ? "gold" : "black_ops_star";

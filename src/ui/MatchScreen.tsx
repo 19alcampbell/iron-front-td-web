@@ -10,6 +10,7 @@ import {
   waveDef,
   upgradeCost,
   priceOf,
+  enemyDesignById,
 } from "../game/catalog";
 import { artUrl, enemyIconPath, heroPortraitPath, loadArt, towerIconPath } from "../game/assets";
 import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
@@ -84,6 +85,7 @@ export function MatchScreen({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<MatchSim | null>(null);
   const [hud, setHud] = useState<MatchSnapshot | null>(null);
+  const [waveOpen, setWaveOpen] = useState(false);
   const [leakFlash, setLeakFlash] = useState(false);
   const [cashPulse, setCashPulse] = useState(false);
   const prevLives = useRef<number | null>(null);
@@ -181,6 +183,7 @@ export function MatchScreen({
       dailyModifier: pending.dailyModifier ?? null,
     });
     if (pending.resume) sim.restoreRun(pending.resume);
+    if (pending.resume?.freeplay) sim.enterFreeplay();
     simRef.current = sim;
     (window as Window & { __ironFrontSim?: MatchSim }).__ironFrontSim = sim;
     lastWaveActive.current = sim.waveActive;
@@ -239,6 +242,7 @@ export function MatchScreen({
       }
       if ((sim.victory || sim.defeat) && !sim.lastStandOpen && !finished.current) {
         finished.current = true;
+        persistActiveRun(sim.exportRun(awardedWaves.current));
         setTimeout(() => onFinishedRef.current(sim.result(), [...sim.discovered]), 700);
       }
       raf = requestAnimationFrame(loop);
@@ -336,6 +340,29 @@ export function MatchScreen({
     dragging.current = true;
     setShopOpen(false);
     setHud(s.snapshot());
+    const move = (ev: PointerEvent) => {
+      const canvas = canvasRef.current;
+      if (!canvas || !simRef.current?.placingType) return;
+      const p = canvasToWorld(canvas, ev.clientX, ev.clientY);
+      simRef.current.moveGhost(p.x, p.y, false);
+      updateConfirm(simRef.current);
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      const canvas = canvasRef.current;
+      const simNow = simRef.current;
+      if (!canvas || !simNow) return;
+      const p = canvasToWorld(canvas, ev.clientX, ev.clientY);
+      simNow.moveGhost(p.x, p.y, false);
+      if (simNow.ghost?.valid) simNow.confirmPlace();
+      else simNow.cancelPlace();
+      dragging.current = false;
+      setConfirmPos(null);
+      setHud(simNow.snapshot());
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   }
 
   function updateConfirm(s: MatchSim) {
@@ -357,14 +384,14 @@ export function MatchScreen({
         <div className="hud-cluster stats">
           <div className={`hud-chip lives ${leakFlash ? "flash" : ""}`} data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>
           <div className={`hud-chip cash ${cashPulse ? "pulse" : ""}`} data-testid="hud-cash"><span>$</span>{(hud?.cash ?? 0).toLocaleString()}</div>
-          <div className="hud-chip wave">
-            WAVE {hud?.wave ?? 0} / {hud?.endWave ?? diff.end_wave}
+          <button className="hud-chip wave" data-testid="wave-pill" onClick={() => setWaveOpen((v) => !v)}>
+            WAVE {hud?.wave ?? 0} / {hud?.freeplay ? "∞" : (hud?.endWave ?? diff.end_wave)}
             {hud?.bossIncoming && <img className="boss-pip" src={artUrl(enemyIconPath("m1_titan_heavy_dropship"))} alt="" />}
-          </div>
+          </button>
         </div>
         <div className="hud-cluster controls">
-          <button className={`hud-btn speed ${hud?.speed === 2 ? "on" : ""}`} data-testid="hud-speed" onClick={() => simRef.current?.toggleSpeed()}>
-            {hud?.speed === 2 ? "2× SPD" : "1×"}
+          <button className={`hud-btn speed ${hud?.speed === 2 ? "on" : ""} ${hud?.speed === 3 ? "fast" : ""}`} data-testid="hud-speed" onClick={() => simRef.current?.toggleSpeed()}>
+            {hud?.speed === 3 ? "3× SPD" : hud?.speed === 2 ? "2× SPD" : "1×"}
           </button>
           <button
             className={`hud-btn auto ${hud?.autoStart ? "on" : ""}`}
@@ -404,6 +431,20 @@ export function MatchScreen({
         </div>
       </div>
       {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
+      {hud?.weather && <div className="weather-pill" data-testid="weather-pill">{hud.weather}</div>}
+      {waveOpen && (
+        <div className="wave-pop" data-testid="wave-breakdown">
+          <b>NEXT WAVE {(hud?.waveActive ? hud.wave : (hud?.wave ?? 0) + 1)}</b>
+          {waveDef(Math.max(1, hud?.waveActive ? hud.wave : (hud?.wave ?? 0) + 1)).groups.map((g) => (
+            <div key={g.enemy_id} className="wave-row">
+              <img src={artUrl(enemyIconPath(g.enemy_id))} alt="" />
+              <span>{enemyDesignById[g.enemy_id]?.name ?? g.enemy_id}</span>
+              <em>×{g.count}</em>
+            </div>
+          ))}
+          <button data-testid="wave-close" onClick={() => setWaveOpen(false)}>Close</button>
+        </div>
+      )}
       {hud?.boss && (
         <div className="boss-bar" data-testid="boss-bar">
           <img src={artUrl(enemyIconPath(hud.boss.typeId))} alt="" />
@@ -436,7 +477,8 @@ export function MatchScreen({
       {hud?.message && <div className="match-toast">{hud.message}</div>}
       {hud?.pendingObstacle && (
         <div className="obstacle-pop">
-          <b>Clear Sandbags — ${hud.pendingObstacle.cost}</b>
+          <b>CLEAR OBSTACLE · ${hud.pendingObstacle.cost}</b>
+          <small>Opens prime chokepoint firing position</small>
           <div>
             <button
               onClick={() => {
@@ -585,6 +627,7 @@ export function MatchScreen({
                   key={t.id}
                   className={`shop-card ${hud?.placingType === t.id ? "active" : ""} ${poor ? "poor" : ""} ${radio?.id === "w1" && t.id === "rifle_squad" ? "pulse" : ""} ${radio?.id === "w12" && (t.id === "radar_command_post" || t.id === "mortar_battery") ? "pulse" : ""}`}
                   data-testid={`shop-${t.id}`}
+                  onPointerDown={(e) => beginShopDrag(t.id, e)}
                   onClick={() => {
                     simRef.current?.beginPlace(t.id);
                     setShopOpen(false);
@@ -861,6 +904,7 @@ function UpgradeDrawer({
           <strong>{design?.name}</strong>
           <span>
             Lv {t.pathA}-{t.pathB} · {Math.round(stats.damage)} DMG
+            {t.onHighGround ? " · HIGH GROUND +15% RNG" : ""}
           </span>
           <div className="inspector-pills">
             <button

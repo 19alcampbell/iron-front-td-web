@@ -238,6 +238,7 @@ export function waveDef(wave: number): WaveDef {
       { enemy_id: "m1_titan_heavy_dropship", count: 1 + Math.floor(extra / 4), spacing_sec: 5, start_delay_sec: 0 },
       { enemy_id: "shielded_siege_walker", count: 8 + extra, spacing_sec: 1.1, start_delay_sec: 3 },
       { enemy_id: "reactive_armor_tank", count: 10 + extra, spacing_sec: 0.9, start_delay_sec: 2 },
+      { enemy_id: "main_battle_tank", count: 6 + extra, spacing_sec: 1.2, start_delay_sec: 1 },
     ].filter((g) => g.count > 0),
     milestone_note: wave === 100 ? "BLACK OPS FINALE" : `Freeplay Wave ${wave}`,
   };

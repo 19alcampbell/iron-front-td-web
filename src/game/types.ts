@@ -191,7 +191,9 @@ export interface MatchSnapshot {
   endWave: number;
   waveActive: boolean;
   paused: boolean;
-  speed: 1 | 2;
+  speed: 1 | 2 | 3;
+  freeplay: boolean;
+  weather: string | null;
   selectedTowerId: number | null;
   placingType: string | null;
   ghost: { x: number; y: number; valid: boolean } | null;

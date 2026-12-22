@@ -306,6 +306,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
     ctx.scale(view.scale, view.scale);
   }
   drawTerrain(ctx, sim.config.mapId ?? "boot_camp_proving_grounds");
+  drawWeather(ctx, sim);
   drawPathTelegraph(ctx, sim, view.rotated);
   drawHighGround(ctx, sim, view.rotated);
   drawObstacles(ctx, sim, view.rotated);
@@ -322,6 +323,18 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
   if (sim.targetingAbility) {
     ctx.fillStyle = "rgba(242,183,5,0.12)";
     ctx.fillRect(0, 0, MAP_W, MAP_H);
+  }
+  ctx.restore();
+}
+
+function drawWeather(ctx: CanvasRenderingContext2D, sim: MatchSim) {
+  if (!sim.weatherLabel()) return;
+  ctx.save();
+  ctx.fillStyle = sim.config.mapId === "frozen_missile_silo" ? "rgba(210,230,255,0.16)" : "rgba(196,164,106,0.18)";
+  for (let i = 0; i < 40; i++) {
+    const x = ((sim.time * 80 + i * 97) % MAP_W);
+    const y = ((i * 53 + sim.time * 40) % MAP_H);
+    ctx.fillRect(x, y, 18, 2);
   }
   ctx.restore();
 }
@@ -458,7 +471,7 @@ function uprightLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y:
 }
 
 function drawHighGround(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolean) {
-  const show = Boolean(sim.placingType) || Boolean(sim.selected()?.onHighGround);
+  const show = true;
   if (!show) return;
   ctx.save();
   ctx.beginPath();
@@ -472,7 +485,7 @@ function drawHighGround(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: b
     ctx.fillStyle = "rgba(20,26,33,0.45)";
     ctx.font = "700 11px Barlow Condensed, sans-serif";
     ctx.textAlign = "center";
-    uprightLabel(ctx, "HIGH GROUND", zone.cx, zone.cy + 4, rotated);
+    uprightLabel(ctx, "▲ HIGH GROUND", zone.cx, zone.cy + 4, rotated);
   }
   if (sim.placingType === "naval_gunboat") {
     ctx.strokeStyle = "rgba(90, 190, 230, 0.85)";
