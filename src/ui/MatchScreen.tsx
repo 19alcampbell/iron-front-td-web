@@ -52,21 +52,21 @@ const SHOP = [
   { id: "rifle_squad", short: "Rifle" },
   { id: "sniper_nest", short: "Sniper" },
   { id: "bazooka_team", short: "Bazooka" },
-  { id: "flak_cannon", short: "Flak" },
+  { id: "flak_cannon", short: "AA Battery" },
   { id: "mortar_battery", short: "Mortar" },
-  { id: "radar_command_post", short: "Radar" },
-  { id: "flamethrower_bunker", short: "Flame" },
-  { id: "supply_depot", short: "Supply" },
+  { id: "radar_command_post", short: "Radar Post" },
+  { id: "flamethrower_bunker", short: "Flamethrower" },
+  { id: "supply_depot", short: "Supply Depot" },
   { id: "combat_engineer", short: "Engineer" },
-  { id: "attack_helicopter", short: "Heli" },
-  { id: "airstrike_hangar", short: "Hangar" },
+  { id: "attack_helicopter", short: "Apache" },
+  { id: "airstrike_hangar", short: "Artillery" },
   { id: "naval_gunboat", short: "Gunboat" },
   { id: "cryo_emp_tower", short: "Cryo" },
   { id: "railgun_emplacement", short: "Railgun" },
   { id: "heavy_mg_nest", short: "MG Nest" },
   { id: "drone_operator_squad", short: "Drones" },
   { id: "ranger_barracks", short: "Rangers" },
-  { id: "javelin_atgm_team", short: "Javelin" },
+  { id: "javelin_atgm_team", short: "Missile Pod" },
 ];
 
 export function MatchScreen({
@@ -636,7 +636,7 @@ export function MatchScreen({
                 >
                   <img src={artUrl(towerIconPath(t.id))} alt="" />
                   <span>
-                    <b>{design?.name ?? t.short}</b>
+                    <b>{t.short}</b>
                     <small>{design?.role}</small>
                   </span>
                   <em>${cost}</em>
@@ -655,7 +655,7 @@ export function MatchScreen({
               >
                 <img src={artUrl(heroPortraitPath(pending.heroId))} alt="" />
                 <span>
-                  <b>{heroById[pending.heroId]?.name ?? "Hero"}</b>
+                  <b>General</b>
                   <small>{heroById[pending.heroId]?.role}</small>
                 </span>
                 <em>${simRef.current?.placeCost("hero") ?? heroById[pending.heroId]?.deployCostCash ?? 300}</em>
