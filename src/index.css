@@ -186,11 +186,24 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   position: absolute; top: 0; left: 0; right: 0; z-index: 9;
   display: flex; gap: 8px; align-items: center;
   padding: calc(6px + var(--safe-t)) calc(10px + var(--safe-r)) 6px calc(10px + var(--safe-l));
-  background: linear-gradient(180deg, rgba(20,26,33,0.95), rgba(20,26,33,0.7));
+  background: linear-gradient(180deg, rgba(18,24,32,0.96), rgba(18,24,32,0.78));
+  border-bottom: 1px solid #3B4656;
 }
-.hud-chip, .hud-btn { background: #1c2530; border: 1px solid #314050; color: var(--text); border-radius: 10px; min-height: 36px; padding: 6px 10px; font-weight: 700; }
-.hud-chip.cash { color: var(--brass); }
-.hud-chip.lives { color: #ff7b7d; }
+.hud-chip, .hud-btn {
+  background: linear-gradient(180deg, #1b2430, #141A21); border: 1px solid #3B4656; color: var(--text);
+  border-radius: 10px; min-height: 44px; padding: 6px 10px; font-weight: 700;
+  font-variant-numeric: tabular-nums; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 10px rgba(0,0,0,0.28);
+}
+.hud-chip { display: inline-flex; align-items: center; gap: 6px; }
+.hud-chip.cash { color: #F2B705; }
+.hud-chip.lives { color: #EF4444; }
+.hud-chip.wave { color: #7EB6FF; }
+.start-wave { background: #22C55E; }
+.upgrade-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.upgrade-chips i { font-style: normal; font-size: 10px; letter-spacing: 0.04em; border: 1px solid #3B4656; border-radius: 999px; padding: 1px 6px; color: #F2B705; }
+.upgrade-copy small { display: block; color: #c5d0da; font-size: 11px; }
+.drawer-close { min-width: 36px; min-height: 36px; }
+.towers-toggle { min-height: 44px; }
 .boss-bar { position: absolute; top: 52px; left: 12%; right: 12%; z-index: 4; background: rgba(20,26,33,0.9); border: 1px solid var(--crimson); border-radius: 10px; padding: 6px 10px; }
 .boss-track { height: 10px; background: #2a1a1c; border-radius: 99px; overflow: hidden; margin-top: 4px; }
 .boss-track.segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: transparent; height: 12px; }

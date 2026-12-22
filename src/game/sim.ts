@@ -40,6 +40,7 @@ import {
   TOWER_RADIUS,
 } from "./map";
 import { sfx } from "./audio";
+import { enemyPayout } from "./enemyEconomy";
 import type {
   AbilityButton,
   DamageType,
@@ -895,8 +896,8 @@ export class MatchSim {
       parentId,
       spawnedAt: this.time,
       isBoss: def.class === "boss",
-      leakValue: def.total_leak_value,
-      cash: def.layer_pop_cash,
+      leakValue: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).leak,
+      cash: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty,
       radius: def.class === "boss" ? 28 : def.class === "heavy_armor" ? 16 : def.class === "infantry" ? 9 : 13,
       domain: def.domain as "ground" | "air",
       angle: pathAngle(BOOT_PATH, dist),
@@ -925,7 +926,7 @@ export class MatchSim {
         this.lives -= e.leakValue;
         this.leaks += 1;
         sfx.leak();
-        this.floatCash(MAP_W - 40, 70, `-${e.leakValue}`, "#D9383A");
+        this.floatCash(MAP_W - 40, 70, `-${e.leakValue} ♥`, "#D9383A");
         continue;
       }
       remain.push(e);
@@ -1519,7 +1520,7 @@ export class MatchSim {
   kill(e: Enemy): void {
     if (!this.enemies.includes(e)) return;
     this.enemies = this.enemies.filter((x) => x.id !== e.id);
-    const cash = e.cash * popCashMultiplier(this.wave);
+    const cash = e.cash;
     this.cash += cash;
     this.enemiesDestroyed += 1;
     if (hasTrait(e, "stealth")) this.stealthDestroyed += 1;

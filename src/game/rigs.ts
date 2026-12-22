@@ -434,38 +434,58 @@ function drawAirRigLocal(ctx: CanvasRenderingContext2D, e: Enemy, sim: MatchSim)
   if (!bomber) {
     const spin = sim.time * 28 + e.id;
     ctx.save();
-    ctx.globalAlpha = 0.28;
-    ctx.fillStyle = "#D5DEE6";
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = "#1A2420";
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 26 * scale, 7 * scale, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(2, 0, 24 * scale, 6 * scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
     ctx.save();
     ctx.rotate(spin);
-    ctx.strokeStyle = "rgba(230,236,240,0.9)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#243028";
+    ctx.lineWidth = 2.4;
     for (let i = 0; i < 4; i++) {
       ctx.rotate(Math.PI / 2);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(24 * scale, 0);
+      ctx.lineTo(22 * scale, 0);
       ctx.stroke();
     }
     ctx.restore();
     ink(ctx);
   }
 
-  ctx.fillStyle = bomber ? "#3A4450" : heavy ? "#5C6772" : "#6D7C88";
-  ctx.beginPath();
-  ctx.moveTo(22 * scale, 0);
-  ctx.lineTo(-16 * scale, -9 * scale);
-  ctx.lineTo(-10 * scale, 0);
-  ctx.lineTo(-16 * scale, 9 * scale);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = STEEL;
-  ctx.fillRect(-4, -2.2, 12 * scale, 4.4);
+  if (bomber) {
+    ctx.fillStyle = "#3A4450";
+    ctx.beginPath();
+    ctx.moveTo(22 * scale, 0);
+    ctx.lineTo(-16 * scale, -9 * scale);
+    ctx.lineTo(-10 * scale, 0);
+    ctx.lineTo(-16 * scale, 9 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = heavy ? "#3E4A3A" : "#3F5234";
+    ctx.beginPath();
+    ctx.ellipse(2, 0, 16 * scale, 7 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#1C2830";
+    ctx.beginPath();
+    ctx.ellipse(10 * scale, 0, 6 * scale, 4.2 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#2C3A30";
+    ctx.fillRect(-22 * scale, -1.6, 14 * scale, 3.2);
+    ctx.strokeRect(-22 * scale, -1.6, 14 * scale, 3.2);
+    ctx.fillStyle = "#4A4030";
+    ctx.fillRect(-2, -9 * scale, 8 * scale, 3);
+    ctx.fillRect(-2, 6 * scale, 8 * scale, 3);
+    ctx.strokeRect(-2, -9 * scale, 8 * scale, 3);
+    ctx.strokeRect(-2, 6 * scale, 8 * scale, 3);
+  }
 
   if (!bomber) {
     ctx.save();

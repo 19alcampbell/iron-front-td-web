@@ -255,10 +255,8 @@ export function speedScaleForWave(wave: number): number {
 }
 
 export function popCashMultiplier(wave: number): number {
-  if (wave <= 50) return 1;
-  if (wave <= 60) return 0.5;
-  if (wave <= 85) return 0.2;
-  return 0.1;
+  void wave;
+  return 1;
 }
 
 export function traitLabel(trait: TraitId | string): string {
