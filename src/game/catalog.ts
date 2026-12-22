@@ -246,13 +246,12 @@ export function waveDef(wave: number): WaveDef {
 
 export function hpScaleForWave(wave: number): number {
   if (wave <= 85) return 1;
-  if (wave <= 110) return Math.pow(1.08, wave - 85);
-  return Math.pow(1.08, 25) * Math.pow(1.12, wave - 110);
+  return Math.pow(1.055, wave - 85);
 }
 
 export function speedScaleForWave(wave: number): number {
   if (wave <= 85) return 1;
-  return Math.min(1.6, 1 + 0.02 * (wave - 85));
+  return Math.min(1.45, 1 + 0.02 * (wave - 85));
 }
 
 export function popCashMultiplier(wave: number): number {

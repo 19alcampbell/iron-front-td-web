@@ -7,9 +7,9 @@ export interface WeeklyBossDef {
 }
 
 export const WEEKLY_BOSSES: WeeklyBossDef[] = [
-  { id: "iron_leviathan", name: "Iron Leviathan", role: "Armored Siege", typeId: "leviathan_mobile_command_landship", hp: 4200 },
-  { id: "phantom_dreadnought", name: "Phantom Dreadnought", role: "Stealth Air", typeId: "phantom_stealth_bomber", hp: 3600 },
-  { id: "valkyrie_prime", name: "Valkyrie Prime", role: "Shielded Gunship", typeId: "valkyrie_gunship_fortress", hp: 4800 },
+  { id: "iron_leviathan", name: "Iron Leviathan", role: "Armored Siege", typeId: "leviathan_mobile_command_landship", hp: 52000 },
+  { id: "phantom_dreadnought", name: "Phantom Dreadnought", role: "Stealth Air", typeId: "phantom_stealth_bomber", hp: 45000 },
+  { id: "valkyrie_prime", name: "Valkyrie Prime", role: "Shielded Gunship", typeId: "valkyrie_gunship_fortress", hp: 60000 },
 ];
 
 export function isoWeekNumber(d = new Date()): number {

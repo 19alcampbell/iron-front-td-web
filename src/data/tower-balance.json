@@ -262,7 +262,7 @@
         {
           "name": "Special Forces Rapid Deployment",
           "tier": 4,
-          "cost": 7200,
+          "cost": 5760,
           "damage": 3.6,
           "fire_rate": 4.5,
           "pierce": 2,

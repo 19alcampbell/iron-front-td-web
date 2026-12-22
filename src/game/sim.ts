@@ -142,6 +142,8 @@ export class MatchSim {
   weeklyPhasesBroken = 0;
   weeklyKilled = false;
   weeklyPhaseMask = 0;
+  weeklyShieldPhase = 0;
+  weeklyShieldPaid = 0;
   a10Until = 0;
   a10Started = 0;
   a10Hit = new Set<number>();
@@ -182,7 +184,7 @@ export class MatchSim {
     }
     if (this.config.specialOps === "apopalypse") this.autoStart = true;
     if (this.config.weeklyBoss) {
-      this.cash = Math.max(this.cash, 900);
+      this.cash = 18000;
     }
     let light = obstacleClearCost(difficulty);
     if (config.perks.includes("demolition_permit")) light = round5(light * 0.85);
@@ -599,6 +601,13 @@ export class MatchSim {
     const t = this.selected();
     if (!t) return;
     t.targeting = mode;
+  }
+
+  killCash(typeId: string, fallbackLeak: number, fallbackBounty: number): number {
+    const base = enemyPayout(typeId, fallbackLeak, fallbackBounty).bounty;
+    let cash = Math.round(base * (this.config.dailyModifier === "hvt" ? 1.25 : 1) * this.cashMul());
+    if (this.freeplay && this.wave >= 86) cash = Math.max(cash, Math.round(base * 0.35));
+    return cash;
   }
 
   cashMul(): number {
@@ -1041,14 +1050,12 @@ export class MatchSim {
     const hpMul = hpScaleForWave(this.wave);
     const spdMul =
       speedScaleForWave(this.wave) *
-      (this.freeplay && this.wave > this.endWave ? Math.min(1.5, 1 + 0.015 * (this.wave - this.endWave)) : 1) *
       difficultyById[this.config.difficulty].enemy_speed_multiplier *
       mapSpeedMultiplier(this.config.mapId) *
       mapEnemySpeedModifier(this.config.mapId);
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
-    const freeplayMul = this.freeplay && this.wave > this.endWave ? Math.pow(1.08, this.wave - this.endWave) : 1;
-    const hp = Math.max(1, Math.round(def.hp * hpMul * freeplayMul));
+    const hp = Math.max(1, Math.round(def.hp * hpMul));
     if (typeId === "airborne_commando" && dist <= 0 && parentId == null) {
       dist = BOOT_PATH.total * (0.3 + Math.random() * 0.2);
     }
@@ -1085,7 +1092,7 @@ export class MatchSim {
       spawnedAt: this.time,
       isBoss: def.class === "boss",
       leakValue: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).leak,
-      cash: Math.round(enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty * (this.config.dailyModifier === "hvt" ? 1.25 : 1) * this.cashMul()),
+      cash: this.killCash(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash),
       radius: def.class === "boss" ? 28 : def.class === "heavy_armor" ? 16 : def.class === "infantry" ? 9 : 13,
       domain: def.domain as "ground" | "air",
       angle: pathAngle(BOOT_PATH, dist),
@@ -1687,6 +1694,7 @@ export class MatchSim {
       const used = Math.min(e.shield, shieldHit);
       e.shield -= used;
       dmg = Math.max(0, dmg - used);
+      if (e.shield <= 0) this.payWeeklyPhaseBreak(e);
     }
     if (dmg <= 0) return;
     e.hp -= dmg;
@@ -1839,7 +1847,7 @@ export class MatchSim {
     }
     if (this.spawnQueue.length === 0 && this.enemies.length === 0) {
       this.waveActive = false;
-      let bonus = 99 + this.wave;
+      let bonus = this.wave >= 86 ? 450 : 99 + this.wave;
       if (this.config.perks.includes("bonus_round_pay")) bonus = Math.round(bonus * 1.03);
       if (this.warEconomyWaves > 0) {
         bonus = Math.round(bonus * 1.25);
@@ -2002,6 +2010,7 @@ export class MatchSim {
     } else if (id === "emp_stun") {
       for (const e of this.enemies) {
         e.shield = 0;
+        this.payWeeklyPhaseBreak(e);
         e.shieldLockUntil = this.time + 5;
         if (e.isBoss) {
           e.slowedUntil = this.time + 4;
@@ -2078,6 +2087,7 @@ export class MatchSim {
     const boss = this.spawnEnemy(def.typeId, 0, false, null);
     boss.hp = def.hp;
     boss.maxHp = def.hp;
+    boss.speed *= 0.65;
     boss.isBoss = true;
     if (def.id === "phantom_dreadnought" && !boss.traits.includes("stealth")) boss.traits.push("stealth");
     if (def.id === "valkyrie_prime") {
@@ -2093,6 +2103,15 @@ export class MatchSim {
     sfx.bossWarning();
   }
 
+  payWeeklyPhaseBreak(e: Enemy): void {
+    if (!this.config.weeklyBoss || e.id !== this.weeklyBossId || this.weeklyShieldPhase <= 0) return;
+    const bit = 1 << (this.weeklyShieldPhase - 1);
+    if (this.weeklyShieldPaid & bit) return;
+    this.weeklyShieldPaid |= bit;
+    this.cash += 2500;
+    this.floatCash(e.x, e.y - 18, "+$2,500 PHASE BONUS");
+  }
+
   checkWeeklyPhases(e: Enemy): void {
     const ratio = e.hp / Math.max(1, e.maxHp);
     const marks = [0.75, 0.5, 0.25];
@@ -2103,6 +2122,7 @@ export class MatchSim {
         this.weeklyPhasesBroken = Math.max(this.weeklyPhasesBroken, i + 1);
         e.shield = Math.round(e.maxHp * 0.12);
         e.maxShield = Math.max(e.maxShield, e.shield);
+        this.weeklyShieldPhase = i + 1;
         const escorts = i === 0 ? ["recon_drone", "recon_drone", "attack_chopper"] : i === 1 ? ["attack_chopper", "attack_chopper", "phantom_stealth_bomber"] : ["valkyrie_gunship_fortress"];
         for (const id of escorts) this.spawnEnemy(id, Math.max(0, e.dist - 40), false, null);
         this.note(`Phase ${i + 1} shield up`, 2.4);
