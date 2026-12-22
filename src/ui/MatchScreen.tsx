@@ -91,6 +91,7 @@ export function MatchScreen({
   const [confirmPos, setConfirmPos] = useState<{ x: number; y: number } | null>(null);
   const [radio, setRadio] = useState<(typeof RADIO)[number] | null>(null);
   const [sellAsk, setSellAsk] = useState(false);
+  const [adCount, setAdCount] = useState<number | null>(null);
   const [tipId, setTipId] = useState<string | null>(null);
   const tipIdRef = useRef<string | null>(null);
   const tipPaused = useRef(false);
@@ -229,7 +230,7 @@ export function MatchScreen({
           return next;
         });
       }
-      if ((sim.victory || sim.defeat) && !finished.current) {
+      if ((sim.victory || sim.defeat) && !sim.lastStandOpen && !finished.current) {
         finished.current = true;
         setTimeout(() => onFinishedRef.current(sim.result(), [...sim.discovered]), 700);
       }
@@ -645,6 +646,70 @@ export function MatchScreen({
                 GOT IT
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {hud?.lastStandOpen && (
+        <div className="last-stand-back" data-testid="last-stand-modal">
+          <div className="last-stand-card">
+            <p className="eyebrow">LAST STAND</p>
+            <h2>EMERGENCY CONTINUE</h2>
+            <p>Lives hit zero. One continue is available this match.</p>
+            <div className="hq-pill gold" data-testid="last-stand-gs">
+              <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+              <b>{save.goldStars} GS</b>
+            </div>
+            {adCount == null ? (
+              <>
+                <button
+                  className="gold"
+                  data-testid="continue-gold"
+                  disabled={save.goldStars < 25}
+                  onClick={() => {
+                    if (saveRef.current.goldStars < 25) return;
+                    const next = { ...saveRef.current, goldStars: saveRef.current.goldStars - 25 };
+                    onSaveRef.current(next);
+                    simRef.current?.applyContinue("gold");
+                    setHud(simRef.current?.snapshot() ?? null);
+                  }}
+                >
+                  Gold Stars Revive · 25 GS
+                </button>
+                <button
+                  data-testid="continue-ad"
+                  onClick={() => {
+                    setAdCount(3);
+                    let left = 3;
+                    const timer = window.setInterval(() => {
+                      left -= 1;
+                      if (left <= 0) {
+                        window.clearInterval(timer);
+                        setAdCount(null);
+                        simRef.current?.applyContinue("ad");
+                        setHud(simRef.current?.snapshot() ?? null);
+                      } else {
+                        setAdCount(left);
+                      }
+                    }, 1000);
+                  }}
+                >
+                  Watch Ad — Half Health
+                </button>
+                <button
+                  data-testid="continue-defeat"
+                  onClick={() => {
+                    simRef.current?.acceptDefeat();
+                    setHud(simRef.current?.snapshot() ?? null);
+                  }}
+                >
+                  End Match / Accept Defeat
+                </button>
+              </>
+            ) : (
+              <div className="ad-countdown" data-testid="ad-countdown">
+                Tactical Supply Drop Ad — {adCount}…
+              </div>
+            )}
           </div>
         </div>
       )}

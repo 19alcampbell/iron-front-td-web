@@ -395,6 +395,18 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .hq-pill img { width: 20px; height: 20px; object-fit: contain; }
 .hq-pill.stars b { color: #f2b705; }
 .hq-pill.credits b { color: #7ec8ff; }
+.hq-pill.gold b { color: #f2b705; }
+.last-stand-back { position: absolute; inset: 0; z-index: 14; background: rgba(6,10,16,0.72); display: grid; place-items: center; padding: 12px; }
+.last-stand-card {
+  width: min(460px, 100%); max-height: calc(100% - 16px); overflow: auto;
+  background: linear-gradient(180deg, #142538, #0c1826); border: 1px solid #d4a017; border-radius: 16px; padding: 14px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.last-stand-card h2 { margin: 0; font-family: "Barlow Condensed", sans-serif; letter-spacing: 0.06em; }
+.last-stand-card button { min-height: 44px; border-radius: 10px; border: 1px solid #3B4656; background: #1b2430; color: #e8edf2; font-weight: 700; }
+.last-stand-card button.gold { background: #f2b705; color: #2a1d06; border: 0; }
+.last-stand-card button:disabled { opacity: 0.45; }
+.ad-countdown { text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 28px; color: #f2b705; }
 .hq-top-actions { display: flex; gap: 6px; justify-self: end; }
 .hq-icon-btn {
   min-width: 58px; min-height: 48px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;

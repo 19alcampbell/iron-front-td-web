@@ -206,6 +206,8 @@ export interface MatchSnapshot {
   message: string | null;
   victory: boolean;
   defeat: boolean;
+  lastStandOpen: boolean;
+  continueUsed: boolean;
   enemiesAlive: number;
   obstacles: { id: number; cleared: boolean; cost: number }[];
 }
@@ -234,4 +236,5 @@ export interface MatchResult {
   heroLevel: number;
   leaks: number;
   mvpTower: string | null;
+  continueUsed: boolean;
 }

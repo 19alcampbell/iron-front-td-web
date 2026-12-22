@@ -146,6 +146,10 @@ export function HomeScreen({
             <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
             <b>{save.warCredits.toLocaleString()}</b>
           </div>
+          <div className="hq-pill gold" data-testid="gold-stars">
+            <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+            <b>{save.goldStars.toLocaleString()} GS</b>
+          </div>
         </div>
         <div className="hq-top-actions">
           <button className="hq-icon-btn" data-testid="active-hero-badge" onClick={() => openSection("heroes")}>
@@ -404,6 +408,10 @@ export function HomeScreen({
               <div className="hq-pill credits" data-testid="heroes-wc">
                 <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
                 <b>{save.warCredits.toLocaleString()} WC</b>
+              </div>
+              <div className="hq-pill gold">
+                <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+                <b>{save.goldStars.toLocaleString()} GS</b>
               </div>
               <button className="back heroes-home" data-testid="home-back" onClick={goHome}>
                 ‹ Home

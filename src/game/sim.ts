@@ -104,6 +104,8 @@ export class MatchSim {
   autoStartAt = 0;
   victory = false;
   defeat = false;
+  continueUsed = false;
+  lastStandOpen = false;
   startedAt = 0;
   enemiesDestroyed = 0;
   stealthDestroyed = 0;
@@ -199,6 +201,8 @@ export class MatchSim {
       message: this.time < this.messageUntil ? this.message : null,
       victory: this.victory,
       defeat: this.defeat,
+      lastStandOpen: this.lastStandOpen,
+      continueUsed: this.continueUsed,
       enemiesAlive: this.enemies.length,
       obstacles: this.obstacles.map((o) => ({ id: o.id, cleared: o.cleared, cost: o.cost })),
     };
@@ -237,6 +241,7 @@ export class MatchSim {
       heroLevel: this.heroLevel,
       leaks: this.leaks,
       mvpTower: mvp,
+      continueUsed: this.continueUsed,
     };
   }
 
@@ -246,7 +251,33 @@ export class MatchSim {
   }
 
   setPaused(p: boolean): void {
+    if (this.lastStandOpen && !p) return;
     this.paused = p;
+  }
+
+  acceptDefeat(): void {
+    this.lastStandOpen = false;
+    this.defeat = true;
+    this.paused = false;
+    sfx.defeat();
+  }
+
+  applyContinue(kind: "gold" | "ad"): void {
+    if (!this.lastStandOpen || this.continueUsed) return;
+    const startLives = this.maxLives;
+    this.continueUsed = true;
+    this.lastStandOpen = false;
+    this.defeat = false;
+    this.lives = kind === "gold" ? startLives : Math.round(startLives * 0.5);
+    if (kind === "gold") this.cash += 500;
+    this.enemies = [];
+    this.spawnQueue = [];
+    this.projectiles = [];
+    this.waveActive = false;
+    this.wave = Math.max(0, this.wave - 1);
+    this.autoStartAt = 0;
+    this.paused = false;
+    this.note(kind === "gold" ? "Last Stand: full lives restored" : "Last Stand: half lives restored", 2.5);
   }
 
   toggleSpeed(): void {
@@ -838,9 +869,16 @@ export class MatchSim {
     this.updateFx(dt);
     this.checkWaveEnd();
     if (this.lives <= 0) {
-      this.defeat = true;
       this.lives = 0;
-      sfx.defeat();
+      const ironman = this.config.difficulty === "ironman";
+      if (!ironman && !this.continueUsed && !this.lastStandOpen) {
+        this.lastStandOpen = true;
+        this.paused = true;
+        sfx.siren();
+      } else if (!this.lastStandOpen) {
+        this.defeat = true;
+        sfx.defeat();
+      }
     }
   }
 

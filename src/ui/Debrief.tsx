@@ -4,6 +4,7 @@ import type { MatchResult } from "../game/types";
 
 function starsFor(result: MatchResult): number {
   const lifeRatio = result.maxLives > 0 ? result.lives / result.maxLives : 0;
+  if (result.victory && result.continueUsed) return Math.min(2, lifeRatio >= 0.3 ? 2 : 1);
   if (result.victory && lifeRatio >= 0.7) return 3;
   if (result.victory && lifeRatio >= 0.3) return 2;
   if (result.victory || result.wave >= Math.ceil(result.endWave * 0.45)) return 1;
@@ -36,6 +37,7 @@ export function Debrief({
             </i>
           ))}
         </div>
+        {result.victory && result.continueUsed && <p className="note" data-testid="continue-star-cap">2★ max (Continue used)</p>}
         <p>
           {mapName} · {difficultyLabel(result.difficulty)} · Wave {result.victory ? result.endWave : result.wave}/{result.endWave}
         </p>

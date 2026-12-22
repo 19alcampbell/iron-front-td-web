@@ -101,7 +101,7 @@ function weekKey(d = new Date()): string {
 function defaultSave(): SaveData {
   return {
     warCredits: 400,
-    goldStars: 20,
+    goldStars: 100,
     commandStars: 30,
     towerMastery: {},
     commandXp: 0,
