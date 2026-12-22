@@ -9,7 +9,7 @@ import {
   towerById,
   towersDesign,
 } from "../game/catalog";
-import { artUrl, heroPortraitPath, paintedMapPath, PLAYABLE_MAPS, towerIconPath } from "../game/assets";
+import { artUrl, heroPortraitPath, paintedMapPath, paintedMapThumb, PLAYABLE_MAPS, towerIconPath } from "../game/assets";
 import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
@@ -33,6 +33,11 @@ const PLAYABLE_MAP = "boot_camp_proving_grounds";
 function mapPreview(mapId: string): string | null {
   const painted = paintedMapPath(mapId);
   return painted ? artUrl(painted) : null;
+}
+
+function mapThumb(mapId: string): string | null {
+  const thumb = paintedMapThumb(mapId);
+  return thumb ? artUrl(thumb) : null;
 }
 
 function formatStamp(ts: number): string {
@@ -286,8 +291,8 @@ export function HomeScreen({
                   data-testid={`map-${m.id}`}
                   onClick={() => setMapId(m.id)}
                 >
-                  {mapPreview(m.id) ? (
-                    <img className="map-thumb" src={mapPreview(m.id) ?? ""} alt="" />
+                  {mapThumb(m.id) ? (
+                    <img className="map-thumb" src={mapThumb(m.id) ?? ""} alt="" data-testid={`map-thumb-${m.id}`} />
                   ) : (
                     <div className="dossier-plate thumb">
                       <span>{m.difficulty}</span>
@@ -347,7 +352,7 @@ export function HomeScreen({
           )}
           {run && (
             <article className="save-card" data-testid="save-card">
-              {mapPreview(run.mapId) ? <img src={mapPreview(run.mapId) ?? ""} alt="" /> : <div className="dossier-plate thumb" />}
+              {mapThumb(run.mapId) ? <img src={mapThumb(run.mapId) ?? ""} alt="" /> : <div className="dossier-plate thumb" />}
               <div>
                 <b>{mapsDesign.maps.find((m) => m.id === run.mapId)?.name ?? run.mapId}</b>
                 <span className="diff-badge">{difficultyById[run.difficulty]?.label ?? run.difficulty}</span>

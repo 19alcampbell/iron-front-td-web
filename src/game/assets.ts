@@ -156,12 +156,20 @@ export const PAINTED_MAPS: Record<string, string> = {
   river_crossing: "painted-sprites-v2/maps/river_crossing_bg_web.jpg",
   alpine_pass: "painted-sprites-v2/maps/alpine_pass_bg_web.jpg",
   refinery_complex: "painted-sprites-v2/maps/refinery_complex_bg_web.jpg",
+  urban_gridlock: "painted-sprites-v2/maps/urban_gridlock_bg_web.jpg",
+  carrier_strike_group: "painted-sprites-v2/maps/carrier_strike_group_bg_web.jpg",
+  forward_operating_base: "painted-sprites-v2/maps/forward_operating_base_bg_web.jpg",
+  frozen_missile_silo: "painted-sprites-v2/maps/frozen_missile_silo_bg_web.jpg",
 };
 
 export const PLAYABLE_MAPS = new Set(Object.keys(PAINTED_MAPS));
 
 export function paintedMapPath(mapId: string): string | null {
   return PAINTED_MAPS[mapId] ?? null;
+}
+
+export function paintedMapThumb(mapId: string): string | null {
+  return PAINTED_MAPS[mapId] ? `painted-sprites-v2/maps/thumbs/${mapId}_thumb.jpg` : null;
 }
 
 export function heroPortraitPath(heroId: string): string {
@@ -189,6 +197,11 @@ export function loadArt(): Promise<void> {
     PAINTED_MAPS.river_crossing,
     PAINTED_MAPS.alpine_pass,
     PAINTED_MAPS.refinery_complex,
+    PAINTED_MAPS.urban_gridlock,
+    PAINTED_MAPS.carrier_strike_group,
+    PAINTED_MAPS.forward_operating_base,
+    PAINTED_MAPS.frozen_missile_silo,
+    ...Object.keys(PAINTED_MAPS).map((id) => `painted-sprites-v2/maps/thumbs/${id}_thumb.jpg`),
     "VFX.atlas/prop_sandbag_light_intact.png",
     "VFX.atlas/prop_sandbag_light_cleared.png",
     "VFX.atlas/proj_bullet_tracer.png",
