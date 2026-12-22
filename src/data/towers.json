@@ -1212,10 +1212,11 @@
       },
       {
         "tier": 4,
-        "name": "Strategic Bomber",
+        "name": "B-2 Stealth Bomber",
         "costPlaceholder": 22000,
         "effects": [
-          "Carpet-bombs a long line every pass",
+          "B-2 Spirit sweeps the field and drops staggered precision bunker-busters",
+          "Detects and hits Stealth, with heavy splash and bonus damage vs Heavy Armor and Bosses",
           "Unlocks active ability: Tactical Nuke"
         ],
         "unlocksActiveAbility": true

@@ -320,6 +320,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
   for (const t of sim.towers) drawTower(ctx, t, sim, view.rotated);
   drawSynergyLinks(ctx, sim);
   for (const e of sim.enemies) drawEnemy(ctx, e, sim, view.rotated);
+  for (const run of sim.bombRuns) drawSpiritBomber(ctx, run);
   for (const p of sim.projectiles) drawProjectile(ctx, p);
   drawFx(ctx, sim);
   if (sim.ghost && sim.placingType) drawGhost(ctx, sim, view.rotated);
@@ -340,6 +341,51 @@ function drawScorches(ctx: CanvasRenderingContext2D, sim: MatchSim) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+function drawSpiritBomber(
+  ctx: CanvasRenderingContext2D,
+  run: { x: number; y: number; angle: number },
+) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.beginPath();
+  ctx.ellipse(run.x + 18, run.y + 34, 46, 14, run.angle, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(run.x, run.y - 26);
+  ctx.rotate(run.angle);
+  ctx.scale(1.85, 1.85);
+  ctx.beginPath();
+  ctx.moveTo(34, 0);
+  ctx.lineTo(8, -28);
+  ctx.lineTo(-6, -22);
+  ctx.lineTo(-2, -10);
+  ctx.lineTo(-16, -8);
+  ctx.lineTo(-10, 0);
+  ctx.lineTo(-16, 8);
+  ctx.lineTo(-2, 10);
+  ctx.lineTo(-6, 22);
+  ctx.lineTo(8, 28);
+  ctx.closePath();
+  ctx.fillStyle = "#1a1e22";
+  ctx.fill();
+  ctx.strokeStyle = "#8b97a3";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = "#0b1014";
+  ctx.beginPath();
+  ctx.ellipse(16, 0, 6, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(210,220,228,0.55)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(28, -2);
+  ctx.lineTo(6, -20);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawA10(ctx: CanvasRenderingContext2D, sim: MatchSim) {

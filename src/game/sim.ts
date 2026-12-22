@@ -129,6 +129,20 @@ export class MatchSim {
   threatUntil = 0;
   radioCallout: string | null = null;
   radioCalloutUntil = 0;
+  spiritCalloutAt = -99;
+  bombRuns: Array<{
+    x: number;
+    y: number;
+    angle: number;
+    speed: number;
+    life: number;
+    nextDrop: number;
+    dropsLeft: number;
+    damage: number;
+    splash: number;
+    bossMult: number;
+    towerId: number;
+  }> = [];
   spawnQueue: { at: number; typeId: string; stealthInherit: boolean }[] = [];
   idSeq = 1;
   heroXp = 0;
@@ -1047,6 +1061,7 @@ export class MatchSim {
     this.moveEnemies(dt);
     this.updateWeeklyBoss();
     this.updateA10();
+    this.updateBombRuns(dt);
     this.updateScorches(dt);
     this.supportAuras();
     this.deployRangers();
@@ -1527,6 +1542,10 @@ export class MatchSim {
       t.shotCount += 1;
       if (stats.damageType === "ballistic" || stats.damageType === "ballistic+explosive") this.ejectCasing(t.x, t.y);
       const aim = target ?? this.enemies[0];
+      if (t.typeId === "airstrike_hangar" && t.pathB >= 4 && aim) {
+        this.launchSpiritRun(t, aim.x, aim.y, stats);
+        continue;
+      }
       let dmg = stats.damage + aura.dmg;
       if (this.suppressUntil > this.time && this.heroLevel >= 20 && t.typeId === "rifle_squad") dmg += 1;
       if (this.config.perks.includes("frontline_veterans") && t.typeId === "rifle_squad" && aim && !hasTrait(aim, "light_armor") && !hasTrait(aim, "heavy_armor")) dmg += 1;
@@ -1678,6 +1697,73 @@ export class MatchSim {
         sfx.explosion();
       }
     }
+  }
+
+  launchSpiritRun(t: PlacedTower, tx: number, ty: number, stats: TowerStats): void {
+    const angle = Math.atan2(ty - t.y, tx - t.x);
+    const start = 220;
+    this.bombRuns.push({
+      x: tx - Math.cos(angle) * start,
+      y: ty - Math.sin(angle) * start,
+      angle,
+      speed: 280,
+      life: 2.4,
+      nextDrop: 0.35,
+      dropsLeft: 6,
+      damage: stats.damage,
+      splash: Math.max(2.6, stats.splash),
+      bossMult: Math.max(1.8, stats.bossDamageMult),
+      towerId: t.id,
+    });
+    if (this.time - this.spiritCalloutAt >= 14) {
+      this.spiritCalloutAt = this.time;
+      this.radio("SPIRIT-1: STEALTH BOMBER ON APPROACH");
+    }
+  }
+
+  updateBombRuns(dt: number): void {
+    const keep: typeof this.bombRuns = [];
+    for (const run of this.bombRuns) {
+      run.life -= dt;
+      run.x += Math.cos(run.angle) * run.speed * dt;
+      run.y += Math.sin(run.angle) * run.speed * dt;
+      run.nextDrop -= dt;
+      if (run.dropsLeft > 0 && run.nextDrop <= 0) {
+        run.dropsLeft -= 1;
+        run.nextDrop = 0.22;
+        this.dropBunkerBuster(run);
+      }
+      if (run.life > 0) keep.push(run);
+    }
+    this.bombRuns = keep;
+  }
+
+  dropBunkerBuster(run: MatchSim["bombRuns"][number]): void {
+    const radius = tilesToPx(run.splash);
+    const cx = run.x;
+    const cy = run.y;
+    for (const e of this.enemies) {
+      if (Math.hypot(e.x - cx, e.y - cy) > radius + e.radius) continue;
+      if (hasTrait(e, "stealth")) e.revealedUntil = Math.max(e.revealedUntil, this.time + 4);
+      let dmg = run.damage;
+      if (hasTrait(e, "heavy_armor")) dmg *= 1.45;
+      if (e.isBoss) dmg *= run.bossMult;
+      this.applyDamage(e, dmg, "explosive", "airstrike_hangar", true, true, run.towerId);
+    }
+    this.burst(cx, cy, "#F2B705", this.config.reducedVfx ? 5 : 12);
+    this.ring(cx, cy, Math.max(22, radius * 0.7), "#F2B705");
+    this.particles.push({
+      x: cx,
+      y: cy,
+      vx: 0,
+      vy: -18,
+      life: 0.55,
+      maxLife: 0.55,
+      color: "rgba(210,214,218,0.75)",
+      size: 10,
+      kind: "smoke",
+    });
+    if (!this.config.reducedVfx) sfx.explosion();
   }
 
   updateSapper(dt: number): void {

@@ -966,15 +966,25 @@ function drawTowerRigLocal(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: M
   }
 
   if (t.typeId === "airstrike_hangar") {
+    const spirit = t.pathB >= 4;
     shadow(ctx, t.x, t.y + 12, 28, 10);
-    box(ctx, t.x - 24, t.y - 14, 48, 30, 3, CHAR);
-    ctx.fillStyle = OLIVE;
+    box(ctx, t.x - 24, t.y - 14, 48, 30, 3, spirit ? "#1c2228" : CHAR);
+    ctx.fillStyle = spirit ? "#2a3138" : OLIVE;
     ctx.fillRect(t.x - 16, t.y - 6, 32, 16);
-    const blink = Math.sin(time * 6) > 0;
-    ctx.fillStyle = blink ? BRASS : "#6A5420";
+    if (spirit) {
+      ctx.strokeStyle = "#6d7c88";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(t.x - 18, t.y - 12, 36, 22);
+    }
+    const blink = Math.sin(time * (spirit ? 9 : 6)) > 0;
+    ctx.fillStyle = blink ? (spirit ? "#f4f7fb" : BRASS) : spirit ? "#3a4652" : "#6A5420";
     ctx.beginPath();
     ctx.arc(t.x - 16, t.y - 10, 2.4, 0, Math.PI * 2);
     ctx.arc(t.x + 16, t.y - 10, 2.4, 0, Math.PI * 2);
+    if (spirit) {
+      ctx.arc(t.x - 8, t.y + 12, 1.8, 0, Math.PI * 2);
+      ctx.arc(t.x + 8, t.y + 12, 1.8, 0, Math.PI * 2);
+    }
     ctx.fill();
     ctx.save();
     ctx.translate(t.x, t.y);
