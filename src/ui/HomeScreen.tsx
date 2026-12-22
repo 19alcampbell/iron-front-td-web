@@ -13,13 +13,13 @@ import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
-import { buyArmoryRank, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
-import { ARMORY_TECH } from "../meta/armoryTech";
+import { buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
 import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/dailyOps";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 import { IslandAmbience } from "./IslandAmbience";
 import { HeroesScreen } from "./HeroesScreen";
+import { ArmoryScreen } from "./ArmoryScreen";
 
 type HomeView = "home" | "maps" | "load" | "heroes" | "armory";
 
@@ -63,6 +63,8 @@ export function HomeScreen({
   const [difficulty, setDifficulty] = useState<DifficultyId>("easy");
   const [heroId, setHeroId] = useState(save.heroSelected);
   const [towerId, setTowerId] = useState("rifle_squad");
+  const [techId, setTechId] = useState("logistics");
+  const [masteryOpen, setMasteryOpen] = useState(false);
   const [run, setRun] = useState<ActiveRunSave | null>(() => loadActiveRun());
   const [dailyOpen, setDailyOpen] = useState(false);
   const [countdown, setCountdown] = useState(() => formatCountdown(msUntilTomorrow()));
@@ -128,8 +130,8 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" || view === "heroes" ? "hq-fit" : ""} ${view === "heroes" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
-      {view !== "heroes" && <header className="hq-topbar">
+    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
+      {view !== "heroes" && view !== "armory" && <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
             <span>★</span>
@@ -171,7 +173,7 @@ export function HomeScreen({
         </div>
       </header>}
 
-      {view !== "home" && view !== "heroes" && (
+      {view !== "home" && view !== "heroes" && view !== "armory" && (
         <button className="back" data-testid="home-back" onClick={goHome}>
           ‹ Home
         </button>
@@ -495,35 +497,30 @@ export function HomeScreen({
       )}
 
       {view === "armory" && (
-        <section className="panel" data-testid="armory-screen">
-          <h2>Command Armory</h2>
-          <div className="tech-grid" data-testid="armory-tech">
-            {ARMORY_TECH.map((tech) => {
-              const rank = save.armoryRanks?.[tech.id] ?? 0;
-              const next = tech.ranks[rank];
-              return (
-                <article key={tech.id} className="tech-card" data-testid={`tech-${tech.id}`}>
-                  <b>{tech.name}</b>
-                  <span>{tech.blurb}</span>
-                  <em data-testid={`tech-rank-${tech.id}`}>
-                    Rank {rank}/{tech.ranks.length}
-                  </em>
-                  <small>{next ? next.label : "Maxed"}</small>
-                  <button
-                    data-testid={`tech-buy-${tech.id}`}
-                    disabled={!next || save.warCredits < (next?.cost ?? 0)}
-                    onClick={() => {
-                      if (!next) return;
-                      const copy = { ...save, armoryRanks: { ...save.armoryRanks } };
-                      if (buyArmoryRank(copy, tech.id, next.cost, tech.ranks.length)) onSave(copy);
-                    }}
-                  >
-                    {next ? `UPGRADE · ${next.cost} WC` : "MAXED ✓"}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
+        <>
+          <header className="heroes-header">
+            <div>
+              <h2>COMMAND ARMORY</h2>
+              <p>Permanent War Credit tech upgrades applied to every match</p>
+            </div>
+            <div className="heroes-header-actions">
+              <div className="hq-pill credits" data-testid="armory-wc">
+                <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
+                <b>{save.warCredits.toLocaleString()} WC</b>
+              </div>
+              <div className="hq-pill gold">
+                <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+                <b>{save.goldStars.toLocaleString()} GS</b>
+              </div>
+              <button className="back heroes-home" data-testid="home-back" onClick={goHome}>
+                ‹ Home
+              </button>
+              <SettingsGear save={save} onSave={onSave} />
+            </div>
+          </header>
+          {!masteryOpen && <ArmoryScreen save={save} techId={techId} onSelect={setTechId} onCommit={commit} />}
+          {masteryOpen && (
+        <section className="panel" data-testid="armory-mastery-panel">
           <h2>Towers & Upgrades</h2>
           <div className="tower-grid">
             {towersDesign.map((t) => (
@@ -591,6 +588,21 @@ export function HomeScreen({
             </div>
           </div>
         </section>
+          )}
+          <nav className="hq-dock heroes-dock" data-testid="armory-dock">
+            {SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                className={section.id === "armory" ? "on" : ""}
+                data-testid={`armory-dock-${section.id}`}
+                onClick={() => openSection(section.id)}
+              >
+                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                {section.dock}
+              </button>
+            ))}
+          </nav>
+        </>
       )}
     </div>
   );
