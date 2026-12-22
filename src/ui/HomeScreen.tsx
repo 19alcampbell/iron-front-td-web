@@ -3,7 +3,6 @@ import {
   designTowerById,
   difficultyById,
   heroById,
-  heroesDesign,
   mapsDesign,
   MVP_TOWERS,
   towerById,
@@ -14,10 +13,11 @@ import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
-import { buyHero, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
+import { buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 import { IslandAmbience } from "./IslandAmbience";
+import { HeroesScreen } from "./HeroesScreen";
 
 type HomeView = "home" | "maps" | "load" | "heroes" | "armory";
 
@@ -117,8 +117,8 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" ? "hq-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
-      <header className="hq-topbar">
+    <div className={`home-screen hq-home ${view === "home" || view === "heroes" ? "hq-fit" : ""} ${view === "heroes" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
+      {view !== "heroes" && <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
             <span>★</span>
@@ -154,9 +154,9 @@ export function HomeScreen({
           </button>
           <SettingsGear save={save} onSave={onSave} />
         </div>
-      </header>
+      </header>}
 
-      {view !== "home" && (
+      {view !== "home" && view !== "heroes" && (
         <button className="back" data-testid="home-back" onClick={goHome}>
           ‹ Home
         </button>
@@ -394,64 +394,38 @@ export function HomeScreen({
       )}
 
       {view === "heroes" && (
-        <section className="panel" data-testid="heroes-screen">
-          <h2>Hero Commanders</h2>
-          <div className="hero-strip">
-            {heroesDesign.heroes.map((h) => (
-              <button key={h.id} className={heroId === h.id ? "on" : ""} data-testid={`hero-${h.id}`} onClick={() => setHeroId(h.id)}>
-                <img src={artUrl(heroPortraitPath(h.id))} alt="" />
-                <span>{h.name}</span>
-                {save.heroSelected === h.id && <small>Equipped</small>}
-                {!save.heroesOwned.includes(h.id) && <small>Locked</small>}
+        <>
+          <header className="heroes-header">
+            <div>
+              <h2>WAR HEROES</h2>
+              <p>Choose 1 General to deploy with you in every match</p>
+            </div>
+            <div className="heroes-header-actions">
+              <div className="hq-pill credits" data-testid="heroes-wc">
+                <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
+                <b>{save.warCredits.toLocaleString()} WC</b>
+              </div>
+              <button className="back heroes-home" data-testid="home-back" onClick={goHome}>
+                ‹ Home
+              </button>
+              <SettingsGear save={save} onSave={onSave} />
+            </div>
+          </header>
+          <HeroesScreen save={save} heroId={heroId} onSelect={setHeroId} onCommit={commit} />
+          <nav className="hq-dock heroes-dock" data-testid="heroes-dock">
+            {SECTIONS.map((section) => (
+              <button
+                key={section.id}
+                className={section.id === "heroes" ? "on" : ""}
+                data-testid={`heroes-dock-${section.id}`}
+                onClick={() => openSection(section.id)}
+              >
+                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                {section.dock}
               </button>
             ))}
-          </div>
-          {selectedHero && (
-            <div className="hero-detail" data-testid="hero-detail">
-              <div className="hero-art">
-                <img src={artUrl(heroPortraitPath(selectedHero.id))} alt="" />
-                <div>
-                  <h3>{selectedHero.name}</h3>
-                  <p>{selectedHero.role}</p>
-                </div>
-              </div>
-              <p>
-                <b>Attack.</b> {selectedHero.attack}
-              </p>
-              <p>
-                <b>Passive — {selectedHero.passive.name}.</b> {selectedHero.passive.effect}
-              </p>
-              {selectedHero.abilities.map((ab) => (
-                <p key={ab.slot}>
-                  <b>
-                    Ability {ab.slot} — {ab.name}
-                  </b>{" "}
-                  (L{ab.unlockLevel}, {ab.cooldownSec}s): {ab.effect}
-                </p>
-              ))}
-              {save.heroesOwned.includes(selectedHero.id) ? (
-                <button
-                  className="cta"
-                  data-testid="equip-hero"
-                  onClick={() => commit({ ...save, heroSelected: selectedHero.id })}
-                >
-                  {save.heroSelected === selectedHero.id ? "Equipped" : "Equip / Select"}
-                </button>
-              ) : (
-                <button
-                  className="cta"
-                  data-testid="unlock-hero"
-                  onClick={() => {
-                    const next = { ...save };
-                    if (buyHero(next, selectedHero.id)) commit(next);
-                  }}
-                >
-                  Unlock · {selectedHero.unlock.warCredits} War Credits
-                </button>
-              )}
-            </div>
-          )}
-        </section>
+          </nav>
+        </>
       )}
 
       {view === "armory" && selectedTower && (
