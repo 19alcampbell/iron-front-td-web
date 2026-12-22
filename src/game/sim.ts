@@ -130,6 +130,7 @@ export class MatchSim {
   radioCallout: string | null = null;
   radioCalloutUntil = 0;
   spiritCalloutAt = -99;
+  stealthAirWarned = false;
   bombRuns: Array<{
     x: number;
     y: number;
@@ -668,7 +669,7 @@ export class MatchSim {
   waveGroups(wave: number): { enemy_id: string; count: number; spacing_sec: number; start_delay_sec: number }[] {
     if (this.config.specialOps === "air_assault") {
       const groups = [
-        { enemy_id: "recon_drone", count: 8 + wave, spacing_sec: 0.55, start_delay_sec: 0 },
+        { enemy_id: "recon_drone", count: Math.max(1, Math.round((8 + wave) * 0.72)), spacing_sec: 0.74, start_delay_sec: 0 },
         { enemy_id: "attack_chopper", count: 2 + Math.floor(wave / 3), spacing_sec: 1.1, start_delay_sec: 1.2 },
       ];
       if (wave >= 8) groups.push({ enemy_id: "phantom_stealth_bomber", count: wave >= 30 ? 2 : 1, spacing_sec: 2.2, start_delay_sec: 2 });
@@ -681,7 +682,13 @@ export class MatchSim {
       const picks = 2 + (wave % 3);
       for (let i = 0; i < picks; i++) {
         const enemy_id = pool[(wave * 3 + i * 5) % pool.length];
-        groups.push({ enemy_id, count: 4 + Math.floor(wave / 4) + i, spacing_sec: 0.45 + (i % 3) * 0.15, start_delay_sec: i * 0.4 });
+        const stealthAir = enemy_id === "recon_drone";
+        groups.push({
+          enemy_id,
+          count: stealthAir ? Math.max(1, Math.round((4 + Math.floor(wave / 4) + i) * 0.72)) : 4 + Math.floor(wave / 4) + i,
+          spacing_sec: stealthAir ? (0.45 + (i % 3) * 0.15) * 1.35 : 0.45 + (i % 3) * 0.15,
+          start_delay_sec: i * 0.4,
+        });
       }
       if (wave % 10 === 0) groups.push({ enemy_id: "m1_titan_heavy_dropship", count: 1, spacing_sec: 3, start_delay_sec: 1 });
       return groups;
@@ -721,6 +728,10 @@ export class MatchSim {
       }
     }
     if (def.milestone_note) this.note(def.milestone_note, 3);
+    if (!this.stealthAirWarned && this.waveGroups(this.wave).some((g) => g.enemy_id === "recon_drone")) {
+      this.stealthAirWarned = true;
+      this.radio("INTEL: STEALTH AIRCRAFT INBOUND — USE RADAR OR TIER 2+ AA");
+    }
     if (this.wave === 40 || def.groups.some((g) => enemyById[g.enemy_id]?.class === "boss")) {
       this.bossIncoming = true;
       this.sirenText = "⚠ M1-TITAN HEAVY DROPSHIP INBOUND";
@@ -1097,6 +1108,10 @@ export class MatchSim {
 
   spawnEnemy(typeId: string, dist: number, stealthInherit: boolean, parentId: number | null): Enemy {
     const def = enemyById[typeId];
+    if (!this.stealthAirWarned && typeId === "recon_drone") {
+      this.stealthAirWarned = true;
+      this.radio("INTEL: STEALTH AIRCRAFT INBOUND — USE RADAR OR TIER 2+ AA");
+    }
     const design = enemyDesignById[typeId];
     const hpMul = hpScaleForWave(this.wave);
     const spdMul =
@@ -1106,7 +1121,8 @@ export class MatchSim {
       mapEnemySpeedModifier(this.config.mapId);
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
-    const hp = Math.max(1, Math.round(def.hp * hpMul));
+    const rawHp = def.hp * hpMul;
+    const hp = Math.max(1, Number.isInteger(def.hp) ? Math.round(rawHp) : Math.round(rawHp * 10) / 10);
     if (typeId === "airborne_commando" && dist <= 0 && parentId == null) {
       dist = BOOT_PATH.total * (0.3 + Math.random() * 0.2);
     }
@@ -1572,6 +1588,7 @@ export class MatchSim {
       const dest = t.typeId === "mortar_battery" ? (t.targetZone ?? this.defaultMortarZone()) : aim ? { x: aim.x, y: aim.y } : { x: t.x, y: t.y };
       const proj = this.makeProj(t, dest.x, dest.y, aim?.id ?? null, kind, stats);
       proj.damage = dmg;
+      if (t.typeId === "flak_cannon" && stats.stealthDetect) proj.aoeStealth = true;
       if (t.typeId === "mortar_battery") {
         proj.aoeStealth = true;
         if (t.pathA >= 3) {

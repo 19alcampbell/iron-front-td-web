@@ -382,7 +382,8 @@
         "effects": [
           "4-shell burst",
           "+15% range",
-          "Flak bursts deal splash to nearby air units"
+          "Flak bursts deal splash to nearby air units",
+          "Detects Stealth Air"
         ]
       },
       {
@@ -392,7 +393,8 @@
         "effects": [
           "+50% splash radius",
           "+1 damage vs air",
-          "Flak can now damage light ground targets in splash (reduced damage)"
+          "Flak can now damage light ground targets in splash (reduced damage)",
+          "Detects Stealth Air"
         ]
       },
       {
@@ -402,7 +404,8 @@
         "effects": [
           "Continuous sweeping fire: 8-shell bursts at high rate",
           "Large air splash",
-          "Bonus damage vs air bosses"
+          "Bonus damage vs air bosses",
+          "Detects Stealth Air"
         ]
       }
     ],
@@ -422,7 +425,8 @@
         "costPlaceholder": 1800,
         "effects": [
           "Adds guided surface-to-air missiles: high single-target AA damage",
-          "Missiles prioritize Strong air targets"
+          "Missiles prioritize Strong air targets",
+          "Detects Stealth Air"
         ]
       },
       {
@@ -431,7 +435,8 @@
         "costPlaceholder": 3600,
         "effects": [
           "Fires 2 missiles per launch",
-          "Missiles gain stealth detection"
+          "Missiles gain stealth detection",
+          "Detects Stealth Air"
         ]
       },
       {
@@ -440,6 +445,7 @@
         "costPlaceholder": 12500,
         "effects": [
           "Long-range SAM volleys (3 missiles) plus flak",
+          "Detects Stealth Air",
           "Unlocks active ability: Airspace Lockdown"
         ],
         "unlocksActiveAbility": true

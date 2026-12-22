@@ -279,8 +279,8 @@
         "stealth",
         "air"
       ],
-      "hp": 4,
-      "speed_tiles_per_sec": 2.05,
+      "hp": 2.7,
+      "speed_tiles_per_sec": 1.74,
       "speed_tier": "fast",
       "layer_pop_cash": 6,
       "total_pop_cash_100pct": 6,
@@ -1306,8 +1306,8 @@
       "groups": [
         {
           "enemy_id": "recon_drone",
-          "count": 24,
-          "spacing_sec": 0.45,
+          "count": 17,
+          "spacing_sec": 0.61,
           "start_delay_sec": 0
         },
         {
@@ -1336,8 +1336,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 20,
-          "spacing_sec": 0.45,
+          "count": 14,
+          "spacing_sec": 0.61,
           "start_delay_sec": 4
         },
         {
@@ -1396,8 +1396,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 22,
-          "spacing_sec": 0.4,
+          "count": 16,
+          "spacing_sec": 0.54,
           "start_delay_sec": 9
         }
       ],
@@ -1460,7 +1460,7 @@
       "end_of_wave_bonus": 132,
       "total_wave_cash": 1187,
       "cumulative_cash": 19942,
-      "milestone_note": "MILESTONE: First ERA Armor (Reactive-Armor Tank \u2014 resists Explosive)"
+      "milestone_note": "MILESTONE: First ERA Armor (Reactive-Armor Tank — resists Explosive)"
     },
     {
       "wave": 34,
@@ -1480,8 +1480,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 24,
-          "spacing_sec": 0.35,
+          "count": 17,
+          "spacing_sec": 0.47,
           "start_delay_sec": 9
         }
       ],
@@ -1594,8 +1594,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 30,
-          "spacing_sec": 0.3,
+          "count": 22,
+          "spacing_sec": 0.41,
           "start_delay_sec": 9
         }
       ],
@@ -1664,7 +1664,7 @@
       "end_of_wave_bonus": 139,
       "total_wave_cash": 879,
       "cumulative_cash": 32982,
-      "milestone_note": "BOSS #1: M1-Titan Heavy Dropship (Air + Heavy Armor, 980 RBE) \u2014 MVP Finale"
+      "milestone_note": "BOSS #1: M1-Titan Heavy Dropship (Air + Heavy Armor, 980 RBE) — MVP Finale"
     },
     {
       "wave": 41,
@@ -1756,8 +1756,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 31,
-          "spacing_sec": 0.3,
+          "count": 22,
+          "spacing_sec": 0.41,
           "start_delay_sec": 10
         }
       ],
@@ -1870,8 +1870,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 37,
-          "spacing_sec": 0.3,
+          "count": 27,
+          "spacing_sec": 0.41,
           "start_delay_sec": 10
         }
       ],
@@ -1984,8 +1984,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 43,
-          "spacing_sec": 0.3,
+          "count": 31,
+          "spacing_sec": 0.41,
           "start_delay_sec": 10
         }
       ],
@@ -2066,7 +2066,7 @@
       "end_of_wave_bonus": 150,
       "total_wave_cash": 2604,
       "cumulative_cash": 83078,
-      "milestone_note": "Economy Step-Down: Pop cash scales to 50% (W51\u201360)"
+      "milestone_note": "Economy Step-Down: Pop cash scales to 50% (W51–60)"
     },
     {
       "wave": 52,
@@ -2402,7 +2402,7 @@
       "end_of_wave_bonus": 159,
       "total_wave_cash": 1945,
       "cumulative_cash": 117493,
-      "milestone_note": "BOSS #2: Valkyrie Gunship Fortress (Air + Heavy Armor, 7,420 RBE) \u2014 Deflation & Stealth/Armor Ops Finale"
+      "milestone_note": "BOSS #2: Valkyrie Gunship Fortress (Air + Heavy Armor, 7,420 RBE) — Deflation & Stealth/Armor Ops Finale"
     },
     {
       "wave": 61,
@@ -2428,8 +2428,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 35,
-          "spacing_sec": 0.25,
+          "count": 25,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2438,7 +2438,7 @@
       "end_of_wave_bonus": 160,
       "total_wave_cash": 1551,
       "cumulative_cash": 119044,
-      "milestone_note": "Economy Step-Down: Pop cash scales to 20% (W61\u201385)"
+      "milestone_note": "Economy Step-Down: Pop cash scales to 20% (W61–85)"
     },
     {
       "wave": 62,
@@ -2464,8 +2464,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 38,
-          "spacing_sec": 0.25,
+          "count": 27,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2500,8 +2500,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 41,
-          "spacing_sec": 0.25,
+          "count": 30,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2536,8 +2536,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 44,
-          "spacing_sec": 0.25,
+          "count": 32,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2602,8 +2602,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 50,
-          "spacing_sec": 0.25,
+          "count": 36,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2638,8 +2638,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 53,
-          "spacing_sec": 0.25,
+          "count": 38,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2674,8 +2674,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 56,
-          "spacing_sec": 0.25,
+          "count": 40,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2710,8 +2710,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 59,
-          "spacing_sec": 0.25,
+          "count": 42,
+          "spacing_sec": 0.34,
           "start_delay_sec": 8
         }
       ],
@@ -2734,8 +2734,8 @@
         },
         {
           "enemy_id": "recon_drone",
-          "count": 40,
-          "spacing_sec": 0.22,
+          "count": 29,
+          "spacing_sec": 0.3,
           "start_delay_sec": 2
         },
         {

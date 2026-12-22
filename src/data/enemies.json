@@ -316,7 +316,7 @@
         "air"
       ],
       "speedTier": "fast",
-      "hpPlaceholder": 4,
+      "hpPlaceholder": 2.7,
       "leakDamage": 3,
       "totalLeakValue": 3,
       "childrenOnDestroy": [],
