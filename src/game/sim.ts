@@ -259,11 +259,33 @@ export class MatchSim {
   result(): MatchResult {
     let mvp: string | null = null;
     let best = -1;
-    for (const [k, v] of Object.entries(this.damageByTower)) {
-      if (v > best) {
-        best = v;
-        mvp = k;
+    let mvpTowerStats: MatchResult["mvp"] = null;
+    for (const tower of this.towers) {
+      if (tower.isHero) continue;
+      if (tower.damageDealt > best) {
+        best = tower.damageDealt;
+        mvp = tower.typeId;
+        mvpTowerStats = {
+          typeId: tower.typeId,
+          pathA: tower.pathA,
+          pathB: tower.pathB,
+          damage: tower.damageDealt,
+          kills: tower.kills,
+        };
       }
+    }
+    if (!mvp) {
+      for (const [k, v] of Object.entries(this.damageByTower)) {
+        if (v > best) {
+          best = v;
+          mvp = k;
+        }
+      }
+    }
+    const killsByTower: Record<string, number> = {};
+    for (const tower of this.towers) {
+      if (tower.isHero) continue;
+      killsByTower[tower.typeId] = (killsByTower[tower.typeId] ?? 0) + tower.kills;
     }
     return {
       victory: this.victory,
@@ -289,6 +311,8 @@ export class MatchSim {
       heroLevel: this.heroLevel,
       leaks: this.leaks,
       mvpTower: mvp,
+      mvp: mvpTowerStats,
+      killsByTower,
       continueUsed: this.continueUsed,
       isDailyOp: Boolean(this.config.isDailyOp),
       sandbox: Boolean(this.config.sandbox),
@@ -644,6 +668,7 @@ export class MatchSim {
       this.sirenText = "⚠ M1-TITAN HEAVY DROPSHIP INBOUND";
       this.sirenUntil = this.time + 3;
       sfx.siren();
+      sfx.bossWarning();
     }
     if (this.config.difficulty !== "easy" && this.wave % 10 === 0) {
       this.note("Supply crate inbound — tap it!", 3);
@@ -1666,6 +1691,10 @@ export class MatchSim {
     if (dmg <= 0) return;
     e.hp -= dmg;
     this.damageByTower[source] = (this.damageByTower[source] ?? 0) + dmg;
+    if (towerId != null) {
+      const dealer = this.towers.find((tw) => tw.id === towerId);
+      if (dealer) dealer.damageDealt += dmg;
+    }
     if (!this.config.reducedVfx) {
       this.particles.push({
         x: e.x,
@@ -1962,6 +1991,7 @@ export class MatchSim {
     this.powers[id] -= 1;
     this.abilitiesUsed += 1;
     sfx.ability();
+    sfx.powerTrigger();
     if (id === "road_landmines" && at) {
       for (let i = 0; i < 5; i++) {
         const dist = Math.max(20, Math.min(BOOT_PATH.total - 20, nearestPathDistance(BOOT_PATH, at.x, at.y) + (i - 2) * 18));
@@ -2060,6 +2090,7 @@ export class MatchSim {
     this.sirenUntil = this.time + 3;
     this.note(`${def.name} · ${def.role}`, 3);
     sfx.siren();
+    sfx.bossWarning();
   }
 
   checkWeeklyPhases(e: Enemy): void {

@@ -440,11 +440,11 @@ export function unlockPerk(save: SaveData, perkId: string, cost: number, branchI
   return true;
 }
 
-export function applyMatchResult(save: SaveData, result: MatchResult): { warCredits: number; commandXp: number; commandStars: number; notes: string[] } {
+export function applyMatchResult(save: SaveData, result: MatchResult): { warCredits: number; goldStars: number; commandXp: number; commandStars: number; notes: string[] } {
   const notes: string[] = [];
   if (result.sandbox) {
     persist(save);
-    return { warCredits: 0, commandXp: 0, commandStars: 0, notes: ["Sandbox pays no meta rewards."] };
+    return { warCredits: 0, goldStars: 0, commandXp: 0, commandStars: 0, notes: ["Sandbox pays no meta rewards."] };
   }
   save.stats.matchesPlayed += 1;
   if (result.victory) save.stats.matchesWon += 1;
@@ -499,7 +499,7 @@ export function applyMatchResult(save: SaveData, result: MatchResult): { warCred
   bumpTasks(save.weeklyTasks, result, wavesCleared);
   evaluateAchievements(save);
   persist(save);
-  return { warCredits: wc, commandXp: xp, commandStars: stars, notes };
+  return { warCredits: wc, goldStars: 0, commandXp: xp, commandStars: stars, notes };
 }
 
 function bumpTasks(tasks: TaskState[], result: MatchResult, wavesCleared: number): void {

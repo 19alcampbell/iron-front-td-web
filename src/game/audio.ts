@@ -11,8 +11,13 @@ let shakeHold = 0;
 let voices = 0;
 let musicMode: "off" | "hq" | "battle" = "off";
 let requestedMusic: "off" | "hq" | "battle" = "off";
-let musicTimer = 0;
+let unlocked = false;
+let hiddenPaused = false;
 const lastAt = new Map<string, number>();
+const musicEls: Partial<Record<"hq" | "battle", HTMLAudioElement>> = {};
+let activeMusic: "hq" | "battle" | null = null;
+let fadeTimer = 0;
+const cueCache = new Map<string, HTMLAudioElement>();
 
 function audio(): AudioContext | null {
   if (!enabled || muteAll) return null;
@@ -50,7 +55,9 @@ export function applyAudioSettings(settings: {
   haptics = settings.haptics !== false;
   screenShake = settings.screenShake !== false;
   musicMode = !enabled || muteAll ? "off" : requestedMusic;
-  if (musicMode !== "off") ensureMusic();
+  syncMusicVolumes();
+  if (musicMode === "off") stopMusic(true);
+  else if (unlocked) void startMusic(musicMode);
 }
 
 export function readShake(): number {
@@ -156,49 +163,121 @@ function subImpact(
   };
 }
 
-function pulseMusic(): void {
-  const audioCtx = audio();
-  if (!audioCtx || musicVol <= 0.01 || musicMode === "off") return;
-  const now = audioCtx.currentTime;
-  const duration = musicMode === "battle" ? 0.18 : 0.36;
-  const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * duration), audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const src = audioCtx.createBufferSource();
-  src.buffer = buffer;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = "lowpass";
-  filter.frequency.value = musicMode === "battle" ? 220 : 140;
-  const gain = audioCtx.createGain();
-  const level = 0.035 * musicVol;
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(level, now + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-  src.start(now);
-  src.stop(now + duration + 0.02);
+function audioUrl(file: string): string {
+  return `${import.meta.env.BASE_URL}audio/${file}`;
+}
+
+function musicEl(kind: "hq" | "battle"): HTMLAudioElement {
+  if (!musicEls[kind]) {
+    const el = new Audio(audioUrl(kind === "hq" ? "hq_theme_loop.mp3" : "battle_theme_loop.mp3"));
+    el.loop = true;
+    el.preload = "auto";
+    el.volume = 0;
+    musicEls[kind] = el;
+  }
+  return musicEls[kind]!;
+}
+
+function targetMusicVol(): number {
+  if (!enabled || muteAll) return 0;
+  return Math.max(0, Math.min(1, musicVol));
+}
+
+function syncMusicVolumes(): void {
+  const vol = targetMusicVol();
+  if (activeMusic && musicEls[activeMusic]) musicEls[activeMusic]!.volume = vol;
+}
+
+function stopMusic(immediate: boolean): void {
+  if (fadeTimer) window.clearInterval(fadeTimer);
+  fadeTimer = 0;
+  for (const el of Object.values(musicEls)) {
+    if (!el) continue;
+    if (immediate) {
+      el.pause();
+      el.volume = 0;
+    }
+  }
+  if (immediate) activeMusic = null;
+}
+
+async function startMusic(kind: "hq" | "battle"): Promise<void> {
+  if (!unlocked || hiddenPaused || !enabled || muteAll) return;
+  const next = musicEl(kind);
+  const prevKind = activeMusic;
+  const prev = prevKind ? musicEls[prevKind] : null;
+  try {
+    if (next.paused) await next.play();
+  } catch {
+    return;
+  }
+  activeMusic = kind;
+  const target = targetMusicVol();
+  if (!prev || prev === next) {
+    next.volume = target;
+    return;
+  }
+  const steps = 12;
+  let i = 0;
+  const fromPrev = prev.volume;
+  const fromNext = next.volume;
+  if (fadeTimer) window.clearInterval(fadeTimer);
+  fadeTimer = window.setInterval(() => {
+    i += 1;
+    const t = i / steps;
+    prev.volume = fromPrev * (1 - t);
+    next.volume = fromNext + (target - fromNext) * t;
+    if (i >= steps) {
+      window.clearInterval(fadeTimer);
+      fadeTimer = 0;
+      prev.pause();
+      prev.volume = 0;
+      next.volume = target;
+    }
+  }, 600 / steps);
 }
 
 function ensureMusic(): void {
-  if (musicTimer) return;
-  musicTimer = window.setInterval(() => {
-    if (musicMode === "off" || muteAll || !enabled) return;
-    pulseMusic();
-  }, 520);
+  if (typeof document === "undefined") return;
+  if (!(ensureMusic as { bound?: boolean }).bound) {
+    (ensureMusic as { bound?: boolean }).bound = true;
+    document.addEventListener("visibilitychange", () => {
+      hiddenPaused = document.hidden;
+      if (document.hidden) {
+        for (const el of Object.values(musicEls)) el?.pause();
+      } else if (unlocked && musicMode !== "off") {
+        void startMusic(musicMode);
+      }
+    });
+  }
 }
 
 export function setMusicMode(mode: "off" | "hq" | "battle"): void {
   requestedMusic = mode;
   musicMode = !enabled || muteAll ? "off" : mode;
-  if (musicMode !== "off") ensureMusic();
+  ensureMusic();
+  if (musicMode === "off") stopMusic(true);
+  else if (unlocked) void startMusic(musicMode);
+}
+
+function playCue(file: string): void {
+  if (!enabled || muteAll || sfxVol <= 0.01) return;
+  let el = cueCache.get(file);
+  if (!el) {
+    el = new Audio(audioUrl(file));
+    cueCache.set(file, el);
+  }
+  const node = el.cloneNode(true) as HTMLAudioElement;
+  node.volume = Math.max(0, Math.min(1, sfxVol));
+  void node.play().catch(() => undefined);
 }
 
 export const sfx = {
   unlock(): void {
     audio();
+    unlocked = true;
     ensureMusic();
+    if (musicMode !== "off") void startMusic(musicMode);
   },
   weapon(typeId: string): void {
     const audioCtx = audio();
@@ -317,18 +396,19 @@ export const sfx = {
     noiseBurst(audioCtx, audioCtx.currentTime, 0.1, 0.05, "bandpass", 700, 0.7);
   },
   victory(): void {
-    const audioCtx = audio();
-    if (!audioCtx || !allow("victory", 200)) return;
-    const now = audioCtx.currentTime;
-    noiseBurst(audioCtx, now, 0.04, 0.1, "bandpass", 1800, 1.2);
-    noiseBurst(audioCtx, now + 0.08, 0.05, 0.1, "bandpass", 2100, 1.2);
-    subImpact(audioCtx, now + 0.08, 100, 60, 0.12, 0.1, 200);
+    if (!allow("victory", 200)) return;
+    playCue("mission_victory.wav");
   },
   defeat(): void {
-    const audioCtx = audio();
-    if (!audioCtx || !allow("defeat", 200)) return;
-    const now = audioCtx.currentTime;
-    subImpact(audioCtx, now, 90, 40, 0.22, 0.14, 160);
-    noiseBurst(audioCtx, now, 0.16, 0.07, "lowpass", 300, 0.6);
+    if (!allow("defeat", 200)) return;
+    playCue("mission_defeat.wav");
+  },
+  bossWarning(): void {
+    if (!allow("boss-warning", 400)) return;
+    playCue("boss_warning.wav");
+  },
+  powerTrigger(): void {
+    if (!allow("power-trigger", 120)) return;
+    playCue("power_trigger.wav");
   },
 };

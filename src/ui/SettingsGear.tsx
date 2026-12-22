@@ -45,27 +45,27 @@ export function SettingsGear({
             </button>
           </header>
           <label>
-            SFX Volume
-            <input
-              data-testid="sfx-volume"
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={settings.sfxVolume}
-              onChange={(e) => patch({ sfxVolume: Number(e.target.value), masterVolume: Number(e.target.value), muteAll: false, sound: true })}
-            />
-          </label>
-          <label>
-            Music Volume
+            Music Volume {Math.round(settings.musicVolume * 100)}%
             <input
               data-testid="music-volume"
               type="range"
               min={0}
-              max={1}
-              step={0.05}
-              value={settings.musicVolume}
-              onChange={(e) => patch({ musicVolume: Number(e.target.value), muteAll: false, sound: true })}
+              max={100}
+              step={1}
+              value={Math.round(settings.musicVolume * 100)}
+              onChange={(e) => patch({ musicVolume: Number(e.target.value) / 100, muteAll: false, sound: true })}
+            />
+          </label>
+          <label>
+            SFX Volume {Math.round(settings.sfxVolume * 100)}%
+            <input
+              data-testid="sfx-volume"
+              type="range"
+              min={0}
+              max={100}
+              step={1}
+              value={Math.round(settings.sfxVolume * 100)}
+              onChange={(e) => patch({ sfxVolume: Number(e.target.value) / 100, masterVolume: Number(e.target.value) / 100, muteAll: false, sound: true })}
             />
           </label>
           <label className="settings-toggle">
@@ -89,6 +89,16 @@ export function SettingsGear({
               onChange={(e) => patch({ tacticalTips: e.target.checked })}
             />
           </label>
+          <button
+            data-testid="replay-boot-camp"
+            onClick={() => {
+              sfx.ui();
+              localStorage.removeItem("ironfront_tutorial_done");
+              window.dispatchEvent(new Event("ironfront-replay-tutorial"));
+            }}
+          >
+            Replay Boot Camp
+          </button>
           <button
             data-testid="reset-tips"
             onClick={() => {

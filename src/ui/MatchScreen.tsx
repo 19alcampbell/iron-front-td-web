@@ -97,6 +97,9 @@ export function MatchScreen({
   const [powersOpen, setPowersOpen] = useState(false);
   const [sandboxEnemy, setSandboxEnemy] = useState("rifleman");
   const [sandboxCount, setSandboxCount] = useState<1 | 5 | 25>(1);
+  const [tutorialStep, setTutorialStep] = useState(() => (localStorage.getItem("ironfront_tutorial_done") ? 0 : 1));
+  const [tutorialToast, setTutorialToast] = useState(false);
+  const tutorialAwarded = useRef(false);
   const finished = useRef(false);
   const dragging = useRef(false);
   const shopDragged = useRef(false);
@@ -288,6 +291,36 @@ export function MatchScreen({
   }, [pending]);
 
   useEffect(() => {
+    const replay = () => {
+      localStorage.removeItem("ironfront_tutorial_done");
+      tutorialAwarded.current = false;
+      setTutorialStep(1);
+      setTutorialToast(false);
+    };
+    window.addEventListener("ironfront-replay-tutorial", replay);
+    return () => window.removeEventListener("ironfront-replay-tutorial", replay);
+  }, []);
+
+  useEffect(() => {
+    if (!hud || tutorialStep === 0) return;
+    const sim = simRef.current;
+    if (!sim) return;
+    const placed = sim.towers.some((t) => !t.isHero);
+    const upgraded = sim.towers.some((t) => !t.isHero && t.pathA + t.pathB > 0);
+    if (tutorialStep === 1 && placed) setTutorialStep(2);
+    else if (tutorialStep === 2 && (hud.wave >= 1 || hud.waveActive)) setTutorialStep(3);
+    else if (tutorialStep === 3 && upgraded && !tutorialAwarded.current) {
+      tutorialAwarded.current = true;
+      localStorage.setItem("ironfront_tutorial_done", "1");
+      const next = { ...save, warCredits: save.warCredits + 100 };
+      onSave(next);
+      setTutorialStep(0);
+      setTutorialToast(true);
+      window.setTimeout(() => setTutorialToast(false), 2600);
+    }
+  }, [hud, tutorialStep, save, onSave]);
+
+  useEffect(() => {
     if (!hud) return;
     if (prevLives.current != null && hud.lives < prevLives.current) {
       setLeakFlash(true);
@@ -412,6 +445,29 @@ export function MatchScreen({
 
   return (
     <div className={`match-root ${hud?.paused ? "paused" : ""} ${hud?.boss ? "has-boss" : ""} ${inspecting ? "inspecting" : ""}`}>
+      {tutorialStep > 0 && (
+        <div className="boot-coach" data-testid="boot-tutorial">
+          <p data-testid="boot-tutorial-step">
+            {tutorialStep === 1 && "STEP 1/3 · DEPLOY A RIFLEMAN — Open BUILD and place a Rifleman near the road."}
+            {tutorialStep === 2 && "STEP 2/3 · START WAVE 1 — Tap START WAVE (or enable AUTO) to engage."}
+            {tutorialStep === 3 && "STEP 3/3 · UPGRADE YOUR TOWER — Tap your tower and buy a Path A or Path B upgrade."}
+          </p>
+          <button
+            data-testid="boot-tutorial-skip"
+            onClick={() => {
+              localStorage.setItem("ironfront_tutorial_done", "1");
+              setTutorialStep(0);
+            }}
+          >
+            SKIP TUTORIAL
+          </button>
+        </div>
+      )}
+      {tutorialToast && (
+        <div className="boot-toast" data-testid="boot-tutorial-toast">
+          BOOT CAMP COMPLETE · +100 WC
+        </div>
+      )}
       <div className="match-top">
         <div className="hud-cluster stats">
           <div className={`hud-chip lives ${leakFlash ? "flash" : ""}`} data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>

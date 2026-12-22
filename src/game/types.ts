@@ -255,6 +255,8 @@ export interface MatchResult {
   heroLevel: number;
   leaks: number;
   mvpTower: string | null;
+  mvp: { typeId: string; pathA: number; pathB: number; damage: number; kills: number } | null;
+  killsByTower: Record<string, number>;
   continueUsed: boolean;
   isDailyOp: boolean;
   sandbox: boolean;

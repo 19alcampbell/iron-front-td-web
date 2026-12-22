@@ -32,7 +32,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [pending, setPending] = useState<PendingMatch | null>(null);
   const [result, setResult] = useState<MatchResult | null>(null);
-  const [payout, setPayout] = useState<{ warCredits: number; commandXp: number; commandStars: number; notes: string[] } | null>(null);
+  const [payout, setPayout] = useState<{ warCredits: number; goldStars?: number; commandXp: number; commandStars: number; notes: string[] } | null>(null);
   const [motion, setMotion] = useState("");
   const prevScreen = useRef(screen);
   const [portraitOk, setPortraitOk] = useState(() => sessionStorage.getItem("iron-front-portrait-ok") === "1");
@@ -44,7 +44,7 @@ export default function App() {
   useEffect(() => {
     if (prevScreen.current === screen) return;
     sfx.whoosh();
-    setMusicMode(screen === "match" ? "battle" : screen === "home" ? "hq" : "off");
+    setMusicMode(screen === "match" ? "battle" : "hq");
     setMotion(screen === "match" ? "to-battle" : "to-home");
     prevScreen.current = screen;
     const timer = window.setTimeout(() => setMotion(""), 260);
@@ -98,6 +98,7 @@ export default function App() {
             const pay = applyMatchResult(next, res);
             const extra = applySpecialOpsAndWeekly(next, res);
             pay.warCredits += extra.warCredits;
+            pay.goldStars = (pay.goldStars ?? 0) + extra.goldStars;
             pay.notes = [...pay.notes, ...extra.notes];
             if (res.victory && res.isDailyOp && !res.sandbox) {
               const today = new Date();
@@ -107,6 +108,7 @@ export default function App() {
                 next.warCredits += 350;
                 next.goldStars += 25;
                 pay.warCredits += 350;
+                pay.goldStars = (pay.goldStars ?? 0) + 25;
                 pay.notes = [...pay.notes, "Daily Ops bonus: +350 WC and +25 Gold Stars"];
               }
             }
