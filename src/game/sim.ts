@@ -502,7 +502,7 @@ export class MatchSim {
     this.cash += refund;
     this.towers = this.towers.filter((tw) => tw.id !== t.id);
     this.selectedTowerId = null;
-    sfx.cash();
+    sfx.sell();
   }
 
   cycleTargeting(): void {
@@ -530,7 +530,7 @@ export class MatchSim {
     if (this.replayPending) this.replayPending = false;
     else this.wave += 1;
     this.waveActive = true;
-    sfx.horn();
+    sfx.wave();
     this.selectedTowerId = null;
     this.autoStartAt = 0;
     const def = waveDef(this.wave);

@@ -61,7 +61,7 @@ export function readShake(): number {
 function allow(kind: string, gap: number): boolean {
   const now = performance.now();
   const prev = lastAt.get(kind) ?? 0;
-  if (now - prev < gap || voices > 12) return false;
+  if (now - prev < gap || voices > 14) return false;
   lastAt.set(kind, now);
   return true;
 }
@@ -77,63 +77,72 @@ function bump(amount: number): void {
   shakeAmp = Math.min(7, shakeAmp + amount);
 }
 
-function vary(base: number): number {
-  return base * (0.94 + Math.random() * 0.12);
+function jitter(base: number): number {
+  return base * (0.96 + Math.random() * 0.08);
 }
 
-function envGain(audioCtx: AudioContext, duration: number, peak: number): GainNode {
-  const g = audioCtx.createGain();
-  const level = Math.max(0.0001, peak * sfxVol);
-  g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(level, audioCtx.currentTime + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + Math.max(0.03, duration));
-  g.connect(audioCtx.destination);
-  return g;
-}
-
-function tone(freq: number, duration: number, type: OscillatorType, peak: number, slide = 0, filterHz = 0): void {
-  const audioCtx = audio();
-  if (!audioCtx || !allow(`tone-${Math.round(freq)}`, 28)) return;
+function noiseBurst(
+  audioCtx: AudioContext,
+  when: number,
+  duration: number,
+  peak: number,
+  type: BiquadFilterType,
+  freq: number,
+  q = 1.1,
+): void {
   voices += 1;
-  const osc = audioCtx.createOscillator();
-  osc.type = type;
-  const start = vary(freq);
-  osc.frequency.setValueAtTime(start, audioCtx.currentTime);
-  if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, start + slide), audioCtx.currentTime + duration);
-  const gain = envGain(audioCtx, duration, peak);
-  if (filterHz) {
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = filterHz;
-    osc.connect(filter);
-    filter.connect(gain);
-  } else {
-    osc.connect(gain);
-  }
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration + 0.02);
-  osc.onended = () => {
-    voices = Math.max(0, voices - 1);
-  };
-}
-
-function noise(duration: number, peak: number, hp = 400, kind = "noise"): void {
-  const audioCtx = audio();
-  if (!audioCtx || !allow(kind, 36)) return;
-  voices += 1;
-  const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * duration), audioCtx.sampleRate);
+  const buffer = audioCtx.createBuffer(1, Math.max(1, Math.floor(audioCtx.sampleRate * duration)), audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   const src = audioCtx.createBufferSource();
   src.buffer = buffer;
   const filter = audioCtx.createBiquadFilter();
-  filter.type = hp > 800 ? "highpass" : "bandpass";
-  filter.frequency.value = vary(hp);
-  filter.Q.value = 0.7;
+  filter.type = type;
+  filter.frequency.value = jitter(freq);
+  filter.Q.value = q;
+  const gain = audioCtx.createGain();
+  const level = Math.max(0.0001, peak * sfxVol);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(level, when + Math.min(0.008, duration * 0.25));
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
   src.connect(filter);
-  filter.connect(envGain(audioCtx, duration, peak));
-  src.start();
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  src.start(when);
+  src.stop(when + duration + 0.01);
   src.onended = () => {
+    voices = Math.max(0, voices - 1);
+  };
+}
+
+function subImpact(
+  audioCtx: AudioContext,
+  when: number,
+  startHz: number,
+  endHz: number,
+  duration: number,
+  peak: number,
+  lowpass: number,
+): void {
+  voices += 1;
+  const osc = audioCtx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(jitter(startHz), when);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30, jitter(endHz)), when + duration);
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = lowpass;
+  const gain = audioCtx.createGain();
+  const level = Math.max(0.0001, peak * sfxVol);
+  gain.gain.setValueAtTime(0.0001, when);
+  gain.gain.exponentialRampToValueAtTime(level, when + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(when);
+  osc.stop(when + duration + 0.02);
+  osc.onended = () => {
     voices = Math.max(0, voices - 1);
   };
 }
@@ -142,34 +151,25 @@ function pulseMusic(): void {
   const audioCtx = audio();
   if (!audioCtx || musicVol <= 0.01 || musicMode === "off") return;
   const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  osc.type = musicMode === "battle" ? "triangle" : "sine";
-  osc.frequency.value = musicMode === "battle" ? 72 : 55;
-  const gain = audioCtx.createGain();
-  const level = 0.045 * musicVol;
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(level, now + 0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + (musicMode === "battle" ? 0.16 : 0.42));
+  const duration = musicMode === "battle" ? 0.18 : 0.36;
+  const buffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * duration), audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
   const filter = audioCtx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = musicMode === "battle" ? 280 : 180;
-  osc.connect(filter);
+  filter.frequency.value = musicMode === "battle" ? 220 : 140;
+  const gain = audioCtx.createGain();
+  const level = 0.035 * musicVol;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(level, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  src.connect(filter);
   filter.connect(gain);
   gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.5);
-  if (musicMode === "battle") {
-    const hat = audioCtx.createOscillator();
-    hat.type = "square";
-    hat.frequency.value = 180;
-    const hg = audioCtx.createGain();
-    hg.gain.setValueAtTime(0.012 * musicVol, now + 0.24);
-    hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-    hat.connect(hg);
-    hg.connect(audioCtx.destination);
-    hat.start(now + 0.24);
-    hat.stop(now + 0.34);
-  }
+  src.start(now);
+  src.stop(now + duration + 0.02);
 }
 
 function ensureMusic(): void {
@@ -192,59 +192,17 @@ export const sfx = {
     ensureMusic();
   },
   weapon(typeId: string): void {
-    if (typeId === "sniper_nest" || typeId === "col_ghost_mercer") {
-      noise(0.07, 0.2, 1400, "sniper");
-      tone(520, 0.08, "triangle", 0.05, -340);
-      bump(1.4);
-      return;
-    }
-    if (typeId === "railgun_emplacement") {
-      tone(180, 0.12, "sawtooth", 0.05, 420, 900);
-      noise(0.06, 0.16, 1800, "rail");
-      bump(2.2);
-      return;
-    }
-    if (typeId === "flak_cannon") {
-      noise(0.06, 0.16, 900, "flak");
-      tone(90, 0.08, "square", 0.06, -30);
+    const audioCtx = audio();
+    if (!audioCtx || !allow(`w-${typeId}`, 40)) return;
+    const now = audioCtx.currentTime;
+    if (typeId === "mortar_battery" || typeId === "bazooka_team" || typeId === "javelin_atgm_team") {
+      noiseBurst(audioCtx, now, 0.12, 0.16, "lowpass", 500, 0.7);
+      subImpact(audioCtx, now, 90, 48, 0.08, 0.08, 220);
       bump(1.6);
       return;
     }
-    if (typeId === "mortar_battery") {
-      tone(70, 0.16, "sine", 0.1, -24);
-      noise(0.18, 0.14, 180, "mortar");
-      bump(2);
-      return;
-    }
-    if (typeId === "bazooka_team" || typeId === "javelin_atgm_team" || typeId === "airstrike_hangar") {
-      noise(0.14, 0.12, 500, "whoosh");
-      tone(160, 0.12, "sawtooth", 0.04, 90);
-      bump(1.5);
-      return;
-    }
-    if (typeId === "flamethrower_bunker") {
-      noise(0.16, 0.1, 700, "flame");
-      return;
-    }
-    if (typeId === "cryo_emp_tower" || typeId === "capt_marcus_voltaic_cole") {
-      tone(880, 0.07, "square", 0.035, 240, 2400);
-      tone(1320, 0.05, "sine", 0.03, -200);
-      return;
-    }
-    if (typeId === "attack_helicopter" || typeId === "maj_elena_valkyrie_rostova") {
-      noise(0.18, 0.08, 220, "rotor");
-      tone(96, 0.16, "sawtooth", 0.03, 12);
-      return;
-    }
-    if (typeId === "heavy_mg_nest") {
-      noise(0.04, 0.14, 1600, "mg");
-      tone(210, 0.03, "square", 0.03, -40);
-      bump(0.6);
-      return;
-    }
-    noise(0.045, 0.15, 1100, "rifle");
-    tone(190, 0.04, "square", 0.035, -70);
-    bump(0.5);
+    noiseBurst(audioCtx, now, 0.045, 0.14, "bandpass", typeId === "sniper_nest" ? 1800 : 1400, 0.9);
+    bump(0.6);
   },
   gun(): void {
     this.weapon("rifle_squad");
@@ -256,64 +214,112 @@ export const sfx = {
     this.weapon("bazooka_team");
   },
   explosion(): void {
-    noise(0.26, 0.22, 120, "boom");
-    tone(78, 0.22, "triangle", 0.08, -36);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("boom", 50)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.18, 0.2, "lowpass", 280, 0.6);
+    subImpact(audioCtx, now, 80, 40, 0.16, 0.12, 180);
     bump(2.4);
   },
   flak(): void {
     this.weapon("flak_cannon");
   },
   cash(): void {
-    tone(980, 0.06, "sine", 0.06);
-    tone(1460, 0.09, "sine", 0.045);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("cash", 70)) return;
+    noiseBurst(audioCtx, audioCtx.currentTime, 0.028, 0.05, "bandpass", 2100, 1.4);
   },
   place(): void {
-    noise(0.08, 0.16, 180, "thud");
-    tone(90, 0.1, "triangle", 0.08, -30);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("place", 60)) return;
+    const now = audioCtx.currentTime;
+    subImpact(audioCtx, now, 110, 48, 0.065, 0.16, 220);
+    noiseBurst(audioCtx, now, 0.045, 0.1, "lowpass", 600, 0.7);
+    noiseBurst(audioCtx, now + 0.038, 0.022, 0.12, "bandpass", 2400, 1.6);
     bump(2);
     buzz(18);
   },
   upgrade(): void {
-    tone(523, 0.1, "triangle", 0.07);
-    setTimeout(() => tone(784, 0.14, "triangle", 0.07), 90);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("upgrade", 70)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.055, 0.12, "bandpass", 2400, 1.2);
+    subImpact(audioCtx, now + 0.065, 140, 90, 0.05, 0.12, 260);
+    noiseBurst(audioCtx, now + 0.065, 0.028, 0.1, "bandpass", 2800, 1.8);
+  },
+  sell(): void {
+    const audioCtx = audio();
+    if (!audioCtx || !allow("sell", 70)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.024, 0.1, "bandpass", 2300, 1.5);
+    noiseBurst(audioCtx, now + 0.055, 0.022, 0.09, "bandpass", 1700, 1.3);
   },
   deny(): void {
-    tone(140, 0.1, "square", 0.06, -30);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("deny", 80)) return;
+    const now = audioCtx.currentTime;
+    subImpact(audioCtx, now, 120, 80, 0.065, 0.1, 240);
+    noiseBurst(audioCtx, now, 0.03, 0.06, "bandpass", 700, 0.8);
   },
   leak(): void {
-    tone(220, 0.16, "sawtooth", 0.07, -70);
-    tone(160, 0.2, "square", 0.05, 40);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("leak", 90)) return;
+    const now = audioCtx.currentTime;
+    subImpact(audioCtx, now, 85, 42, 0.15, 0.16, 180);
+    noiseBurst(audioCtx, now, 0.12, 0.08, "bandpass", 450, 0.7);
     buzz(40);
   },
   siren(): void {
-    tone(540, 0.32, "sawtooth", 0.06, 160);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("siren", 200)) return;
+    noiseBurst(audioCtx, audioCtx.currentTime, 0.16, 0.08, "bandpass", 1600, 0.8);
   },
   horn(): void {
-    tone(392, 0.12, "square", 0.05);
-    setTimeout(() => tone(523, 0.16, "square", 0.05), 110);
+    this.wave();
+  },
+  wave(): void {
+    const audioCtx = audio();
+    if (!audioCtx || !allow("wave", 120)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.075, 0.12, "bandpass", 2000, 0.9);
+    subImpact(audioCtx, now, 95, 70, 0.06, 0.08, 200);
+    noiseBurst(audioCtx, now + 0.09, 0.02, 0.09, "bandpass", 2200, 1.6);
+    noiseBurst(audioCtx, now + 0.12, 0.018, 0.08, "bandpass", 2200, 1.6);
   },
   chirp(): void {
-    tone(740, 0.05, "sine", 0.04);
-    setTimeout(() => tone(980, 0.07, "sine", 0.035), 55);
+    this.ui();
   },
   ability(): void {
-    tone(320, 0.14, "triangle", 0.07, 180);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("ability", 80)) return;
+    noiseBurst(audioCtx, audioCtx.currentTime, 0.06, 0.1, "bandpass", 1500, 1);
   },
   ui(): void {
-    tone(640, 0.04, "square", 0.035, 40);
-    noise(0.03, 0.04, 1800, "tap");
+    const audioCtx = audio();
+    if (!audioCtx || !allow("ui", 30)) return;
+    const now = audioCtx.currentTime;
+    const dur = 0.018 + Math.random() * 0.014;
+    noiseBurst(audioCtx, now, dur, 0.07, "bandpass", 1800 + Math.random() * 1400, 1.8);
+    subImpact(audioCtx, now, 280, 220, 0.012, 0.025, 500);
   },
   whoosh(): void {
-    noise(0.12, 0.05, 600, "whoosh-ui");
-    tone(240, 0.1, "sine", 0.03, 80);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("whoosh", 80)) return;
+    noiseBurst(audioCtx, audioCtx.currentTime, 0.1, 0.05, "bandpass", 700, 0.7);
   },
   victory(): void {
-    tone(392, 0.16, "triangle", 0.07);
-    setTimeout(() => tone(523, 0.16, "triangle", 0.07), 130);
-    setTimeout(() => tone(659, 0.28, "triangle", 0.08), 260);
+    const audioCtx = audio();
+    if (!audioCtx || !allow("victory", 200)) return;
+    const now = audioCtx.currentTime;
+    noiseBurst(audioCtx, now, 0.04, 0.1, "bandpass", 1800, 1.2);
+    noiseBurst(audioCtx, now + 0.08, 0.05, 0.1, "bandpass", 2100, 1.2);
+    subImpact(audioCtx, now + 0.08, 100, 60, 0.12, 0.1, 200);
   },
   defeat(): void {
-    tone(196, 0.32, "sawtooth", 0.07, -70);
-    noise(0.2, 0.06, 200, "defeat");
+    const audioCtx = audio();
+    if (!audioCtx || !allow("defeat", 200)) return;
+    const now = audioCtx.currentTime;
+    subImpact(audioCtx, now, 90, 40, 0.22, 0.14, 160);
+    noiseBurst(audioCtx, now, 0.16, 0.07, "lowpass", 300, 0.6);
   },
 };
