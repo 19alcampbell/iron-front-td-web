@@ -80,6 +80,24 @@ export function SettingsGear({
             <span>Screen Shake</span>
             <input data-testid="shake-toggle" type="checkbox" checked={settings.screenShake} onChange={(e) => patch({ screenShake: e.target.checked })} />
           </label>
+          <label className="settings-toggle">
+            <span>Tactical Tips</span>
+            <input
+              data-testid="tips-toggle"
+              type="checkbox"
+              checked={settings.tacticalTips}
+              onChange={(e) => patch({ tacticalTips: e.target.checked })}
+            />
+          </label>
+          <button
+            data-testid="reset-tips"
+            onClick={() => {
+              sfx.ui();
+              commit({ ...save, tipsSeen: [] });
+            }}
+          >
+            Reset Tips
+          </button>
         </div>
       )}
     </div>

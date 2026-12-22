@@ -80,9 +80,11 @@ export interface SaveData {
     screenShake: boolean;
     reducedVfx: boolean;
     autoStart: boolean;
+    tacticalTips: boolean;
   };
   lastMatch: { mapId: string; difficulty: DifficultyId } | null;
   radioSeen: string[];
+  tipsSeen: string[];
 }
 
 function todayKey(d = new Date()): string {
@@ -171,9 +173,11 @@ function defaultSave(): SaveData {
       screenShake: true,
       reducedVfx: false,
       autoStart: false,
+      tacticalTips: true,
     },
     lastMatch: null,
     radioSeen: [],
+    tipsSeen: [],
   };
 }
 
@@ -189,6 +193,7 @@ export function loadSave(): SaveData {
     const parsed = { ...defaultSave(), ...JSON.parse(raw) } as SaveData;
     parsed.settings = { ...defaultSave().settings, ...(parsed.settings ?? {}) };
     if (!Array.isArray(parsed.radioSeen)) parsed.radioSeen = [];
+    if (!Array.isArray(parsed.tipsSeen)) parsed.tipsSeen = [];
     if (typeof parsed.commandStars !== "number") parsed.commandStars = 30;
     if (!parsed.towerMastery || typeof parsed.towerMastery !== "object") parsed.towerMastery = {};
     if (parsed.lastMatch) {

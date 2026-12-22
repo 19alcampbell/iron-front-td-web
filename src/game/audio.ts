@@ -292,6 +292,10 @@ export const sfx = {
     tone(392, 0.12, "square", 0.05);
     setTimeout(() => tone(523, 0.16, "square", 0.05), 110);
   },
+  chirp(): void {
+    tone(740, 0.05, "sine", 0.04);
+    setTimeout(() => tone(980, 0.07, "sine", 0.035), 55);
+  },
   ability(): void {
     tone(320, 0.14, "triangle", 0.07, 180);
   },

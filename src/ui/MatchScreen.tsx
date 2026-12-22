@@ -7,6 +7,7 @@ import {
   MVP_TOWERS,
   normalizeDifficulty,
   towerById,
+  waveDef,
   upgradeCost,
   priceOf,
 } from "../game/catalog";
@@ -15,6 +16,7 @@ import { canvasToWorld, renderMatch, worldToClient } from "../game/render";
 import { MatchSim } from "../game/sim";
 import { applyAudioSettings, setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
+import { enemyForPreviewTag, previewTagsForEnemies, tipForEnemy, type ThreatTag } from "../game/tacticalTips";
 import type { MatchSnapshot } from "../game/types";
 import { awardCommandStars, type SaveData } from "../meta/save";
 import { persistActiveRun } from "../meta/runSave";
@@ -89,6 +91,10 @@ export function MatchScreen({
   const [confirmPos, setConfirmPos] = useState<{ x: number; y: number } | null>(null);
   const [radio, setRadio] = useState<(typeof RADIO)[number] | null>(null);
   const [sellAsk, setSellAsk] = useState(false);
+  const [tipId, setTipId] = useState<string | null>(null);
+  const tipIdRef = useRef<string | null>(null);
+  const tipPaused = useRef(false);
+  const tipsSeenRef = useRef<string[]>([...(save.tipsSeen ?? [])]);
   const seenRef = useRef<string[]>([...(save.radioSeen ?? [])]);
   const awardedWaves = useRef<number[]>(pending.resume?.awardedWaves ? [...pending.resume.awardedWaves] : []);
   const lastWaveActive = useRef(false);
@@ -104,6 +110,44 @@ export function MatchScreen({
     if (seenRef.current.includes(id)) return;
     seenRef.current = [...seenRef.current, id];
     onSaveRef.current({ ...saveRef.current, radioSeen: seenRef.current });
+  }
+
+  function maybeOpenTip(sim: MatchSim) {
+    if (tipIdRef.current || !saveRef.current.settings.tacticalTips) return;
+    const ids = new Set<string>();
+    if (sim.wave > 0) {
+      for (const group of waveDef(sim.wave).groups) ids.add(group.enemy_id);
+    }
+    for (const enemy of sim.enemies) ids.add(enemy.typeId);
+    const next = [...ids].find((id) => tipForEnemy(id) && !tipsSeenRef.current.includes(id));
+    if (!next) return;
+    openTip(next, true);
+  }
+
+  function openTip(enemyId: string, auto: boolean) {
+    if (!tipForEnemy(enemyId)) return;
+    tipIdRef.current = enemyId;
+    setTipId(enemyId);
+    sfx.chirp();
+    const sim = simRef.current;
+    if (auto && sim && !sim.paused) {
+      sim.setPaused(true);
+      tipPaused.current = true;
+    }
+  }
+
+  function dismissTip() {
+    if (!tipId) return;
+    if (!tipsSeenRef.current.includes(tipId)) {
+      tipsSeenRef.current = [...tipsSeenRef.current, tipId];
+      onSaveRef.current({ ...saveRef.current, tipsSeen: tipsSeenRef.current });
+    }
+    tipIdRef.current = null;
+    setTipId(null);
+    if (tipPaused.current) {
+      simRef.current?.setPaused(false);
+      tipPaused.current = false;
+    }
   }
 
   function dismissRadio() {
@@ -149,6 +193,7 @@ export function MatchScreen({
         sim.lastHud = now;
         const snap = sim.snapshot();
         setHud(snap);
+        maybeOpenTip(sim);
         if (lastWaveActive.current && !snap.waveActive && snap.wave > 0 && !awardedWaves.current.includes(snap.wave)) {
           awardedWaves.current = [...awardedWaves.current, snap.wave];
           const nextSave = { ...saveRef.current };
@@ -536,6 +581,27 @@ export function MatchScreen({
             </span>
           </div>
         )}
+        <div className="threat-row" data-testid="threat-preview">
+          {previewTagsForEnemies(
+            waveDef(Math.min((hud?.endWave ?? 1), (hud?.waveActive ? hud.wave : (hud?.wave ?? 0) + 1) || 1)).groups.map((g) => g.enemy_id),
+          ).map((tag) => (
+            <button
+              key={tag}
+              className="threat-pill"
+              data-testid={`threat-${tag}`}
+              onClick={() => {
+                const wave = hud?.waveActive ? hud.wave : (hud?.wave ?? 0) + 1;
+                const enemyId = enemyForPreviewTag(
+                  waveDef(Math.max(1, wave)).groups.map((g) => g.enemy_id),
+                  tag as ThreatTag,
+                );
+                if (enemyId) openTip(enemyId, true);
+              }}
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
         <div className="start-row">
           <label className="auto-toggle">
             <input
@@ -550,6 +616,27 @@ export function MatchScreen({
           </button>
         </div>
       </div>
+      {tipId && tipForEnemy(tipId) && (
+        <div className="tip-back" data-testid="tactical-tip">
+          <div className="tip-card">
+            <img src={artUrl(enemyIconPath(tipId))} alt="" />
+            <div>
+              <p className="eyebrow">TACTICAL INTEL</p>
+              <h2>{tipForEnemy(tipId)?.name}</h2>
+              <div className="tip-tags">
+                {tipForEnemy(tipId)?.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+              <p>{tipForEnemy(tipId)?.danger}</p>
+              <p className="tip-counter">{tipForEnemy(tipId)?.counter}</p>
+              <button className="cta" data-testid="tip-got-it" onClick={dismissTip}>
+                GOT IT
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {pauseMenu && (
         <div className="modal-back">
           <div className="modal">
