@@ -51,6 +51,7 @@ export const TOWER_RADIUS = 0.7 * TILE;
 type CoordMap = {
   mapId: string;
   groundPath: { x: number; y: number }[];
+  groundPaths?: Array<{ sharpControlPoints?: { x: number; y: number }[]; spawnPoint?: { x: number; y: number }; exitPoint?: { x: number; y: number } }>;
   roadHalfWidthTiles: number;
   pathLengthTiles: number;
   highGroundZones: Array<{
@@ -248,6 +249,14 @@ export function snapPlacement(
     }
   }
   return { x: best.x, y: best.y, valid: best.valid };
+}
+
+export function lanePolylines(): Vec2[][] {
+  const data = (MAP_COORDS as Record<string, CoordMap>)[ACTIVE_MAP_ID] ?? (MAP_COORDS.boot_camp_proving_grounds as unknown as CoordMap);
+  const lanes = data.groundPaths?.length
+    ? data.groundPaths.map((lane) => (lane.sharpControlPoints?.length ? lane.sharpControlPoints : [lane.spawnPoint, lane.exitPoint].filter(Boolean) as { x: number; y: number }[]))
+    : [data.groundPath];
+  return lanes.filter((lane) => lane.length >= 2).map((lane) => lane.map((p) => tileToWorld(p.x, p.y)));
 }
 
 export function tilesToPx(tiles: number): number {

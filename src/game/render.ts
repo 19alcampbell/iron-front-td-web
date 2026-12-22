@@ -1,7 +1,7 @@
 import { readShake } from "./audio";
 import { bossSprite, getArt, heroUnitSprite, PAINTED_ANCHOR, paintedMapPath, paintedSprite, towerTierKey } from "./assets";
-import { MAP_H, MAP_W, TILE } from "./catalog";
-import { BOOT_PATH, HIGH_GROUNDS, WATER_ZONES, onHighGround, tilesToPx } from "./map";
+import { difficultyById, MAP_H, MAP_W, TILE } from "./catalog";
+import { BOOT_PATH, HIGH_GROUNDS, WATER_ZONES, lanePolylines, onHighGround, pointOnPath, pathAngle, tilesToPx, buildPath } from "./map";
 import { drawEnemyRig, drawInfantryRig, drawTowerRig } from "./rigs";
 import type { MatchSim } from "./sim";
 import type { Enemy, PlacedTower, TraitId } from "./types";
@@ -306,6 +306,7 @@ export function renderMatch(ctx: CanvasRenderingContext2D, sim: MatchSim, cssW: 
     ctx.scale(view.scale, view.scale);
   }
   drawTerrain(ctx, sim.config.mapId ?? "boot_camp_proving_grounds");
+  drawPathTelegraph(ctx, sim, view.rotated);
   drawHighGround(ctx, sim, view.rotated);
   drawObstacles(ctx, sim, view.rotated);
   if (sim.crate) drawCrate(ctx, sim);
@@ -347,6 +348,105 @@ function drawTerrain(ctx: CanvasRenderingContext2D, mapId: string) {
   ctx.moveTo(BOOT_PATH.points[0].x, BOOT_PATH.points[0].y);
   for (const p of BOOT_PATH.points) ctx.lineTo(p.x, p.y);
   ctx.stroke();
+}
+
+let telegraphWave = -1;
+let telegraphUntil = 0;
+let telegraphFadeAt = 0;
+let telegraphAir = false;
+
+function telegraphAlpha(sim: MatchSim): number {
+  const nextWave = sim.waveActive ? sim.wave : sim.wave + 1;
+  const bossWaves = difficultyById[sim.config.difficulty]?.boss_waves ?? [];
+  const prepBoss = !sim.waveActive && bossWaves.includes(nextWave);
+  const prepAir = !sim.waveActive && nextWave === 22;
+  if (sim.wave === 0 && !sim.waveActive) return 1;
+  if (sim.waveActive && sim.wave === 1) {
+    if (telegraphFadeAt === 0) telegraphFadeAt = sim.time;
+    const fade = 1 - (sim.time - telegraphFadeAt) / 0.6;
+    return Math.max(0, fade);
+  }
+  if (sim.wave >= 1) telegraphFadeAt = 0;
+  if (!sim.waveActive && (prepBoss || prepAir || lanePolylines().length > 1) && telegraphWave !== nextWave) {
+    telegraphWave = nextWave;
+    telegraphUntil = sim.time + 2.5;
+    telegraphAir = prepAir;
+  }
+  if (sim.time < telegraphUntil) return 1;
+  return 0;
+}
+
+function drawPathTelegraph(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolean) {
+  const alpha = telegraphAlpha(sim);
+  if (alpha <= 0.02) return;
+  const lanes = lanePolylines();
+  const pulse = (sim.time % 0.9) / 0.9;
+  const cyan = telegraphAir && !sim.waveActive && sim.wave + 1 === 22;
+  for (const points of lanes) {
+    const path = buildPath(points);
+    const spawn = points[0];
+    const exit = points[points.length - 1];
+    const ring = 22 + Math.sin(sim.time * (Math.PI * 2) / 0.9) * 3;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = "#D9383A";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(spawn.x, spawn.y, ring, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#3A86F5";
+    ctx.beginPath();
+    ctx.arc(exit.x, exit.y, ring, 0, Math.PI * 2);
+    ctx.stroke();
+    const spacing = 78;
+    for (let d = 36; d < path.total - 28; d += spacing) {
+      const p = pointOnPath(path, d);
+      const ang = pathAngle(path, d);
+      const travel = ((d / path.total) - pulse + 1) % 1;
+      const a = 0.4 + 0.6 * (0.5 + 0.5 * Math.cos(travel * Math.PI * 2));
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.globalAlpha = alpha * a;
+      ctx.fillStyle = cyan ? "#67E8F9" : "#FFD452";
+      ctx.strokeStyle = cyan ? "#0891B2" : "#D92E30";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-7, -7);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-7, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    const spawnLabel = pointOnPath(path, Math.min(70, path.total * 0.08));
+    const exitLabel = pointOnPath(path, Math.max(0, path.total - 70));
+    badge(ctx, spawnLabel.x, spawnLabel.y - 26, "▶ ENEMY SPAWN", "#D9383A", rotated);
+    badge(ctx, exitLabel.x, exitLabel.y - 26, "BASE EXIT", "#3A86F5", rotated);
+    ctx.restore();
+  }
+}
+
+function badge(ctx: CanvasRenderingContext2D, x: number, y: number, text: string, color: string, rotated: boolean) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rotated) ctx.rotate(Math.PI / 2);
+  ctx.font = "700 11px Barlow, sans-serif";
+  const w = ctx.measureText(text).width + 12;
+  ctx.fillStyle = "rgba(12,18,26,0.88)";
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -10, w, 18, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
 }
 
 function uprightLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, rotated: boolean) {

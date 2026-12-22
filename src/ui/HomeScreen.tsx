@@ -42,6 +42,17 @@ function mapThumb(mapId: string): string | null {
   return thumb ? artUrl(thumb) : null;
 }
 
+function tierLabel(tier: string): string {
+  return tier.charAt(0).toUpperCase() + tier.slice(1);
+}
+
+function traitOf(map: (typeof mapsDesign.maps)[number]): string {
+  if (map.hasWater && map.hasAirCorridor) return "Air + Sea";
+  if (map.hasWater) return "Air + Sea";
+  if (map.laneCount > 1) return `${map.laneCount} Lanes`;
+  return "1 Lane";
+}
+
 function formatStamp(ts: number): string {
   return new Date(ts).toLocaleString();
 }
@@ -130,8 +141,8 @@ export function HomeScreen({
   const activeSection = SECTIONS[index] ?? SECTIONS[0];
 
   return (
-    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
-      {view !== "heroes" && view !== "armory" && <header className="hq-topbar">
+    <div className={`home-screen hq-home ${view === "home" || view === "heroes" || view === "armory" || view === "maps" ? "hq-fit" : ""} ${view === "heroes" || view === "armory" || view === "maps" ? "heroes-fit" : ""} ${viewMotion}`} data-testid="home-screen" ref={root}>
+      {view !== "heroes" && view !== "armory" && view !== "maps" && <header className="hq-topbar">
         <div className="hq-rank">
           <div className="hq-shield" aria-hidden="true">
             <span>★</span>
@@ -173,7 +184,7 @@ export function HomeScreen({
         </div>
       </header>}
 
-      {view !== "home" && view !== "heroes" && view !== "armory" && (
+      {view !== "home" && view !== "heroes" && view !== "armory" && view !== "maps" && (
         <button className="back" data-testid="home-back" onClick={goHome}>
           ‹ Home
         </button>
@@ -280,89 +291,124 @@ export function HomeScreen({
       )}
 
       {view === "maps" && (
-        <section className="panel map-select" data-testid="map-select">
-          <h2>Map Select</h2>
-          <div className="map-select-layout">
-            <div className="map-preview">
-              {mapPreview(selectedMap.id) ? (
-                <img src={mapPreview(selectedMap.id) ?? ""} alt={selectedMap.name} />
-              ) : (
-                <div className="dossier-plate" data-testid={`dossier-${selectedMap.id}`}>
-                  <span>CLASSIFIED</span>
-                  <b>{selectedMap.name}</b>
-                </div>
-              )}
-              <span className={`biome ${selectedMap.difficulty}`}>{selectedMap.difficulty}</span>
-              <h3>{selectedMap.name}</h3>
-              <p>{selectedMap.theme}</p>
-              <p className="brief-copy">{selectedMap.signatureChallenge}</p>
-              <div className="medal-row">
-                {["bronze", "silver", "gold", "black_ops_star"].map((md) => (
-                  <i key={md} className={(save.medals[selectedMap.id] ?? []).includes(md) ? "on" : ""} />
-                ))}
-              </div>
-              <small>
-                Best wave{" "}
-                {Math.max(
-                  0,
-                  ...(["easy", "medium", "hard", "ironman"] as DifficultyId[]).map((d) => save.bestWave[`${selectedMap.id}:${d}`] ?? 0),
-                )}
-              </small>
+        <>
+          <header className="heroes-header">
+            <div>
+              <h2 className="ops-title">OPERATIONS</h2>
+              <p>Select a battlefield & difficulty to deploy your defense</p>
             </div>
-            <div className="map-grid">
-              {mapsDesign.maps.map((m) => (
-                <button
-                  key={m.id}
-                  className={`map-card ${mapId === m.id ? "on" : ""} ${PLAYABLE_MAPS.has(m.id) ? "" : "locked"}`}
-                  data-testid={`map-${m.id}`}
-                  onClick={() => setMapId(m.id)}
-                >
-                  {mapThumb(m.id) ? (
-                    <img className="map-thumb" src={mapThumb(m.id) ?? ""} alt="" data-testid={`map-thumb-${m.id}`} />
-                  ) : (
-                    <div className="dossier-plate thumb">
-                      <span>{m.difficulty}</span>
-                      <b>{m.name}</b>
-                    </div>
-                  )}
-                  <span className={`biome ${m.difficulty}`}>{m.difficulty}</span>
-                  <b>{m.name}</b>
-                  <small>{m.theme}</small>
-                  {!PLAYABLE_MAPS.has(m.id) && <em>Locked — preview</em>}
-                </button>
+            <div className="heroes-header-actions">
+              <div className="hq-pill credits">
+                <img src={artUrl("UI.atlas/ui_war_credit.png")} alt="" />
+                <b>{save.warCredits.toLocaleString()} WC</b>
+              </div>
+              <div className="hq-pill gold">
+                <img src={artUrl("UI.atlas/ui_gold_star.png")} alt="" />
+                <b>{save.goldStars.toLocaleString()} GS</b>
+              </div>
+              <button className="back heroes-home" data-testid="home-back" onClick={goHome}>
+                ‹ Home
+              </button>
+              <SettingsGear save={save} onSave={onSave} />
+            </div>
+          </header>
+          <section className="ops-dossier" data-testid="map-select">
+            <div className="ops-roster" data-testid="ops-roster">
+              {(["beginner", "intermediate", "advanced", "expert"] as const).map((tier) => (
+                <div key={tier} className="ops-tier">
+                  <span>{tier}</span>
+                  {mapsDesign.maps.filter((m) => m.difficulty === tier).map((m) => {
+                    const medals = save.medals[m.id] ?? [];
+                    const locked = !PLAYABLE_MAPS.has(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        className={`ops-map ${mapId === m.id ? "on" : ""}`}
+                        data-testid={`map-${m.id}`}
+                        onClick={() => setMapId(m.id)}
+                      >
+                        {mapThumb(m.id) ? <img src={mapThumb(m.id) ?? ""} alt="" data-testid={`map-thumb-${m.id}`} /> : <i />}
+                        <span>
+                          <b>{m.name}</b>
+                          <small>
+                            {tierLabel(m.difficulty)} · {traitOf(m)}
+                          </small>
+                        </span>
+                        <em className={locked ? "locked" : medals.length ? "stars" : "ready"}>
+                          {locked ? "LOCKED" : medals.length ? "★★★" : "READY"}
+                        </em>
+                      </button>
+                    );
+                  })}
+                </div>
               ))}
             </div>
-          </div>
-          <h3>Difficulty</h3>
-          <div className="diff-row">
-            {(["easy", "medium", "hard", "ironman"] as DifficultyId[]).map((d) => (
-              <button key={d} className={difficulty === d ? "on" : ""} data-testid={`diff-${d}`} onClick={() => setDifficulty(d)}>
-                {difficultyById[d].label}
-                <small>W{difficultyById[d].end_wave}</small>
+            <div className="ops-brief">
+              <div className="ops-banner">
+                {mapPreview(selectedMap.id) ? <img src={mapPreview(selectedMap.id) ?? ""} alt="" /> : null}
+                <div>
+                  <h3>{selectedMap.name}</h3>
+                  <div className="ops-chips">
+                    <i className="tier">{selectedMap.difficulty.toUpperCase()}</i>
+                    <i className="lane">{selectedMap.laneCount} GROUND LANE{selectedMap.laneCount === 1 ? "" : "S"}</i>
+                    {selectedMap.hasAirCorridor && <i className="air">AIR CORRIDOR W22</i>}
+                    {selectedMap.hasWater && <i className="sea">SEA LANE</i>}
+                  </div>
+                </div>
+              </div>
+              <div className="ops-diff-head">
+                <b>DIFFICULTY</b>
+                <span>BEST: {(save.medals[selectedMap.id] ?? []).length ? "★★★" : "—"}</span>
+              </div>
+              <div className="ops-diffs">
+                {(
+                  [
+                    ["easy", "EASY", "200 ♥ · 40 Waves · +120 WC"],
+                    ["medium", "MEDIUM", "150 ♥ · 60 Waves · +240 WC"],
+                    ["hard", "HARD", "100 ♥ · 80 Waves · +420 WC"],
+                    ["ironman", "IRONMAN", "1 ♥ · No Revives · +750 WC"],
+                  ] as const
+                ).map(([id, label, copy]) => (
+                  <button key={id} className={difficulty === id ? "on" : ""} data-testid={`diff-${id}`} onClick={() => setDifficulty(id)}>
+                    <b>{label}</b>
+                    <small>{copy}</small>
+                  </button>
+                ))}
+              </div>
+              <div className="ops-launch">
+                <button className="ops-general" data-testid="map-equipped-hero" onClick={() => openSection("heroes")}>
+                  <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
+                  <span>
+                    <small>ACTIVE GENERAL</small>
+                    <b>{equipped?.name}</b>
+                    <em>{equipped?.passive.effect}</em>
+                    <u>Tap to swap →</u>
+                  </span>
+                </button>
+                <button
+                  className="ops-deploy"
+                  data-testid="deploy-mission"
+                  disabled={!playable}
+                  onClick={() => {
+                    const next = { ...save, lastMatch: { mapId, difficulty } };
+                    commit(next);
+                    onDeploy({ difficulty, heroId: save.heroSelected, consumables: [], mapId, resume: null });
+                  }}
+                >
+                  {playable ? "▶ DEPLOY" : "Map Locked"}
+                </button>
+              </div>
+            </div>
+          </section>
+          <nav className="hq-dock heroes-dock" data-testid="ops-dock">
+            {SECTIONS.map((section) => (
+              <button key={section.id} className={section.id === "maps" ? "on" : ""} data-testid={`ops-dock-${section.id}`} onClick={() => openSection(section.id)}>
+                <span className="dock-icon">{section.id === "maps" ? "▣" : section.id === "load" ? "▤" : section.id === "heroes" ? "✪" : "⚔"}</span>
+                {section.dock}
               </button>
             ))}
-          </div>
-          <h3>Equipped Hero</h3>
-          <div className="equipped-hero" data-testid="map-equipped-hero">
-            <img src={artUrl(heroPortraitPath(save.heroSelected))} alt="" />
-            <div>
-              <b>{equipped?.name}</b>
-              <small>{equipped?.role}</small>
-            </div>
-          </div>
-          <button
-            className="cta"
-            data-testid="deploy-mission"
-            disabled={!playable}
-            onClick={() => {
-              const next = { ...save, lastMatch: { mapId, difficulty } };
-              commit(next);
-              onDeploy({ difficulty, heroId: save.heroSelected, consumables: [], mapId, resume: null });
-            }}
-          >
-            {playable ? "Deploy / Start Mission" : "Map Locked"}
-          </button>
-        </section>
+          </nav>
+        </>
       )}
 
       {view === "load" && (

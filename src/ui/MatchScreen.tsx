@@ -84,6 +84,10 @@ export function MatchScreen({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<MatchSim | null>(null);
   const [hud, setHud] = useState<MatchSnapshot | null>(null);
+  const [leakFlash, setLeakFlash] = useState(false);
+  const [cashPulse, setCashPulse] = useState(false);
+  const prevLives = useRef<number | null>(null);
+  const prevCash = useRef<number | null>(null);
   const [pauseMenu, setPauseMenu] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const finished = useRef(false);
@@ -265,6 +269,19 @@ export function MatchScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending]);
 
+  useEffect(() => {
+    if (!hud) return;
+    if (prevLives.current != null && hud.lives < prevLives.current) {
+      setLeakFlash(true);
+      window.setTimeout(() => setLeakFlash(false), 420);
+    }
+    if (prevCash.current != null && hud.cash - prevCash.current >= 40) {
+      setCashPulse(true);
+      window.setTimeout(() => setCashPulse(false), 420);
+    }
+    prevLives.current = hud.lives;
+    prevCash.current = hud.cash;
+  }, [hud]);
   const sim = simRef.current;
   const selected = sim?.selected() ?? null;
   useEffect(() => {
@@ -337,35 +354,54 @@ export function MatchScreen({
   return (
     <div className={`match-root ${hud?.paused ? "paused" : ""} ${hud?.boss ? "has-boss" : ""}`}>
       <div className="match-top">
-        <div className="hud-chip cash" data-testid="hud-cash"><span>$</span>{hud?.cash ?? 0}</div>
-        <div className="hud-chip lives" data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>
-        <div className="hud-chip wave">
-          W {hud?.wave ?? 0}/{hud?.endWave ?? diff.end_wave}
-          {hud?.bossIncoming && <img className="boss-pip" src={artUrl(enemyIconPath("m1_titan_heavy_dropship"))} alt="" />}
+        <div className="hud-cluster stats">
+          <div className={`hud-chip lives ${leakFlash ? "flash" : ""}`} data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>
+          <div className={`hud-chip cash ${cashPulse ? "pulse" : ""}`} data-testid="hud-cash"><span>$</span>{(hud?.cash ?? 0).toLocaleString()}</div>
+          <div className="hud-chip wave">
+            WAVE {hud?.wave ?? 0} / {hud?.endWave ?? diff.end_wave}
+            {hud?.bossIncoming && <img className="boss-pip" src={artUrl(enemyIconPath("m1_titan_heavy_dropship"))} alt="" />}
+          </div>
         </div>
-        <button className="hud-btn" onClick={() => simRef.current?.toggleSpeed()}>
-          {hud?.speed ?? 1}x
-        </button>
-        <button
-          className="hud-btn"
-          data-testid="hud-home"
-          onClick={() => {
-            simRef.current?.setPaused(true);
-            setPauseMenu(true);
-          }}
-        >
-          Home
-        </button>
-        <button
-          className="hud-btn"
-          onClick={() => {
-            simRef.current?.setPaused(true);
-            setPauseMenu(true);
-          }}
-        >
-          II
-        </button>
-        <SettingsGear save={save} onSave={onSave} />
+        <div className="hud-cluster controls">
+          <button className={`hud-btn speed ${hud?.speed === 2 ? "on" : ""}`} data-testid="hud-speed" onClick={() => simRef.current?.toggleSpeed()}>
+            {hud?.speed === 2 ? "2× SPD" : "1×"}
+          </button>
+          <button
+            className={`hud-btn auto ${hud?.autoStart ? "on" : ""}`}
+            data-testid="hud-auto"
+            onClick={() => simRef.current?.setAutoStart(!(hud?.autoStart ?? false))}
+          >
+            AUTO {hud?.autoStart ? "✓" : ""}
+          </button>
+          <button
+            className="hud-btn start-wave"
+            data-testid="start-wave"
+            disabled={!hud?.canStartWave}
+            onClick={() => simRef.current?.startWave()}
+          >
+            {hud?.waveActive ? "NEXT" : "PLAY"}
+          </button>
+          <button
+            className="hud-btn"
+            data-testid="hud-home"
+            onClick={() => {
+              simRef.current?.setPaused(true);
+              setPauseMenu(true);
+            }}
+          >
+            Home
+          </button>
+          <button
+            className="hud-btn"
+            onClick={() => {
+              simRef.current?.setPaused(true);
+              setPauseMenu(true);
+            }}
+          >
+            ||
+          </button>
+          <SettingsGear save={save} onSave={onSave} />
+        </div>
       </div>
       {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
       {hud?.boss && (
@@ -638,17 +674,9 @@ export function MatchScreen({
             </button>
           ))}
         </div>
-        <div className="start-row">
-          <label className="auto-toggle">
-            <input
-              type="checkbox"
-              checked={hud?.autoStart ?? false}
-              onChange={(e) => simRef.current?.setAutoStart(e.target.checked)}
-            />
-            Auto
-          </label>
+        <div className="start-row" hidden>
           <button className="start-wave" disabled={!hud?.canStartWave} onClick={() => simRef.current?.startWave()}>
-            {hud?.waveActive ? "WAVE IN PROGRESS" : hud && hud.wave >= hud.endWave ? "COMPLETE" : "START WAVE"}
+            START WAVE
           </button>
         </div>
       </div>
@@ -818,84 +846,97 @@ function UpgradeDrawer({
   const costA = nextA <= 4 ? priceOf(upgradeCost(t.typeId, "A", nextA), difficulty) : 0;
   const costB = nextB <= 4 ? priceOf(upgradeCost(t.typeId, "B", nextB), difficulty) : 0;
   const refund = Math.floor(t.spent * sim.sellRatio);
+  const stats = sim.towerStats(t);
   const lockA = !aOk && nextA <= 4 ? `Locked: Path B is Tier ${t.pathB} — the other path caps at Tier 2 (4/2 rule).` : "";
   const lockB = !bOk && nextB <= 4 ? `Locked: Path A is Tier ${t.pathA} — the other path caps at Tier 2 (4/2 rule).` : "";
+  const modes = ["first", "strong", "close", "last"] as const;
   return (
-    <div className="upgrade-drawer">
-      <div className="drawer-head">
-        <button className="drawer-close" data-testid="upgrade-close" onClick={() => { sim.selectedTowerId = null; }}>
-          ×
-        </button>
-        <div className="drawer-title">
-          <img src={artUrl(towerIconPath(t.typeId))} alt="" />
-          <div>
-            <strong>{design?.name}</strong>
-            <span>
-              {t.pathA}/{t.pathB}
-            </span>
+    <div className="upgrade-drawer" data-testid="upgrade-inspector">
+      <button className="drawer-close" data-testid="upgrade-close" onClick={() => { sim.selectedTowerId = null; }}>
+        ×
+      </button>
+      <div className="inspector-left">
+        <img src={artUrl(towerIconPath(t.typeId))} alt="" />
+        <div>
+          <strong>{design?.name}</strong>
+          <span>
+            Lv {t.pathA}-{t.pathB} · {Math.round(stats.damage)} DMG
+          </span>
+          <div className="inspector-pills">
+            <button
+              className="target-cycle"
+              data-testid="target-priority"
+              onClick={() => {
+                const i = modes.indexOf(t.targeting as (typeof modes)[number]);
+                sim.setTargeting(modes[(i + 1) % modes.length]);
+              }}
+            >
+              TARGET: {t.targeting.replace("_", " ").toUpperCase()}
+            </button>
+            <div className="target-pills">
+              {modes.map((mode) => (
+                <button
+                  key={mode}
+                  className={t.targeting === mode ? "on" : ""}
+                  data-testid={`target-${mode}`}
+                  onClick={() => sim.setTargeting(mode)}
+                >
+                  {mode.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button
+              className="sell"
+              onClick={() => {
+                if (!sellAsk) onSellAsk(true);
+                else {
+                  sim.sellSelected();
+                  onSellAsk(false);
+                }
+              }}
+            >
+              {sellAsk ? `SELL $${refund}?` : `SELL $${refund}`}
+            </button>
           </div>
         </div>
-        <div className="target-pills" data-testid="target-priority">
-          {(["first", "strong", "close", "last"] as const).map((mode) => (
-            <button
-              key={mode}
-              className={t.targeting === mode ? "on" : ""}
-              data-testid={`target-${mode}`}
-              onClick={() => sim.setTargeting(mode)}
-            >
-              {mode.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <button
-          className="sell"
-          onClick={() => {
-            if (!sellAsk) onSellAsk(true);
-            else {
-              sim.sellSelected();
-              onSellAsk(false);
-            }
-          }}
-        >
-          {sellAsk ? `Sell for $${refund}?` : `SELL $${refund}`}
-        </button>
       </div>
       <div className="paths">
-        <button
-          className={!aOk && nextA <= 4 ? "locked" : ""}
-          disabled={nextA > 4}
-          onClick={() => {
-            if (!aOk) {
-              sim.note(lockA || "4/2 lock");
-              return;
-            }
-            sim.upgrade("A");
-          }}
-        >
-          <small>PATH A {nextA <= 4 ? `T${nextA}` : "MAX"}</small>
-          <b>{nextA <= 4 ? `${design?.pathA[nextA - 1]?.name ?? "Upgrade"} · $${costA}` : "Maxed"}</b>
-          <em className={cash < costA ? "poor" : ""}>{nextA <= 4 ? `$${costA}` : "—"}</em>
+        <article className={`path-card ${aOk || nextA > 4 ? "ready" : "locked"}`}>
+          <small>PATH A · {nextA <= 4 ? design?.pathA[nextA - 1]?.name ?? "Upgrade" : "MAX"}</small>
           {nextA <= 4 && <UpgradeCopy effects={design?.pathA[nextA - 1]?.effects ?? []} />}
           {lockA && <i>{lockA}</i>}
-        </button>
-        <button
-          className={!bOk && nextB <= 4 ? "locked" : ""}
-          disabled={nextB > 4}
-          onClick={() => {
-            if (!bOk) {
-              sim.note(lockB || "4/2 lock");
-              return;
-            }
-            sim.upgrade("B");
-          }}
-        >
-          <small>PATH B {nextB <= 4 ? `T${nextB}` : "MAX"}</small>
-          <b>{nextB <= 4 ? `${design?.pathB[nextB - 1]?.name ?? "Upgrade"} · $${costB}` : "Maxed"}</b>
-          <em className={cash < costB ? "poor" : ""}>{nextB <= 4 ? `$${costB}` : "—"}</em>
+          <button
+            className={cash < costA ? "poor" : ""}
+            disabled={nextA > 4}
+            onClick={() => {
+              if (!aOk) {
+                sim.note(lockA || "4/2 lock");
+                return;
+              }
+              sim.upgrade("A");
+            }}
+          >
+            {nextA <= 4 ? `UPGRADE · $${costA}` : "MAXED"}
+          </button>
+        </article>
+        <article className={`path-card path-b ${bOk || nextB > 4 ? "ready" : "locked"}`}>
+          <small>PATH B · {nextB <= 4 ? design?.pathB[nextB - 1]?.name ?? "Upgrade" : "MAX"}</small>
           {nextB <= 4 && <UpgradeCopy effects={design?.pathB[nextB - 1]?.effects ?? []} />}
-          {nextB === 4 && <i>Unlocks: {towerById[t.typeId].active_ability?.name ?? "ability"}</i>}
           {lockB && <i>{lockB}</i>}
-        </button>
+          <button
+            className={cash < costB ? "poor" : ""}
+            disabled={nextB > 4}
+            onClick={() => {
+              if (!bOk) {
+                sim.note(lockB || "4/2 lock");
+                return;
+              }
+              sim.upgrade("B");
+            }}
+          >
+            {nextB <= 4 ? `UPGRADE · $${costB}` : "MAXED"}
+          </button>
+        </article>
       </div>
     </div>
   );
