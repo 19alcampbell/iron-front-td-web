@@ -63,7 +63,14 @@ type CoordMap = {
     h: number;
     polygonTiles?: { x: number; y: number }[];
   }>;
-  waterZones: Array<{ x: number; y: number; w: number; h: number }>;
+  waterZones: Array<{
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    polygonTiles?: { x: number; y: number }[];
+    deckPolygonTiles?: { x: number; y: number }[];
+  }>;
   removableObstacles: Array<{ id: string; x: number; y: number; w: number; h: number }>;
 };
 
@@ -75,7 +82,8 @@ export let ROAD_HALF_TILES = 0.75;
 export let ROAD_HALF = ROAD_HALF_TILES * TILE;
 export let HIGH_GROUNDS: HighGround[] = [];
 export let HIGH_GROUND: HighGround = { id: "none", polygon: [], cx: 0, cy: 0 };
-export let WATER_ZONES: Array<{ x: number; y: number; w: number; h: number }> = [];
+export let WATER_ZONES: Array<{ x: number; y: number; w: number; h: number; polygon: Vec2[] | null }> = [];
+export let LAND_POLYGONS: Vec2[][] = [];
 export let BOOT_OBSTACLE_DEFS: Array<{ id: number; key: string; x: number; y: number; w: number; h: number; r: number }> = [];
 
 function zonePolygon(zone: CoordMap["highGroundZones"][number]): Vec2[] {
@@ -111,7 +119,11 @@ export function setActiveMap(mapId: string, reverse = false): void {
     y: z.y * TILE,
     w: z.w * TILE,
     h: z.h * TILE,
+    polygon: z.polygonTiles?.length ? z.polygonTiles.map((p) => tileToWorld(p.x, p.y)) : null,
   }));
+  LAND_POLYGONS = (data.waterZones ?? [])
+    .filter((z) => z.deckPolygonTiles?.length)
+    .map((z) => z.deckPolygonTiles!.map((p) => tileToWorld(p.x, p.y)));
   BOOT_OBSTACLE_DEFS = (data.removableObstacles ?? []).map((o, i) => ({
     id: i + 1,
     key: o.id,
@@ -134,8 +146,16 @@ export function makeObstacles(lightCost: number): Obstacle[] {
   }));
 }
 
+export function onLandDeck(x: number, y: number): boolean {
+  return LAND_POLYGONS.some((poly) => pointInPoly(x, y, poly));
+}
+
 export function onWater(x: number, y: number): boolean {
-  return WATER_ZONES.some((z) => x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h);
+  if (onLandDeck(x, y)) return false;
+  return WATER_ZONES.some((z) => {
+    if (z.polygon) return pointInPoly(x, y, z.polygon);
+    return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+  });
 }
 
 export function pointOnPath(path: PathSample, distance: number): Vec2 {

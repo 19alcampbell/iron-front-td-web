@@ -1300,8 +1300,8 @@
       "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
       "clearedBecomes": "land",
       "clearTimeSec": 2,
-      "x": 22.5,
-      "y": 12.3,
+      "x": 23.4,
+      "y": 9.3,
       "w": 2.0,
       "h": 2.0,
       "nx": 0.7031,
@@ -1323,8 +1323,8 @@
       "costRounding": "Difficulty multiplier (Easy x0.85 / Medium x1.0 / Hard x1.08 / Impoppable x1.20) then nearest $5 (Balance lock).",
       "clearedBecomes": "land",
       "clearTimeSec": 2,
-      "x": 20.0,
-      "y": 13.6,
+      "x": 20.8,
+      "y": 6.0,
       "w": 2.0,
       "h": 2.0,
       "nx": 0.625,
@@ -1349,22 +1349,18 @@
       "nh": 1.0,
       "note": "Whole playfield is ocean; the carrier deck polygon is Land on top of it.",
       "deckPolygonTiles": [
-        {
-          "x": 3.0,
-          "y": 3.5
-        },
-        {
-          "x": 27.0,
-          "y": 3.5
-        },
-        {
-          "x": 27.0,
-          "y": 13.5
-        },
-        {
-          "x": 3.0,
-          "y": 13.5
-        }
+        { "x": 2.4, "y": 3.2 },
+        { "x": 29.4, "y": 3.2 },
+        { "x": 29.6, "y": 8.0 },
+        { "x": 29.2, "y": 12.4 },
+        { "x": 26.4, "y": 13.5 },
+        { "x": 22.2, "y": 13.2 },
+        { "x": 18.4, "y": 14.7 },
+        { "x": 12.2, "y": 14.9 },
+        { "x": 8.0, "y": 14.6 },
+        { "x": 4.6, "y": 13.3 },
+        { "x": 2.2, "y": 12.2 },
+        { "x": 2.0, "y": 8.0 }
       ],
       "gunboatCapacity": "6-8"
     }
