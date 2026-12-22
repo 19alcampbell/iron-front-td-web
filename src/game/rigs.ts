@@ -576,7 +576,7 @@ function muzzle(ctx: CanvasRenderingContext2D, t: PlacedTower, reach: number) {
 export function drawTowerRig(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {
   withScale(ctx, t.x, t.y, TOWER_SCALE, () => {
     drawTowerRigLocal(ctx, t, sim);
-    if (!t.isHero) drawTierKit(ctx, t);
+    if (!t.isHero && t.typeId !== "attack_helicopter") drawTierKit(ctx, t);
   });
 }
 
@@ -613,6 +613,267 @@ function drawTierKit(ctx: CanvasRenderingContext2D, t: PlacedTower) {
   for (let i = 0; i < tier; i++) {
     ctx.fillStyle = i < t.pathA ? "#F2B705" : "#EF4444";
     ctx.fillRect(t.x - 10 + i * 5, t.y - 22, 3.5, 3.5);
+  }
+  ctx.restore();
+}
+
+function octagon(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 8 + (i * Math.PI) / 4;
+    const px = x + Math.cos(a) * rx;
+    const py = y + Math.sin(a) * ry;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawHelipad(ctx: CanvasRenderingContext2D, x: number, y: number, time: number) {
+  shadow(ctx, x, y + 16, 28, 11, 0.34);
+  ink(ctx, 2);
+  ctx.fillStyle = "#3a3f44";
+  octagon(ctx, x, y + 6, 30, 17);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#4a5158";
+  octagon(ctx, x, y + 5, 26, 14);
+  ctx.fill();
+  ctx.strokeStyle = "#6d6250";
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(28,32,36,0.55)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x - 16, y + 2);
+  ctx.lineTo(x - 8, y + 10);
+  ctx.moveTo(x + 10, y + 1);
+  ctx.lineTo(x + 18, y + 8);
+  ctx.stroke();
+  ctx.strokeStyle = "#f2b705";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 5, 11, 7.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#f2b705";
+  ctx.font = "800 11px Barlow Condensed, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("H", x, y + 5.4);
+  const corners: Array<[number, number]> = [
+    [-20, -2],
+    [20, -2],
+    [-16, 14],
+    [16, 14],
+  ];
+  corners.forEach(([dx, dy], i) => {
+    const glow = 0.45 + Math.sin(time * 4 + i) * 0.35;
+    ctx.fillStyle = `rgba(242,183,5,${glow})`;
+    ctx.beginPath();
+    ctx.arc(x + dx, y + dy, 1.7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawAttackHelicopter(ctx: CanvasRenderingContext2D, t: PlacedTower, time: number) {
+  const tier = Math.max(t.pathA, t.pathB);
+  drawHelipad(ctx, t.x, t.y, time);
+
+  const hover = Math.sin(time * 3.1 + t.id) * 1.8;
+  const ox = Math.cos(time * 0.9 + t.id) * 6;
+  const oy = Math.sin(time * 0.9 + t.id) * 3 - 28 + hover;
+  const hx = t.x + ox;
+  const hy = t.y + oy;
+  const altitude = 28 - hover;
+  shadow(ctx, hx + 12, t.y + 18, 24, 7.5, 0.3);
+
+  ctx.save();
+  ctx.translate(hx, hy);
+  ctx.rotate(t.angle);
+  ctx.scale(1.72, 1.72);
+  ink(ctx, 1.15);
+
+  ctx.fillStyle = "#3d4a38";
+  ctx.beginPath();
+  ctx.moveTo(-8, -1.6);
+  ctx.lineTo(-28, -1.1);
+  ctx.lineTo(-30, 0);
+  ctx.lineTo(-28, 1.1);
+  ctx.lineTo(-8, 1.8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#2c353e";
+  ctx.fillRect(-27, -5.5, 2.2, 11);
+  ctx.strokeRect(-27, -5.5, 2.2, 11);
+  ctx.fillStyle = "#4a5662";
+  ctx.beginPath();
+  ctx.moveTo(-24, 0);
+  ctx.lineTo(-30, -3.2);
+  ctx.lineTo(-22, -1.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  const tailSpin = time * 34;
+  ctx.save();
+  ctx.translate(-29.2, 0);
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = "#d5dde4";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 1.4, 5.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.globalAlpha = 0.9;
+  ctx.rotate(tailSpin);
+  ctx.strokeStyle = "#1c2420";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(0, -4.6);
+  ctx.lineTo(0, 4.6);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = tier >= 3 ? "#4a5a3c" : "#5d7348";
+  ctx.beginPath();
+  ctx.moveTo(16, 0);
+  ctx.quadraticCurveTo(14, -5.2, 4, -5.6);
+  ctx.lineTo(-8, -4.4);
+  ctx.quadraticCurveTo(-12, -2.2, -10, 0);
+  ctx.quadraticCurveTo(-12, 2.4, -8, 4.6);
+  ctx.lineTo(5, 5.4);
+  ctx.quadraticCurveTo(14, 4.6, 16, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#2c353e";
+  ctx.beginPath();
+  ctx.moveTo(8, -4.2);
+  ctx.lineTo(15.2, -1.4);
+  ctx.lineTo(15.2, 1.6);
+  ctx.lineTo(8, 4.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#1a3038";
+  ctx.beginPath();
+  ctx.ellipse(7.2, -0.4, 5.4, 3.1, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "rgba(186, 226, 255, 0.85)";
+  ctx.beginPath();
+  ctx.ellipse(8.4, -1.5, 2.2, 0.8, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#243028";
+  ctx.beginPath();
+  ctx.arc(14.6, 1.6, 2.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#9aa6b2";
+  ctx.fillRect(15.4, 2.4, 7.5, 1.3);
+  ctx.strokeRect(15.4, 2.4, 7.5, 1.3);
+
+  const wing = (side: number) => {
+    ctx.save();
+    ctx.scale(1, side);
+    ctx.fillStyle = tier >= 3 ? "#2f3a2c" : "#3e4c36";
+    ctx.beginPath();
+    ctx.moveTo(-1, 4.2);
+    ctx.lineTo(6, 5);
+    ctx.lineTo(4, 13.5);
+    ctx.lineTo(-3, 12.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    const pods = tier >= 3 ? 2 : tier >= 2 ? 1 : 1;
+    for (let p = 0; p < pods; p++) {
+      const py = 8.2 + p * 3.2;
+      ctx.fillStyle = "#2c353e";
+      ctx.fillRect(-1.5, py, 8.5, 2.3);
+      ctx.strokeRect(-1.5, py, 8.5, 2.3);
+      ctx.fillStyle = "#c4a46a";
+      ctx.fillRect(6.4, py + 0.3, 2.2, 1.6);
+    }
+    if (tier < 2) {
+      ctx.fillStyle = "#6b7280";
+      ctx.fillRect(1, 9.2, 5, 1.2);
+    }
+    ctx.restore();
+  };
+  wing(1);
+  wing(-1);
+
+  if (tier >= 3) {
+    ctx.fillStyle = "#1f2830";
+    ctx.fillRect(-4, -5.8, 10, 1.6);
+    ctx.fillRect(-2, 4.4, 9, 1.5);
+  }
+
+  ctx.fillStyle = "#2a3330";
+  ctx.fillRect(-1.2, -7.2, 2.4, 3.2);
+  if (tier >= 4) {
+    ctx.fillStyle = "#f2b705";
+    ctx.beginPath();
+    ctx.arc(0, -8.4, 2.6, Math.PI, 0);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 214, 120, 0.7)";
+    ctx.beginPath();
+    ctx.arc(-0.6, -8.8, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = "#d7e0e6";
+  ctx.beginPath();
+  ctx.ellipse(0, -6.4, 20, 6.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(0, -6.6);
+  ctx.rotate(time * 26);
+  ctx.strokeStyle = "#243028";
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = "round";
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(2.2, 0);
+    ctx.lineTo(19, 0);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#4a5662";
+  ctx.beginPath();
+  ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  if (t.cooldown > 0.02 && t.cooldown < 0.12) {
+    ctx.fillStyle = "rgba(255, 214, 90, 0.95)";
+    ctx.beginPath();
+    ctx.moveTo(23, 3);
+    ctx.lineTo(30, 1.4);
+    ctx.lineTo(30, 4.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 170, 60, 0.9)";
+    ctx.beginPath();
+    ctx.moveTo(9, 10.5);
+    ctx.lineTo(16, 9.2);
+    ctx.lineTo(16, 11.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(9, -10.5);
+    ctx.lineTo(16, -11.8);
+    ctx.lineTo(16, -9.2);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
 }
@@ -699,36 +960,7 @@ function drawTowerRigLocal(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: M
   }
 
   if (t.typeId === "attack_helicopter") {
-    shadow(ctx, t.x, t.y + 14, 26, 10);
-    ctx.strokeStyle = BRASS;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.ellipse(t.x, t.y + 6, 24, 12, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = "#314050";
-    ctx.font = "700 12px Barlow Condensed, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("H", t.x, t.y + 10);
-    const ox = Math.cos(time * 1.3) * 10;
-    const oy = Math.sin(time * 1.3) * 6 - 8;
-    shadow(ctx, t.x + ox + 6, t.y + 18, 12, 4, 0.2);
-    ctx.save();
-    ctx.translate(t.x + ox, t.y + oy);
-    ctx.rotate(t.angle);
-    ink(ctx);
-    box(ctx, -12, -5, 24, 10, 3, "#5C6B78");
-    ctx.save();
-    ctx.rotate(time * 26);
-    ctx.strokeStyle = "rgba(230,236,240,0.9)";
-    ctx.beginPath();
-    ctx.moveTo(-16, 0);
-    ctx.lineTo(16, 0);
-    ctx.moveTo(0, -16);
-    ctx.lineTo(0, 16);
-    ctx.stroke();
-    ctx.restore();
-    ctx.restore();
-    muzzle(ctx, t, 28);
+    drawAttackHelicopter(ctx, t, time);
     ctx.restore();
     return;
   }
