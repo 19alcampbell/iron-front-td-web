@@ -13,7 +13,9 @@ import { setMusicMode, sfx } from "../game/audio";
 import { SettingsGear } from "./SettingsGear";
 import type { DifficultyId } from "../game/types";
 import { masteryFor } from "../meta/mastery";
-import { buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
+import { buyArmoryRank, buyTowerMastery, persist, xpProgress, type SaveData } from "../meta/save";
+import { ARMORY_TECH } from "../meta/armoryTech";
+import { dailyOpFor, formatCountdown, msUntilTomorrow, todayKey } from "../meta/dailyOps";
 import { clearActiveRun, loadActiveRun, type ActiveRunSave } from "../meta/runSave";
 import type { PendingMatch } from "../App";
 import { IslandAmbience } from "./IslandAmbience";
@@ -62,6 +64,10 @@ export function HomeScreen({
   const [heroId, setHeroId] = useState(save.heroSelected);
   const [towerId, setTowerId] = useState("rifle_squad");
   const [run, setRun] = useState<ActiveRunSave | null>(() => loadActiveRun());
+  const [dailyOpen, setDailyOpen] = useState(false);
+  const [countdown, setCountdown] = useState(() => formatCountdown(msUntilTomorrow()));
+  const daily = dailyOpFor();
+  const dailyDone = save.dailyOpsDate === todayKey();
   const root = useRef<HTMLDivElement>(null);
   const swipeX = useRef<number | null>(null);
   const equipped = heroById[save.heroSelected];
@@ -94,6 +100,11 @@ export function HomeScreen({
   useEffect(() => {
     setMusicMode("hq");
     return () => setMusicMode("off");
+  }, []);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setCountdown(formatCountdown(msUntilTomorrow())), 1000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -169,6 +180,15 @@ export function HomeScreen({
       {view === "home" && (
         <section className="hq-stage">
           <div className="hq-main">
+            <button
+              className="daily-card"
+              data-testid="daily-ops"
+              onClick={() => setDailyOpen(true)}
+            >
+              <b>DAILY OPS</b>
+              <span>{daily.modifier}</span>
+              <small>{dailyDone ? "COMPLETED ✓" : countdown}</small>
+            </button>
             <div className="island-viewport">
               <img
                 className="island-art"
@@ -350,7 +370,7 @@ export function HomeScreen({
             <div className="empty-save" data-testid="load-empty">
               <p>No saved run on this device.</p>
               <button className="cta" data-testid="empty-new-game" onClick={() => openSection("maps")}>
-                New Game
+                START NEW GAME
               </button>
             </div>
           )}
@@ -380,7 +400,7 @@ export function HomeScreen({
                     })
                   }
                 >
-                  Resume
+                  RESUME MISSION
                 </button>
                 <button
                   data-testid="delete-run"
@@ -389,7 +409,7 @@ export function HomeScreen({
                     setRun(null);
                   }}
                 >
-                  Delete
+                  Abandon Run
                 </button>
               </div>
             </article>
@@ -436,8 +456,74 @@ export function HomeScreen({
         </>
       )}
 
-      {view === "armory" && selectedTower && (
+      {dailyOpen && (
+        <div className="daily-modal" data-testid="daily-modal">
+          <div className="daily-sheet">
+            <h2>Daily Ops</h2>
+            <p>
+              {mapsDesign.maps.find((m) => m.id === daily.mapId)?.name ?? daily.mapId} · {difficultyById[daily.difficulty]?.label}
+            </p>
+            <p>{daily.modifier}</p>
+            <p>
+              Reward +{daily.rewardWc} WC · +{daily.rewardGs} Gold Stars
+            </p>
+            <small>{dailyDone ? "COMPLETED ✓" : `Resets in ${countdown}`}</small>
+            <button
+              className="cta"
+              data-testid="daily-launch"
+              disabled={dailyDone}
+              onClick={() => {
+                setDailyOpen(false);
+                onDeploy({
+                  difficulty: daily.difficulty,
+                  heroId: save.heroSelected,
+                  consumables: [],
+                  mapId: daily.mapId,
+                  resume: null,
+                  isDailyOp: true,
+                  dailyModifier: daily.modifierId,
+                });
+              }}
+            >
+              {dailyDone ? "COMPLETED ✓" : "DEPLOY DAILY OP"}
+            </button>
+            <button data-testid="daily-close" onClick={() => setDailyOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {view === "armory" && (
         <section className="panel" data-testid="armory-screen">
+          <h2>Command Armory</h2>
+          <div className="tech-grid" data-testid="armory-tech">
+            {ARMORY_TECH.map((tech) => {
+              const rank = save.armoryRanks?.[tech.id] ?? 0;
+              const next = tech.ranks[rank];
+              return (
+                <article key={tech.id} className="tech-card" data-testid={`tech-${tech.id}`}>
+                  <b>{tech.name}</b>
+                  <span>{tech.blurb}</span>
+                  <em data-testid={`tech-rank-${tech.id}`}>
+                    Rank {rank}/{tech.ranks.length}
+                  </em>
+                  <small>{next ? next.label : "Maxed"}</small>
+                  <button
+                    data-testid={`tech-buy-${tech.id}`}
+                    disabled={!next || save.warCredits < (next?.cost ?? 0)}
+                    onClick={() => {
+                      if (!next) return;
+                      const copy = { ...save, armoryRanks: { ...save.armoryRanks } };
+                      if (buyArmoryRank(copy, tech.id, next.cost, tech.ranks.length)) onSave(copy);
+                    }}
+                  >
+                    {next ? `UPGRADE · ${next.cost} WC` : "MAXED ✓"}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
           <h2>Towers & Upgrades</h2>
           <div className="tower-grid">
             {towersDesign.map((t) => (

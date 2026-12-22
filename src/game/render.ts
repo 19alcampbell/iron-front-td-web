@@ -471,6 +471,7 @@ function drawGhost(ctx: CanvasRenderingContext2D, sim: MatchSim, rotated: boolea
     targeting: "first",
     cooldown: 0,
     spent: 0,
+    damageDealt: 0,
     angle: -Math.PI / 2,
     shotCount: 0,
     abilityCd: 0,

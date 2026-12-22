@@ -106,6 +106,7 @@ export class MatchSim {
   defeat = false;
   continueUsed = false;
   lastStandOpen = false;
+  replayPending = false;
   startedAt = 0;
   enemiesDestroyed = 0;
   stealthDestroyed = 0;
@@ -141,11 +142,15 @@ export class MatchSim {
     setActiveMap(this.config.mapId ?? "boot_camp_proving_grounds");
     const diff = difficultyById[difficulty];
     this.endWave = diff.end_wave;
-    this.cash = diff.starting_cash;
-    this.lives = diff.starting_lives;
-    this.maxLives = diff.starting_lives;
+    const ranks = config.armoryRanks ?? {};
+    const logistics = ranks.logistics ?? 0;
+    const perimeter = ranks.perimeter ?? 0;
+    const salvage = ranks.salvage ?? 0;
+    this.cash = Math.round(diff.starting_cash * (1 + 0.1 * logistics));
+    this.lives = diff.starting_lives + perimeter * 25;
+    this.maxLives = this.lives;
     this.autoStart = config.autoStart;
-    this.sellRatio = diff.sellback_ratio;
+    this.sellRatio = salvage >= 2 ? 0.85 : salvage >= 1 ? 0.78 : diff.sellback_ratio;
     if (config.perks.includes("starting_supplies")) this.cash += 50;
     if (config.perks.includes("better_salvage")) this.sellRatio += 0.03;
     if (config.perks.includes("reinforced_base") && difficulty !== "ironman") {
@@ -182,7 +187,16 @@ export class MatchSim {
       placingType: this.placingType,
       ghost: this.ghost,
       targetingAbility: this.targetingAbility,
-      boss: boss ? { name: enemyById[boss.typeId]?.name ?? "Boss", hp: boss.hp + boss.shield, maxHp: boss.maxHp + boss.maxShield } : null,
+      boss: boss
+        ? {
+            name: enemyById[boss.typeId]?.name ?? "Boss",
+            hp: boss.hp,
+            maxHp: boss.maxHp,
+            shield: boss.shield,
+            maxShield: boss.maxShield,
+            typeId: boss.typeId,
+          }
+        : null,
       bossIncoming: this.bossIncoming,
       siren: this.time < this.sirenUntil ? this.sirenText : null,
       pendingObstacle: this.pendingObstacleId
@@ -242,6 +256,7 @@ export class MatchSim {
       leaks: this.leaks,
       mvpTower: mvp,
       continueUsed: this.continueUsed,
+      isDailyOp: Boolean(this.config.isDailyOp),
     };
   }
 
@@ -348,6 +363,7 @@ export class MatchSim {
       targeting: typeId === "mortar_battery" ? "target_zone" : typeId === "hero" && this.config.heroId === "col_ghost_mercer" ? "strong" : "first",
       cooldown: 0,
       spent: cost,
+      damageDealt: 0,
       angle: -Math.PI / 2,
       recoil: 0,
       shotCount: 0,
@@ -491,22 +507,28 @@ export class MatchSim {
 
   cycleTargeting(): void {
     const t = this.selected();
-    if (!t || t.isHero) return;
-    const modes: TargetingMode[] =
-      t.typeId === "mortar_battery" ? ["target_zone", "first", "last", "strong"] : ["first", "last", "close", "strong"];
+    if (!t) return;
+    const modes: TargetingMode[] = ["first", "strong", "close", "last"];
     const i = modes.indexOf(t.targeting);
     t.targeting = modes[(i + 1) % modes.length];
   }
 
+  setTargeting(mode: TargetingMode): void {
+    const t = this.selected();
+    if (!t) return;
+    t.targeting = mode;
+  }
+
   startWave(): void {
     if (this.waveActive || this.victory || this.defeat) return;
-    if (this.wave >= this.endWave) return;
+    if (this.wave >= this.endWave && !this.replayPending) return;
     if (this.waveActive === false && this.enemies.length > 0) {
       const bonus = Math.min(60, 10 + this.wave + 1);
       this.cash += bonus;
       this.floatCash(MAP_W / 2, 40, `+$${bonus} early`);
     }
-    this.wave += 1;
+    if (this.replayPending) this.replayPending = false;
+    else this.wave += 1;
     this.waveActive = true;
     sfx.horn();
     this.selectedTowerId = null;
@@ -920,7 +942,7 @@ export class MatchSim {
       dist,
       x: pos.x,
       y: pos.y,
-      speed: def.speed_tiles_per_sec * TILE * spdMul,
+      speed: def.speed_tiles_per_sec * TILE * spdMul * (this.config.dailyModifier === "fast" ? 1.15 : 1),
       traits,
       revealedUntil: 0,
       slowedUntil: 0,
@@ -935,7 +957,7 @@ export class MatchSim {
       spawnedAt: this.time,
       isBoss: def.class === "boss",
       leakValue: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).leak,
-      cash: enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty,
+      cash: Math.round(enemyPayout(typeId, def.leak_damage ?? def.total_leak_value, def.layer_pop_cash).bounty * (this.config.dailyModifier === "hvt" ? 1.25 : 1)),
       radius: def.class === "boss" ? 28 : def.class === "heavy_armor" ? 16 : def.class === "infantry" ? 9 : 13,
       domain: def.domain as "ground" | "air",
       angle: pathAngle(BOOT_PATH, dist),
@@ -1014,6 +1036,9 @@ export class MatchSim {
       }
       if (this.config.perks.includes("spotter_training")) stats.stealthDetect = true;
     }
+    const ranks = this.config.armoryRanks ?? {};
+    stats.damage *= 1 + 0.05 * (ranks.ordnance ?? 0);
+    if (stats.range < 90) stats.range *= 1 + 0.05 * (ranks.optics ?? 0);
     return stats;
   }
 
@@ -1315,6 +1340,7 @@ export class MatchSim {
         targeting: "first",
         cooldown: 0,
         spent: 0,
+        damageDealt: 0,
         angle: 0,
         recoil: 0,
         shotCount: 0,
@@ -1669,7 +1695,8 @@ export class MatchSim {
       }
       const hero = this.towers.find((t) => t.isHero);
       if (hero) {
-        this.heroXp += 60 + 3 * this.wave;
+        const academy = [0, 0.15, 0.3, 0.5][this.config.armoryRanks?.academy ?? 0] ?? 0;
+        this.heroXp += Math.round((60 + 3 * this.wave) * (1 + academy));
         const next = heroLevelFromXp(this.heroXp);
         if (next > this.heroLevel) {
           this.heroLevel = next;
@@ -1784,6 +1811,8 @@ export class MatchSim {
       nextId: this.idSeq,
       awardedWaves: [...awardedWaves],
       timestamp: Date.now(),
+      isDailyOp: Boolean(this.config.isDailyOp),
+      continueUsed: this.continueUsed,
     };
   }
 
@@ -1796,11 +1825,19 @@ export class MatchSim {
     this.maxLives = run.maxLives;
     this.wave = run.wave;
     this.endWave = run.endWave;
-    this.waveActive = run.waveActive;
+    this.waveActive = false;
+    this.replayPending = Boolean(run.waveActive);
+    this.continueUsed = Boolean(run.continueUsed);
+    if (run.waveActive) {
+      this.enemies = [];
+      this.spawnQueue = [];
+    }
     this.time = run.time;
-    this.towers = run.towers.map((t) => ({ ...t, recoil: t.recoil ?? 0, targetZone: t.targetZone ? { ...t.targetZone } : null }));
-    this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits] }));
-    this.spawnQueue = run.spawnQueue.map((s) => ({ ...s }));
+    this.towers = run.towers.map((t) => ({ ...t, recoil: t.recoil ?? 0, damageDealt: t.damageDealt ?? 0, targeting: t.targeting ?? "first", targetZone: t.targetZone ? { ...t.targetZone } : null }));
+    if (!run.waveActive) {
+      this.enemies = run.enemies.map((e) => ({ ...e, traits: [...e.traits] }));
+      this.spawnQueue = run.spawnQueue.map((s) => ({ ...s }));
+    }
     for (const saved of run.obstacles) {
       const obstacle = this.obstacles.find((o) => o.id === saved.id);
       if (!obstacle) continue;

@@ -16,6 +16,8 @@ export interface PendingMatch {
   consumables: string[];
   mapId: string;
   resume: ActiveRunSave | null;
+  isDailyOp?: boolean;
+  dailyModifier?: "armored" | "air" | "fast" | "hvt" | null;
 }
 
 export default function App() {
@@ -76,6 +78,17 @@ export default function App() {
             const next = { ...loadSave() };
             discover(next, discovered);
             const pay = applyMatchResult(next, res);
+            if (res.victory && res.isDailyOp) {
+              const today = new Date();
+              const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+              if (next.dailyOpsDate !== key) {
+                next.dailyOpsDate = key;
+                next.warCredits += 350;
+                next.goldStars += 25;
+                pay.warCredits += 350;
+                pay.notes = [...pay.notes, "Daily Ops bonus: +350 WC and +25 Gold Stars"];
+              }
+            }
             persist(next);
             clearActiveRun();
             setSave({ ...next });

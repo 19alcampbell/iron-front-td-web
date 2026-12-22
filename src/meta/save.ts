@@ -31,6 +31,8 @@ export interface SaveData {
   goldStars: number;
   commandStars: number;
   towerMastery: Record<string, string[]>;
+  armoryRanks: Record<string, number>;
+  dailyOpsDate: string | null;
   commandXp: number;
   rank: number;
   perkPoints: number;
@@ -104,6 +106,8 @@ function defaultSave(): SaveData {
     goldStars: 100,
     commandStars: 30,
     towerMastery: {},
+    armoryRanks: {},
+    dailyOpsDate: null,
     commandXp: 0,
     rank: 1,
     perkPoints: 0,
@@ -196,6 +200,8 @@ export function loadSave(): SaveData {
     if (!Array.isArray(parsed.tipsSeen)) parsed.tipsSeen = [];
     if (typeof parsed.commandStars !== "number") parsed.commandStars = 30;
     if (!parsed.towerMastery || typeof parsed.towerMastery !== "object") parsed.towerMastery = {};
+    if (!parsed.armoryRanks || typeof parsed.armoryRanks !== "object") parsed.armoryRanks = {};
+    if (parsed.dailyOpsDate !== null && typeof parsed.dailyOpsDate !== "string") parsed.dailyOpsDate = null;
     if (parsed.lastMatch) {
       parsed.lastMatch = { ...parsed.lastMatch, difficulty: normalizeDifficulty(parsed.lastMatch.difficulty) };
     }
@@ -219,6 +225,15 @@ export function awardCommandStars(save: SaveData, amount: number): number {
   save.commandStars += amount;
   persist(save);
   return amount;
+}
+
+export function buyArmoryRank(save: SaveData, techId: string, cost: number, maxRank: number): boolean {
+  const rank = save.armoryRanks[techId] ?? 0;
+  if (rank >= maxRank || save.warCredits < cost) return false;
+  save.warCredits -= cost;
+  save.armoryRanks = { ...save.armoryRanks, [techId]: rank + 1 };
+  persist(save);
+  return true;
 }
 
 export function buyTowerMastery(save: SaveData, towerId: string, upgradeId: string, cost: number): boolean {

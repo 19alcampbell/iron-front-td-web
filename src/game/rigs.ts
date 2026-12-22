@@ -560,19 +560,61 @@ function muzzle(ctx: CanvasRenderingContext2D, t: PlacedTower, reach: number) {
   ctx.save();
   ctx.translate(mx, my);
   ctx.rotate(t.angle);
-  ctx.fillStyle = "rgba(242,183,5,0.95)";
+  const tier = Math.max(t.pathA, t.pathB);
+  const reachFlash = tier >= 4 ? 26 : tier >= 3 ? 20 : 16;
+  ctx.fillStyle = tier >= 3 ? "rgba(255,214,90,0.98)" : "rgba(242,183,5,0.95)";
   ctx.beginPath();
   ctx.moveTo(0, 0);
-  ctx.lineTo(12, -5);
-  ctx.lineTo(16, 0);
-  ctx.lineTo(12, 5);
+  ctx.lineTo(reachFlash - 4, tier >= 3 ? -7 : -5);
+  ctx.lineTo(reachFlash, 0);
+  ctx.lineTo(reachFlash - 4, tier >= 3 ? 7 : 5);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 }
 
 export function drawTowerRig(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {
-  withScale(ctx, t.x, t.y, TOWER_SCALE, () => drawTowerRigLocal(ctx, t, sim));
+  withScale(ctx, t.x, t.y, TOWER_SCALE, () => {
+    drawTowerRigLocal(ctx, t, sim);
+    if (!t.isHero) drawTierKit(ctx, t);
+  });
+}
+
+function drawTierKit(ctx: CanvasRenderingContext2D, t: PlacedTower) {
+  const tier = Math.max(t.pathA, t.pathB);
+  if (tier <= 0) return;
+  ctx.save();
+  if (tier >= 1) {
+    ctx.strokeStyle = t.pathA >= t.pathB ? "#C4A46A" : "#8A3030";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(t.x, t.y + 10, 22 + tier * 2, 10 + tier, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (tier >= 2) {
+    ctx.fillStyle = "#B7A274";
+    ctx.fillRect(t.x - 16, t.y + 12, 8, 4);
+    ctx.fillRect(t.x + 8, t.y + 12, 8, 4);
+  }
+  if (tier >= 3) {
+    ctx.strokeStyle = "#F2B705";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(t.x + 10, t.y - 12, 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (tier >= 4) {
+    ctx.strokeStyle = "#7DD3FC";
+    ctx.beginPath();
+    ctx.moveTo(t.x + 10, t.y - 12);
+    ctx.lineTo(t.x + 18, t.y - 18);
+    ctx.stroke();
+  }
+  for (let i = 0; i < tier; i++) {
+    ctx.fillStyle = i < t.pathA ? "#F2B705" : "#EF4444";
+    ctx.fillRect(t.x - 10 + i * 5, t.y - 22, 3.5, 3.5);
+  }
+  ctx.restore();
 }
 
 function drawTowerRigLocal(ctx: CanvasRenderingContext2D, t: PlacedTower, sim: MatchSim) {

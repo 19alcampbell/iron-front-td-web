@@ -204,7 +204,30 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .upgrade-copy small { display: block; color: #c5d0da; font-size: 11px; }
 .drawer-close { min-width: 36px; min-height: 36px; }
 .towers-toggle { min-height: 44px; }
-.boss-bar { position: absolute; top: 52px; left: 12%; right: 12%; z-index: 4; background: rgba(20,26,33,0.9); border: 1px solid var(--crimson); border-radius: 10px; padding: 6px 10px; }
+.boss-bar { position: absolute; top: calc(56px + var(--safe-t)); left: 8%; right: 8%; z-index: 8; display: flex; gap: 8px; align-items: center; background: rgba(20,26,33,0.94); border: 1px solid var(--crimson); border-radius: 10px; padding: 6px 10px; }
+.boss-meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 800; }
+.has-boss .radio-callout { top: calc(118px + var(--safe-t)); }
+.boss-bar img { width: 36px; height: 36px; object-fit: contain; }
+.boss-meta { flex: 1; min-width: 0; }
+.boss-meta em { color: var(--brass); font-style: normal; font-size: 10px; }
+.boss-track { position: relative; height: 10px; background: #2a1214; border-radius: 6px; overflow: hidden; margin: 4px 0; }
+.boss-track b { display: block; height: 100%; background: #ef4444; }
+.boss-track i { position: absolute; left: 0; top: 0; height: 100%; background: rgba(56, 189, 248, 0.85); }
+.boss-track u { position: absolute; top: 0; width: 1px; height: 100%; background: rgba(255,255,255,0.7); }
+.target-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.target-pills button { min-height: 32px; padding: 4px 6px; font-size: 10px; }
+.target-pills button.on { background: #f2b705; color: #1a1408; }
+.ability-btn.ready { box-shadow: 0 0 0 2px #f2b705, 0 0 12px rgba(242,183,5,0.55); }
+.ability-btn small { position: absolute; inset: auto 2px 2px; font-size: 9px; }
+.daily-card { position: absolute; top: 8px; left: 8px; z-index: 3; display: grid; gap: 2px; text-align: left; background: rgba(20,26,33,0.88); border: 1px solid #f2b705; border-radius: 12px; padding: 8px 10px; color: #f4efe4; }
+.daily-modal { position: fixed; inset: 0; z-index: 20; background: rgba(6,8,12,0.72); display: grid; place-items: center; padding: 16px; }
+.daily-sheet { width: min(420px, 100%); background: #141a21; border: 1px solid #3b4656; border-radius: 16px; padding: 16px; display: grid; gap: 8px; }
+.tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 16px; }
+.boss-bar .boss-track { height: 10px; background: #2a1214; border-radius: 6px; overflow: hidden; margin: 4px 0; }
+.boss-bar .boss-track b { display: block; height: 100%; background: #ef4444; }
+.boss-bar .boss-track i { position: absolute; left: 0; top: 0; height: 100%; background: rgba(56, 189, 248, 0.85); }
+.tech-card { background: #18212b; border: 1px solid #3b4656; border-radius: 12px; padding: 10px; display: grid; gap: 4px; }
+.tech-card button { min-height: 36px; }
 .boss-track { height: 10px; background: #2a1a1c; border-radius: 99px; overflow: hidden; margin-top: 4px; }
 .boss-track.segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: transparent; height: 12px; }
 .boss-track.segmented i { display: block; background: #2a1a1c; border-radius: 4px; overflow: hidden; }
@@ -415,7 +438,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .hq-icon-btn img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
 .hq-audio-glyph { font-size: 16px; line-height: 1; color: #f2b705; }
 .hq-stage { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; margin-top: 8px; }
-.hq-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
+.hq-main { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; overflow: hidden; }
 .island-viewport {
   position: relative; overflow: hidden; border-radius: 14px; flex: 1;
   background: #0b1622; border: 1px solid #3a5168;
@@ -609,6 +632,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .map-select-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 699px) {
+  .boss-bar { top: calc(100px + var(--safe-t)); left: 8px; right: 8px; }
+  .has-boss .radio-callout { top: calc(172px + var(--safe-t)); }
   .hq-topbar { grid-template-columns: minmax(0, 1fr) auto; }
   .hq-currencies { grid-column: 1; }
   .hq-top-actions { grid-column: 2; grid-row: 2; }
@@ -632,6 +657,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .menu-card h2 { font-size: 16px; }
   .menu-card p { display: none; }
   .hq-dock button { min-height: 42px; font-size: 11px; }
+  .tech-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .armory-screen, [data-testid="armory-screen"] { overflow: auto; max-height: calc(100dvh - 120px); }
   .ops-card { padding: 8px; }
   .ops-hero img { width: 42px; height: 42px; }
   .map-preview img { max-height: 110px; }
@@ -668,4 +695,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .match-bottom { right: calc(10px + var(--safe-r)); left: calc(10px + var(--safe-l)); bottom: calc(4px + var(--safe-b)); }
   .start-wave { min-height: 40px; }
   .radio-callout { top: calc(52px + var(--safe-t)); max-width: min(420px, calc(100% - 120px)); }
+  .boss-bar { top: calc(96px + var(--safe-t)); left: 8px; right: 8px; }
+  .has-boss .radio-callout { top: calc(168px + var(--safe-t)); }
 }

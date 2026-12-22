@@ -6,6 +6,8 @@ export interface ActiveRunSave {
   version: 1;
   mapId: string;
   difficulty: DifficultyId;
+  isDailyOp?: boolean;
+  continueUsed?: boolean;
   heroId: string | null;
   consumables: string[];
   cash: number;

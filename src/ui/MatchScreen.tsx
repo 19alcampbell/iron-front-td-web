@@ -172,6 +172,9 @@ export function MatchScreen({
       reducedVfx: save.settings.reducedVfx,
       sound: save.settings.sound,
       towerMastery: save.towerMastery,
+      armoryRanks: save.armoryRanks,
+      isDailyOp: Boolean(pending.isDailyOp || pending.resume?.isDailyOp),
+      dailyModifier: pending.dailyModifier ?? null,
     });
     if (pending.resume) sim.restoreRun(pending.resume);
     simRef.current = sim;
@@ -332,7 +335,7 @@ export function MatchScreen({
   }
 
   return (
-    <div className={`match-root ${hud?.paused ? "paused" : ""}`}>
+    <div className={`match-root ${hud?.paused ? "paused" : ""} ${hud?.boss ? "has-boss" : ""}`}>
       <div className="match-top">
         <div className="hud-chip cash" data-testid="hud-cash"><span>$</span>{hud?.cash ?? 0}</div>
         <div className="hud-chip lives" data-testid="hud-lives"><span>♥</span>{hud?.lives ?? 0}</div>
@@ -366,20 +369,25 @@ export function MatchScreen({
       </div>
       {hud?.siren && <div className="siren-banner">{hud.siren}</div>}
       {hud?.boss && (
-        <div className="boss-bar">
-          <span>
-            {hud.boss.name.toUpperCase().includes("TITAN") ? "M1-TITAN" : hud.boss.name} · {Math.ceil(hud.boss.hp)} HP
-          </span>
-          <div className="boss-track segmented">
-            {[0, 1, 2, 3].map((i) => {
-              const ratio = hud.boss!.hp / hud.boss!.maxHp;
-              const fill = Math.max(0, Math.min(1, ratio * 4 - i));
-              return (
-                <i key={i}>
-                  <b style={{ width: `${fill * 100}%` }} />
-                </i>
-              );
-            })}
+        <div className="boss-bar" data-testid="boss-bar">
+          <img src={artUrl(enemyIconPath(hud.boss.typeId))} alt="" />
+          <div className="boss-meta">
+            <span>
+              {hud.boss.name} <em>BOSS</em>
+            </span>
+            <div className="boss-track">
+              <b style={{ width: `${Math.max(0, (hud.boss.hp / Math.max(1, hud.boss.maxHp)) * 100)}%` }} />
+              {hud.boss.maxShield > 0 && (
+                <i style={{ width: `${Math.max(0, (hud.boss.shield / Math.max(1, hud.boss.maxShield)) * 100)}%` }} />
+              )}
+              <u style={{ left: "25%" }} />
+              <u style={{ left: "50%" }} />
+              <u style={{ left: "75%" }} />
+            </div>
+            <small>
+              {Math.ceil(hud.boss.hp)} / {Math.ceil(hud.boss.maxHp)}
+              {hud.boss.maxShield > 0 ? ` · Shield ${Math.ceil(hud.boss.shield)}` : ""}
+            </small>
           </div>
         </div>
       )}
@@ -485,18 +493,22 @@ export function MatchScreen({
           </button>
         </div>
       )}
-      <div className="ability-bar">
-        {(hud?.abilities ?? []).map((ab) => (
-          <button
-            key={ab.id}
-            className={`ability-btn ${ab.ready ? "ready" : ""} ${ab.locked ? "locked" : ""}`}
-            title={ab.hint}
-            onClick={() => simRef.current?.fireAbility(ab.id)}
-          >
-            <span>{abilityShort(ab.name)}</span>
-            {!ab.ready && !ab.locked && <i style={{ height: `${(ab.cooldown / Math.max(0.01, ab.maxCooldown)) * 100}%` }} />}
-          </button>
-        ))}
+      <div className="ability-bar" data-testid="ability-tray">
+        {(hud?.abilities ?? [])
+          .filter((ab) => !ab.locked && ab.source !== "consumable")
+          .map((ab) => (
+            <button
+              key={ab.id}
+              data-testid={`ability-${ab.id}`}
+              className={`ability-btn ${ab.ready ? "ready" : ""}`}
+              title={ab.hint}
+              onClick={() => simRef.current?.fireAbility(ab.id)}
+            >
+              <span>{abilityShort(ab.name)}</span>
+              {!ab.ready && <i style={{ height: `${(ab.cooldown / Math.max(0.01, ab.maxCooldown)) * 100}%` }} />}
+              {!ab.ready && <small>{Math.ceil(ab.cooldown)}</small>}
+            </button>
+          ))}
       </div>
       <button
         className={`towers-toggle ${shopOpen ? "open" : ""} ${radio?.id === "w1" ? "pulse" : ""}`}
@@ -591,6 +603,18 @@ export function MatchScreen({
             <span>
               XP {Math.floor(hud?.heroXp ?? 0)} / {hud?.heroXpNext}
             </span>
+            <div className="target-pills" data-testid="hero-target-priority">
+              {(["first", "strong", "close", "last"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  className={selected.targeting === mode ? "on" : ""}
+                  data-testid={`hero-target-${mode}`}
+                  onClick={() => sim?.setTargeting(mode)}
+                >
+                  {mode.toUpperCase()}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         <div className="threat-row" data-testid="threat-preview">
@@ -811,9 +835,18 @@ function UpgradeDrawer({
             </span>
           </div>
         </div>
-        {t.typeId !== "radar_command_post" && (
-          <button onClick={() => sim.cycleTargeting()}>{t.targeting.replace("_", " ").toUpperCase()}</button>
-        )}
+        <div className="target-pills" data-testid="target-priority">
+          {(["first", "strong", "close", "last"] as const).map((mode) => (
+            <button
+              key={mode}
+              className={t.targeting === mode ? "on" : ""}
+              data-testid={`target-${mode}`}
+              onClick={() => sim.setTargeting(mode)}
+            >
+              {mode.toUpperCase()}
+            </button>
+          ))}
+        </div>
         <button
           className="sell"
           onClick={() => {

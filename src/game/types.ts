@@ -56,6 +56,7 @@ export interface PlacedTower {
   targeting: TargetingMode;
   cooldown: number;
   spent: number;
+  damageDealt: number;
   angle: number;
   recoil: number;
   shotCount: number;
@@ -177,6 +178,9 @@ export interface MatchConfig {
   reducedVfx: boolean;
   sound: boolean;
   towerMastery?: Record<string, string[]>;
+  armoryRanks?: Record<string, number>;
+  dailyModifier?: "armored" | "air" | "fast" | "hvt" | null;
+  isDailyOp?: boolean;
 }
 
 export interface MatchSnapshot {
@@ -192,7 +196,7 @@ export interface MatchSnapshot {
   placingType: string | null;
   ghost: { x: number; y: number; valid: boolean } | null;
   targetingAbility: string | null;
-  boss: { name: string; hp: number; maxHp: number } | null;
+  boss: { name: string; hp: number; maxHp: number; shield: number; maxShield: number; typeId: string } | null;
   bossIncoming: boolean;
   siren: string | null;
   pendingObstacle: { id: number; cost: number } | null;
@@ -237,4 +241,5 @@ export interface MatchResult {
   leaks: number;
   mvpTower: string | null;
   continueUsed: boolean;
+  isDailyOp: boolean;
 }
