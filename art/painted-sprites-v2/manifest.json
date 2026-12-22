@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "style": "hand-painted-chunky-tactical-2d",
   "format": "256x256 RGBA transparent PNG with grounded contact shadow",
   "defaultAnchor": [
@@ -62,12 +62,10 @@
   },
   "maps": {
     "boot_camp_proving_grounds": {
-      "ios_2k": "maps/boot_camp_proving_grounds_bg.png",
-      "web_hd": "maps/boot_camp_proving_grounds_bg_web.jpg"
-    },
-    "coastal_airbase": {
-      "ios": "maps/coastal_airbase_bg.png",
-      "web": "maps/coastal_airbase_bg_web.jpg",
+      "ios": "maps/boot_camp_proving_grounds_bg.png",
+      "web": "maps/boot_camp_proving_grounds_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/boot_camp_proving_grounds_thumb.jpg",
+      "thumbPng": "maps/thumbs/boot_camp_proving_grounds_thumb.png",
       "iosSize": [
         2048,
         1152
@@ -75,6 +73,30 @@
       "webSize": [
         1280,
         720
+      ],
+      "thumbSize": [
+        512,
+        288
+      ],
+      "tier": "beginner",
+      "alignedToCoords": "design/bootcamp-map-coords.json"
+    },
+    "coastal_airbase": {
+      "ios": "maps/coastal_airbase_bg.png",
+      "web": "maps/coastal_airbase_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/coastal_airbase_thumb.jpg",
+      "thumbPng": "maps/thumbs/coastal_airbase_thumb.png",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "thumbSize": [
+        512,
+        288
       ],
       "tier": "beginner",
       "alignedToCoords": "design/maps/coastal_airbase.json"
@@ -82,6 +104,8 @@
     "desert_highway": {
       "ios": "maps/desert_highway_bg.png",
       "web": "maps/desert_highway_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/desert_highway_thumb.jpg",
+      "thumbPng": "maps/thumbs/desert_highway_thumb.png",
       "iosSize": [
         2048,
         1152
@@ -89,6 +113,10 @@
       "webSize": [
         1280,
         720
+      ],
+      "thumbSize": [
+        512,
+        288
       ],
       "tier": "beginner",
       "alignedToCoords": "design/maps/desert_highway.json"
@@ -96,6 +124,8 @@
     "river_crossing": {
       "ios": "maps/river_crossing_bg.png",
       "web": "maps/river_crossing_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/river_crossing_thumb.jpg",
+      "thumbPng": "maps/thumbs/river_crossing_thumb.png",
       "iosSize": [
         2048,
         1152
@@ -103,6 +133,10 @@
       "webSize": [
         1280,
         720
+      ],
+      "thumbSize": [
+        512,
+        288
       ],
       "tier": "intermediate",
       "alignedToCoords": "design/maps/river_crossing.json"
@@ -110,6 +144,8 @@
     "alpine_pass": {
       "ios": "maps/alpine_pass_bg.png",
       "web": "maps/alpine_pass_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/alpine_pass_thumb.jpg",
+      "thumbPng": "maps/thumbs/alpine_pass_thumb.png",
       "iosSize": [
         2048,
         1152
@@ -117,6 +153,10 @@
       "webSize": [
         1280,
         720
+      ],
+      "thumbSize": [
+        512,
+        288
       ],
       "tier": "intermediate",
       "alignedToCoords": "design/maps/alpine_pass.json"
@@ -124,6 +164,8 @@
     "refinery_complex": {
       "ios": "maps/refinery_complex_bg.png",
       "web": "maps/refinery_complex_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/refinery_complex_thumb.jpg",
+      "thumbPng": "maps/thumbs/refinery_complex_thumb.png",
       "iosSize": [
         2048,
         1152
@@ -132,8 +174,92 @@
         1280,
         720
       ],
+      "thumbSize": [
+        512,
+        288
+      ],
       "tier": "intermediate",
       "alignedToCoords": "design/maps/refinery_complex.json"
+    },
+    "urban_gridlock": {
+      "ios": "maps/urban_gridlock_bg.png",
+      "web": "maps/urban_gridlock_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/urban_gridlock_thumb.jpg",
+      "thumbPng": "maps/thumbs/urban_gridlock_thumb.png",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "thumbSize": [
+        512,
+        288
+      ],
+      "tier": "advanced",
+      "alignedToCoords": "design/maps/urban_gridlock.json"
+    },
+    "carrier_strike_group": {
+      "ios": "maps/carrier_strike_group_bg.png",
+      "web": "maps/carrier_strike_group_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/carrier_strike_group_thumb.jpg",
+      "thumbPng": "maps/thumbs/carrier_strike_group_thumb.png",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "thumbSize": [
+        512,
+        288
+      ],
+      "tier": "advanced",
+      "alignedToCoords": "design/maps/carrier_strike_group.json"
+    },
+    "forward_operating_base": {
+      "ios": "maps/forward_operating_base_bg.png",
+      "web": "maps/forward_operating_base_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/forward_operating_base_thumb.jpg",
+      "thumbPng": "maps/thumbs/forward_operating_base_thumb.png",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "thumbSize": [
+        512,
+        288
+      ],
+      "tier": "expert",
+      "alignedToCoords": "design/maps/forward_operating_base.json"
+    },
+    "frozen_missile_silo": {
+      "ios": "maps/frozen_missile_silo_bg.png",
+      "web": "maps/frozen_missile_silo_bg_web.jpg",
+      "thumbJpg": "maps/thumbs/frozen_missile_silo_thumb.jpg",
+      "thumbPng": "maps/thumbs/frozen_missile_silo_thumb.png",
+      "iosSize": [
+        2048,
+        1152
+      ],
+      "webSize": [
+        1280,
+        720
+      ],
+      "thumbSize": [
+        512,
+        288
+      ],
+      "tier": "expert",
+      "alignedToCoords": "design/maps/frozen_missile_silo.json"
     }
   }
 }
