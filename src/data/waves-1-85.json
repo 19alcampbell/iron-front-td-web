@@ -2,24 +2,14 @@
   "schema_version": "1.0.0",
   "game": "Iron Front TD",
   "starting_cash": 650,
-  "end_of_wave_bonus_formula": "99 + wave",
+  "end_of_wave_bonus_formula": "99 + wave; waves 16-85 pay 80% of that bonus; wave 86+ stays 450",
   "pop_cash_scaling_tiers": [
-    {
-      "waves": "1-50",
-      "multiplier": 1
-    },
-    {
-      "waves": "51-60",
-      "multiplier": 0.5
-    },
-    {
-      "waves": "61-85",
-      "multiplier": 0.2
-    },
-    {
-      "waves": "86+ (Freeplay)",
-      "multiplier": 0.1
-    }
+    { "waves": "1-15", "multiplier": 1 },
+    { "waves": "16-25", "multiplier": 0.85 },
+    { "waves": "26-40", "multiplier": 0.72 },
+    { "waves": "41-60", "multiplier": 0.62 },
+    { "waves": "61-85", "multiplier": 0.55 },
+    { "waves": "86+ (Freeplay)", "multiplier": 1, "floor": "max(scaled, 35% of base bounty)" }
   ],
   "freeplay_scaling_formula": {
     "start_wave": 86,

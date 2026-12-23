@@ -255,8 +255,17 @@ export function speedScaleForWave(wave: number): number {
 }
 
 export function popCashMultiplier(wave: number): number {
-  void wave;
+  if (wave <= 15) return 1;
+  if (wave <= 25) return 0.85;
+  if (wave <= 40) return 0.72;
+  if (wave <= 60) return 0.62;
+  if (wave <= 85) return 0.55;
   return 1;
+}
+
+export function midgameHpMultiplier(wave: number, stealthAir: boolean): number {
+  if (stealthAir || wave < 20 || wave > 35) return 1;
+  return 1.12;
 }
 
 export function traitLabel(trait: TraitId | string): string {

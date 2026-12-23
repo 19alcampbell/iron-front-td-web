@@ -15,6 +15,7 @@ import {
   MVP_TOWERS,
   normalizeDifficulty,
   obstacleClearCost,
+  midgameHpMultiplier,
   popCashMultiplier,
   priceOf,
   round5,
@@ -655,7 +656,7 @@ export class MatchSim {
 
   killCash(typeId: string, fallbackLeak: number, fallbackBounty: number): number {
     const base = enemyPayout(typeId, fallbackLeak, fallbackBounty).bounty;
-    let cash = Math.round(base * (this.config.dailyModifier === "hvt" ? 1.25 : 1) * this.cashMul());
+    let cash = Math.round(base * (this.config.dailyModifier === "hvt" ? 1.25 : 1) * this.cashMul() * popCashMultiplier(this.wave));
     if (this.freeplay && this.wave >= 86) cash = Math.max(cash, Math.round(base * 0.35));
     return cash;
   }
@@ -1121,7 +1122,8 @@ export class MatchSim {
       mapEnemySpeedModifier(this.config.mapId);
     const traits = [...(def.traits as TraitId[])];
     if (stealthInherit && !traits.includes("stealth") && (def.class === "infantry" || typeId === "recon_drone")) traits.push("stealth");
-    const rawHp = def.hp * hpMul;
+    const stealthAir = traits.includes("stealth") && traits.includes("air");
+    const rawHp = def.hp * hpMul * midgameHpMultiplier(this.wave, stealthAir);
     const hp = Math.max(1, Number.isInteger(def.hp) ? Math.round(rawHp) : Math.round(rawHp * 10) / 10);
     if (typeId === "airborne_commando" && dist <= 0 && parentId == null) {
       dist = BOOT_PATH.total * (0.3 + Math.random() * 0.2);
@@ -2120,6 +2122,7 @@ export class MatchSim {
     if (this.spawnQueue.length === 0 && this.enemies.length === 0) {
       this.waveActive = false;
       let bonus = this.wave >= 86 ? 450 : 99 + this.wave;
+      if (this.wave >= 16 && this.wave < 86) bonus = Math.round(bonus * 0.8);
       if (this.config.perks.includes("bonus_round_pay")) bonus = Math.round(bonus * 1.03);
       if (this.warEconomyWaves > 0) {
         bonus = Math.round(bonus * 1.25);
@@ -2133,7 +2136,7 @@ export class MatchSim {
       }
       const depots = this.towers.filter((t) => t.typeId === "supply_depot").length;
       if (depots > 0) {
-        const income = depots * 120;
+        const income = depots * 96;
         this.cash += income;
         this.floatCash(MAP_W / 2, 84, `Supply +$${income}`);
       }
