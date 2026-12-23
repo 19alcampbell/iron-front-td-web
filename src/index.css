@@ -630,12 +630,25 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
 }
 .ops-tier > span { display: block; color: #F2B705; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
-.ops-map { display: grid; grid-template-columns: 114px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; padding: 6px; border-radius: 12px; border: 1px solid #3a5168; background: #101820; color: #e8edf2; }
+.ops-map {
+  display: grid; grid-template-columns: 114px minmax(0, 1fr); grid-template-areas: "thumb copy" "thumb best";
+  gap: 4px 8px; align-items: center; text-align: left; padding: 6px; border-radius: 12px;
+  border: 1px solid #3a5168; background: #101820; color: #e8edf2;
+  box-sizing: border-box; overflow: hidden; min-width: 0; width: 100%;
+}
 .ops-map.on { border-color: #F2B705; box-shadow: 0 0 0 1px rgba(242,183,5,0.45); }
-.ops-map img, .ops-map i { width: 114px; height: 64px; object-fit: cover; border-radius: 8px; background: #0b1622; }
-.ops-map b, .ops-map small { display: block; }
+.ops-map img, .ops-map i {
+  grid-area: thumb; width: 114px; max-width: 100%; height: auto; aspect-ratio: 16 / 9;
+  object-fit: cover; border-radius: 8px; background: #0b1622;
+}
+.ops-map span { grid-area: copy; min-width: 0; max-width: 100%; }
+.ops-map b, .ops-map small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ops-map small { color: #9aa6b2; }
-.ops-map em { font-style: normal; font-size: 11px; border-radius: 999px; padding: 2px 7px; }
+.ops-map em {
+  grid-area: best; justify-self: start; max-width: 100%; box-sizing: border-box;
+  font-style: normal; font-size: 11px; border-radius: 999px; padding: 2px 7px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .ops-map em.ready { background: #1A3E22; color: #8dff9a; }
 .ops-map em.stars { color: #F2B705; }
 .ops-map em.locked { color: #9aa6b2; }
@@ -1063,8 +1076,13 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   }
   .ops-tier { display: flex; gap: 6px; }
   .ops-tier > span { display: none; }
-  .ops-map { grid-template-columns: 1fr; min-width: 120px; }
-  .ops-map img, .ops-map i { width: 120px; height: 64px; }
+  .ops-map {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    width: 148px; min-width: 148px; max-width: 148px; overflow: hidden; box-sizing: border-box;
+  }
+  .ops-map img, .ops-map i { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .ops-map span, .ops-map b, .ops-map small, .ops-map em { max-width: 100%; min-width: 0; }
+  .ops-map em { align-self: flex-start; }
   .ops-banner { height: 140px; }
   .ops-diffs { grid-template-columns: 1fr 1fr; }
   .ops-launch { flex-direction: column; }
@@ -1291,6 +1309,25 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .ops-banner { height: 110px; }
   .ops-dossier { overflow: hidden; min-height: 0; }
   .ops-roster { min-height: 0; height: 100%; }
+  .ops-map {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    width: 100%; min-width: 0; max-width: 100%; overflow: hidden; box-sizing: border-box;
+  }
+  .ops-map img, .ops-map i { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .ops-map span, .ops-map b, .ops-map small, .ops-map em { max-width: 100%; min-width: 0; }
+  .ops-map em { align-self: flex-start; }
+  .tip-back { padding: 8px; z-index: 16; }
+  .tip-card {
+    width: min(620px, 100%); max-height: calc(100dvh - 16px); overflow: auto;
+    grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tip-card img { width: 64px; height: 64px; }
+  .tip-card h2 { font-size: 18px; margin-bottom: 4px; }
+  .tip-card p { font-size: 12px; margin: 4px 0; }
+  .tip-counter { margin: 6px 0; padding: 6px; }
+  .tip-card .cta { min-height: 36px; }
+  .tactical-radio { top: calc(44px + var(--safe-t)); max-width: min(520px, calc(100% - 20px)); white-space: normal; }
   .ops-launch { margin-top: 0; }
   .ops-general em { display: none; }
   .match-canvas {

@@ -58,6 +58,13 @@ export const TACTICAL_TIPS: Record<string, TacticalTip> = {
     danger: "Ground-only towers cannot target aircraft, so choppers fly the lane untouched.",
     counter: "Build Flak Cannon, Attack Helicopter, or AA upgrades.",
   },
+  recon_drone: {
+    enemyId: "recon_drone",
+    name: "Recon Drone",
+    tags: ["STEALTH", "AIR"],
+    danger: "These stealthed aircraft slip past towers that cannot see camouflage, and ground guns cannot target them.",
+    counter: "Use Radar or Tier 2+ AA, then finish them with Flak Cannon or Attack Helicopter.",
+  },
   riot_shield_trooper: {
     enemyId: "riot_shield_trooper",
     name: "Riot Shield Trooper",
